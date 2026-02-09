@@ -14,3 +14,4 @@
 [2026-02-07 13:59:13] test: add boundary tests
 [2026-02-08 09:07:49] fix: edge case handling
 [2026-02-08 17:13:22] docs: update error messages
+[2026-02-09 10:52:56] refactor: simplify logic
