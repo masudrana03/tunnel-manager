@@ -16,3 +16,4 @@
 [2026-02-08 17:13:22] docs: update error messages
 [2026-02-09 10:52:56] refactor: simplify logic
 [2026-02-09 17:31:45] test: simplify setup
+[2026-02-10 11:35:26] chore: remove unused imports
