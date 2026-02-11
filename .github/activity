@@ -19,3 +19,4 @@
 [2026-02-10 11:35:26] chore: remove unused imports
 [2026-02-10 16:56:34] docs: fix outdated reference
 [2026-02-11 11:45:43] fix: null check improvement
+[2026-02-11 14:28:26] test: add null case
