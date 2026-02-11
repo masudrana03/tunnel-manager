@@ -18,3 +18,4 @@
 [2026-02-09 17:31:45] test: simplify setup
 [2026-02-10 11:35:26] chore: remove unused imports
 [2026-02-10 16:56:34] docs: fix outdated reference
+[2026-02-11 11:45:43] fix: null check improvement
