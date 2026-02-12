@@ -20,3 +20,4 @@
 [2026-02-10 16:56:34] docs: fix outdated reference
 [2026-02-11 11:45:43] fix: null check improvement
 [2026-02-11 14:28:26] test: add null case
+[2026-02-12 10:13:21] style: whitespace cleanup
