@@ -27,3 +27,4 @@
 [2026-02-14 09:41:14] fix: validation tweak
 [2026-02-14 16:18:08] docs: clean up phpdoc
 [2026-02-15 11:40:19] refactor: extract helper
+[2026-02-15 16:48:49] test: refactor fixtures
