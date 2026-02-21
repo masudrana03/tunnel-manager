@@ -38,3 +38,4 @@
 [2026-02-19 17:02:37] test: improve assertions
 [2026-02-20 09:13:56] fix: error message update
 [2026-02-20 16:38:45] docs: update changelog notes
+[2026-02-21 11:03:28] refactor: reduce duplication
