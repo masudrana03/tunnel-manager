@@ -50,3 +50,4 @@
 [2026-02-25 15:59:18] test: better error message
 [2026-02-26 10:53:12] fix: edge case in parser
 [2026-02-26 13:07:56] docs: fix typo in comment
+[2026-02-27 09:05:04] refactor: reorganise code
