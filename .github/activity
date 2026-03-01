@@ -55,3 +55,4 @@
 [2026-02-28 11:16:36] chore: code review fixes
 [2026-02-28 17:53:29] docs: describe enum usage
 [2026-03-01 09:22:30] fix: off-by-one fix
+[2026-03-01 15:19:31] test: add missing assertions
