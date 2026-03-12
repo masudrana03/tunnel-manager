@@ -77,3 +77,4 @@
 [2026-03-11 09:16:22] refactor: simplify logic
 [2026-03-11 13:28:10] test: add null case
 [2026-03-12 11:22:30] chore: remove unused imports
+[2026-03-12 16:28:19] docs: describe helper method
