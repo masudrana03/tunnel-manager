@@ -81,3 +81,4 @@
 [2026-03-13 10:41:20] fix: null check improvement
 [2026-03-13 13:38:42] test: improve mock setup
 [2026-03-14 08:14:09] style: whitespace cleanup
+[2026-03-14 16:48:51] docs: clean up phpdoc
