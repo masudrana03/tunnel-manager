@@ -83,3 +83,4 @@
 [2026-03-14 08:14:09] style: whitespace cleanup
 [2026-03-14 16:48:51] docs: clean up phpdoc
 [2026-03-15 09:35:50] chore: bump version
+[2026-03-15 16:02:12] test: refactor fixtures
