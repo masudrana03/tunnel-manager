@@ -99,3 +99,4 @@
 [2026-03-22 08:32:27] fix: error message update
 [2026-03-22 15:47:42] docs: add context comment
 [2026-03-23 11:57:38] refactor: reduce duplication
+[2026-03-23 13:04:03] test: tidy teardown
