@@ -8,9 +8,10 @@ TunnelManager is a cross-platform desktop application built with **NativePHP + L
 
 ## Tech Stack & Versions
 
-- **php** — 8.2+
+- **php** — 8.3 (via Valet isolated PHP 8.3)
 - **laravel/framework** — v12
-- **nativephp/electron** — latest
+- **nativephp/electron** — v1.3
+- **nativephp/laravel** — v1.3
 - **inertiajs/inertia-laravel** — v2
 - **@inertiajs/react** — v2
 - **react** — v18
@@ -18,8 +19,11 @@ TunnelManager is a cross-platform desktop application built with **NativePHP + L
 - **tightenco/ziggy** — v2
 - **phpunit/phpunit** — v11
 - **laravel/pint** — v1
+- **larastan/larastan** — v3 (PHPStan v2, level 8)
 - **symfony/process** — (bundled with Laravel)
 - **zustand** — for client-side state
+
+> All PHP commands must be run with `php8.3` or `php8.3 /usr/local/bin/composer`.
 
 ---
 
@@ -103,6 +107,47 @@ Key methods:
 - Always use curly braces for control structures, even single-line.
 - Use PHPDoc blocks, not inline comments.
 - Enum keys should be TitleCase.
+- All classes must be `final` unless designed for extension.
+- Always use strict types (`declare(strict_types=1)`).
+- Use `===` / `!==` for comparisons (strict).
+- Import all classes, constants, and functions via `use` (no inline FQCNs).
+- Use `mb_*` string functions over their non-mb equivalents.
+- Use `DateTimeImmutable` instead of `DateTime`.
+- No `else` after `return`/`throw` (`no_superfluous_elseif`, `no_useless_else`).
+- One statement per line.
+- Class element order: traits → constants → properties → construct → destruct → magic → phpunit → abstract methods → public static → public → protected static → protected → private static → private.
+
+---
+
+## Code Formatting
+
+- `pint.json` is configured with the `laravel` preset plus strict custom rules.
+- Run `vendor/bin/pint --dirty` after modifying any PHP files.
+
+---
+
+## Static Analysis (PHPStan / Larastan)
+
+- **Tool:** `larastan/larastan` (Larastan v3 + PHPStan v2), config in `phpstan.neon`.
+- **Level:** 8 — the senior-developer standard. All new code must pass at this level.
+- **Run:** `composer stan` or `vendor/bin/phpstan analyse --memory-limit=512M`.
+- **Run after every change** to PHP files alongside Pint.
+
+### Rules enforced at level 8
+
+- All method parameters and return types must be fully typed — no `mixed` without justification.
+- Nullable types must be explicitly handled before access (`$model?->property` or null-checked).
+- No dead code, unreachable branches, or always-true/always-false conditions.
+- Array shapes must be typed where possible; avoid bare `array` types.
+- Generics on collections must be specified (e.g. `Collection<int, User>`).
+- No accessing properties or calling methods on potentially-null values.
+- Union types must be narrowed before use.
+
+### What NOT to do
+
+- Never suppress errors with `@phpstan-ignore` unless there is a genuine false positive — document why with a comment.
+- Never lower the level to pass analysis; fix the code instead.
+- Never use `mixed` as a lazy escape hatch.
 
 ---
 
@@ -114,12 +159,6 @@ Key methods:
 - Feature tests are preferred over unit tests.
 - Never remove tests without approval.
 - Run minimal tests; filter by test name when possible.
-
----
-
-## Code Formatting
-
-- Run `vendor/bin/pint --dirty` after modifying any PHP files.
 
 ---
 
@@ -138,12 +177,13 @@ Key methods:
 ## Development Commands
 
 ```bash
-php artisan native:serve        # Run desktop app in dev mode
-php artisan native:build        # Build production installer
-php artisan test --compact      # Run all tests
-vendor/bin/pint --dirty         # Format changed PHP files
-yarn run dev                    # Frontend dev server (if needed separately)
-yarn run build                  # Build frontend assets
+php8.3 artisan native:serve --installer=yarn   # Run desktop app in dev mode
+php8.3 artisan native:build                   # Build production installer
+php8.3 artisan test --compact      # Run all tests
+php8.3 vendor/bin/pint --dirty     # Format changed PHP files
+php8.3 /usr/local/bin/composer stan  # PHPStan static analysis (level 8)
+yarn dev                             # Frontend dev server (if needed separately)
+yarn build                           # Build frontend assets
 ```
 
 ---
