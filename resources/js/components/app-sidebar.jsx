@@ -1,26 +1,14 @@
 import {
     LayoutDashboard,
-    ListTodo,
-    Package,
-    MessagesSquare,
-    Users,
-    Shield,
-    TriangleAlert,
+    FolderGit2,
+    ScrollText,
+    Network,
     Settings,
-    HelpCircle,
-    Command,
-    GalleryVerticalEnd,
-    AudioWaveform,
-    Lock,
     UserCog,
     Wrench,
     Palette,
     Bell,
     Monitor,
-    FileX,
-    ServerOff,
-    Construction,
-    UserX,
 } from 'lucide-react'
 import { usePage } from '@inertiajs/react'
 import {
@@ -37,24 +25,14 @@ import { NavUser } from '@/components/layout/nav-user'
 const sidebarData = {
     teams: [
         {
-            name: 'Shadcn Admin',
-            logo: Command,
-            plan: 'Laravel + Inertia',
-        },
-        {
-            name: 'Acme Inc',
-            logo: GalleryVerticalEnd,
-            plan: 'Enterprise',
-        },
-        {
-            name: 'Acme Corp.',
-            logo: AudioWaveform,
-            plan: 'Startup',
+            name: 'TunnelManager',
+            logo: Network,
+            plan: 'Cloudflare Tunnel Manager',
         },
     ],
     navGroups: [
         {
-            title: 'General',
+            title: 'Tunnel Manager',
             items: [
                 {
                     title: 'Dashboard',
@@ -62,79 +40,14 @@ const sidebarData = {
                     icon: LayoutDashboard,
                 },
                 {
-                    title: 'Tasks',
-                    url: '/tasks',
-                    icon: ListTodo,
+                    title: 'Projects',
+                    url: '/projects',
+                    icon: FolderGit2,
                 },
                 {
-                    title: 'Apps',
-                    url: '/apps',
-                    icon: Package,
-                },
-                {
-                    title: 'Chats',
-                    url: '/chats',
-                    badge: '3',
-                    icon: MessagesSquare,
-                },
-                {
-                    title: 'Users',
-                    url: '/users',
-                    icon: Users,
-                },
-            ],
-        },
-        {
-            title: 'Pages',
-            items: [
-                {
-                    title: 'Auth',
-                    icon: Shield,
-                    items: [
-                        {
-                            title: 'Sign In',
-                            url: '/login',
-                        },
-                        {
-                            title: 'Sign Up',
-                            url: '/register',
-                        },
-                        {
-                            title: 'Forgot Password',
-                            url: '/forgot-password',
-                        },
-                    ],
-                },
-                {
-                    title: 'Errors',
-                    icon: TriangleAlert,
-                    items: [
-                        {
-                            title: 'Unauthorized',
-                            url: '/errors/401',
-                            icon: Lock,
-                        },
-                        {
-                            title: 'Forbidden',
-                            url: '/errors/403',
-                            icon: UserX,
-                        },
-                        {
-                            title: 'Not Found',
-                            url: '/errors/404',
-                            icon: FileX,
-                        },
-                        {
-                            title: 'Internal Server Error',
-                            url: '/errors/500',
-                            icon: ServerOff,
-                        },
-                        {
-                            title: 'Maintenance Error',
-                            url: '/errors/503',
-                            icon: Construction,
-                        },
-                    ],
+                    title: 'Live Logs',
+                    url: '/logs',
+                    icon: ScrollText,
                 },
             ],
         },
@@ -171,11 +84,6 @@ const sidebarData = {
                             icon: Monitor,
                         },
                     ],
-                },
-                {
-                    title: 'Help Center',
-                    url: '/help-center',
-                    icon: HelpCircle,
                 },
             ],
         },

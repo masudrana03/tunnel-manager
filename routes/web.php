@@ -1,5 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\LogController;
+use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\TunnelController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -9,14 +15,21 @@ Route::get('/', function () {
 });
 
 Route::middleware(['auth'])->group(function () {
-    Route::get('/dashboard', fn () => Inertia::render('dashboard'))->name('dashboard');
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
-    // Main feature pages
-    Route::get('/users', fn () => Inertia::render('admin/users'))->name('users');
-    Route::get('/tasks', fn () => Inertia::render('admin/tasks'))->name('tasks');
-    Route::get('/apps', fn () => Inertia::render('admin/apps'))->name('apps');
-    Route::get('/chats', fn () => Inertia::render('admin/chats'))->name('chats');
-    Route::get('/help-center', fn () => Inertia::render('admin/help-center'))->name('help-center');
+    // Projects CRUD
+    Route::resource('projects', ProjectController::class)->except(['show']);
+
+    // Tunnel control (JSON endpoints)
+    Route::prefix('tunnels')->name('tunnels.')->group(function () {
+        Route::post('/{project}/start', [TunnelController::class, 'start'])->name('start');
+        Route::post('/{project}/stop', [TunnelController::class, 'stop'])->name('stop');
+        Route::get('/{project}/status', [TunnelController::class, 'status'])->name('status');
+    });
+
+    // Live logs
+    Route::get('/logs', [LogController::class, 'index'])->name('logs.index');
+    Route::get('/logs/stream/{project}', [LogController::class, 'stream'])->name('logs.stream');
 
     // Error demo pages (for sidebar navigation)
     Route::prefix('errors')->name('errors.')->group(function () {
@@ -40,6 +53,11 @@ Route::middleware(['auth'])->group(function () {
 
         Route::get('/two-factor', function (Request $request) {
             $user = $request->user();
+
+            if ($user === null) {
+                abort(401);
+            }
+
             $twoFactorEnabled = ! is_null($user->two_factor_confirmed_at);
             $twoFactorPending = ! is_null($user->two_factor_secret) && ! $twoFactorEnabled;
 

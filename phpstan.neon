@@ -12,3 +12,8 @@ parameters:
 
     excludePaths:
         - vendor
+
+    # Larastan PHPDoc inferences (e.g. model cast types) are not certain truths.
+    # This prevents false-positive "always false" comparisons on Eloquent cast properties.
+    treatPhpDocTypesAsCertain: false
+
