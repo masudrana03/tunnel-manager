@@ -1,43 +1,25 @@
-import { useState } from 'react'
 import AppSidebar from '@/components/app-sidebar'
-import TopBar from '@/components/top-bar'
-import { cn } from '@/lib/utils'
+import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { Toaster } from '@/components/ui/sonner'
 
 export default function AppLayout({ children }) {
-    const [mobileOpen, setMobileOpen] = useState(false)
+    // Get sidebar state from cookie
+    const getCookie = (name) => {
+        const value = `; ${document.cookie}`
+        const parts = value.split(`; ${name}=`)
+        if (parts.length === 2) return parts.pop().split(';').shift()
+        return null
+    }
+
+    const defaultOpen = getCookie('sidebar_state') !== 'false'
 
     return (
-        <div className="flex h-screen overflow-hidden bg-background">
-            {/* Mobile overlay */}
-            {mobileOpen && (
-                <div
-                    className="fixed inset-0 z-20 bg-black/50 lg:hidden"
-                    onClick={() => setMobileOpen(false)}
-                />
-            )}
-
-            {/* Sidebar */}
-            <div
-                className={cn(
-                    'fixed inset-y-0 left-0 z-30 transition-transform duration-200 lg:static lg:translate-x-0',
-                    mobileOpen ? 'translate-x-0' : '-translate-x-full',
-                )}
-            >
-                <AppSidebar />
-            </div>
-
-            {/* Main column */}
-            <div className="flex flex-1 flex-col overflow-hidden">
-                <TopBar
-                    onMenuToggle={() => setMobileOpen(!mobileOpen)}
-                    menuOpen={mobileOpen}
-                />
-                <main className="flex-1 overflow-y-auto">
-                    {children}
-                </main>
-            </div>
+        <SidebarProvider defaultOpen={defaultOpen}>
+            <AppSidebar />
+            <SidebarInset className="flex min-h-svh flex-col">
+                {children}
+            </SidebarInset>
             <Toaster />
-        </div>
+        </SidebarProvider>
     )
 }
