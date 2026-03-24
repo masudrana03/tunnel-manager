@@ -7,6 +7,7 @@ namespace App\Providers;
 use App\Actions\AutoStartAction;
 use App\Actions\BuildTrayMenuAction;
 use App\Jobs\WatchdogJob;
+use App\Models\AppSetting;
 use Illuminate\Support\Facades\Schedule;
 use Native\Laravel\Contracts\ProvidesPhpIni;
 use Native\Laravel\Facades\Window;
@@ -19,7 +20,10 @@ final class NativeAppServiceProvider implements ProvidesPhpIni
      */
     public function boot(): void
     {
-        Window::open();
+        $setupComplete = AppSetting::getValue('setup_complete') === 'true';
+
+        Window::open()
+            ->route($setupComplete ? 'dashboard' : 'setup.index');
 
         app(AutoStartAction::class)->execute();
 

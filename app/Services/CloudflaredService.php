@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Contracts\CloudflaredServiceInterface;
 use App\Models\Project;
+use App\Models\TunnelConfig;
 use Symfony\Component\Process\Process;
 
 final class CloudflaredService implements CloudflaredServiceInterface
@@ -19,6 +20,53 @@ final class CloudflaredService implements CloudflaredServiceInterface
         $process->run();
 
         return $process->isSuccessful();
+    }
+
+    /**
+     * Get the installed cloudflared version string.
+     */
+    public function getVersion(): string
+    {
+        $process = new Process(['cloudflared', '--version']);
+        $process->run();
+
+        if (! $process->isSuccessful()) {
+            return '';
+        }
+
+        $output = trim($process->getOutput() ?: $process->getErrorOutput());
+
+        return explode("\n", $output)[0] ?? '';
+    }
+
+    /**
+     * Install cloudflared via the system package manager.
+     */
+    public function install(): void
+    {
+        $os = PHP_OS_FAMILY;
+
+        if ($os === 'Darwin') {
+            $process = new Process(['brew', 'install', 'cloudflare/cloudflare/cloudflared']);
+            $process->setTimeout(300);
+            $process->run();
+
+            return;
+        }
+
+        // Linux: download and install the .deb package
+        $arch = trim((string) shell_exec('uname -m'));
+        $debArch = $arch === 'aarch64' ? 'arm64' : 'amd64';
+        $url = "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-{$debArch}.deb";
+        $tmpFile = sys_get_temp_dir().'/cloudflared.deb';
+
+        $download = new Process(['curl', '-L', '-o', $tmpFile, $url]);
+        $download->setTimeout(120);
+        $download->run();
+
+        $install = new Process(['sudo', 'dpkg', '-i', $tmpFile]);
+        $install->setTimeout(60);
+        $install->run();
     }
 
     /**
@@ -39,6 +87,87 @@ final class CloudflaredService implements CloudflaredServiceInterface
         $result = json_decode($process->getOutput(), true) ?? [];
 
         return $result;
+    }
+
+    /**
+     * Check if the user is logged in to Cloudflare (cert.pem exists).
+     */
+    public function isLoggedIn(): bool
+    {
+        $home = (string) (getenv('HOME') ?: getenv('USERPROFILE') ?: '');
+
+        return $home !== '' && file_exists($home.'/.cloudflared/cert.pem');
+    }
+
+    /**
+     * Start the cloudflared login flow (opens browser).
+     */
+    public function login(): void
+    {
+        $process = new Process(['cloudflared', 'tunnel', 'login']);
+        $process->start();
+    }
+
+    /**
+     * Create a named cloudflare tunnel and return its UUID and credentials path.
+     *
+     * @return array{uuid: string, credentials_path: string}
+     */
+    public function createTunnel(string $name): array
+    {
+        $process = new Process(['cloudflared', 'tunnel', 'create', $name]);
+        $process->setTimeout(30);
+        $process->run();
+
+        $output = $process->getOutput().$process->getErrorOutput();
+
+        // Parse UUID from output: "Created tunnel <name> with id <uuid>"
+        preg_match('/with id ([0-9a-f-]{36})/i', $output, $matches);
+        $uuid = $matches[1] ?? '';
+
+        $home = (string) (getenv('HOME') ?: '');
+        $credentialsPath = $home.'/.cloudflared/'.$uuid.'.json';
+
+        return [
+            'uuid' => $uuid,
+            'credentials_path' => $credentialsPath,
+        ];
+    }
+
+    /**
+     * Route DNS for a tunnel to a domain.
+     */
+    public function routeDns(string $tunnelName, string $domain): void
+    {
+        $process = new Process(['cloudflared', 'tunnel', 'route', 'dns', $tunnelName, $domain]);
+        $process->setTimeout(30);
+        $process->run();
+    }
+
+    /**
+     * Write the cloudflared config.yml for a named tunnel.
+     */
+    public function writeConfig(TunnelConfig $config, ?Project $project): void
+    {
+        $home = (string) (getenv('HOME') ?: '');
+        $configPath = $home.'/.cloudflared/config.yml';
+
+        $service = $project !== null
+            ? "http://localhost:{$project->local_port}"
+            : 'http_status:503';
+
+        $yaml = implode("\n", [
+            'tunnel: '.$config->tunnel_uuid,
+            'credentials-file: '.$config->credentials_path,
+            '',
+            'ingress:',
+            '  - hostname: '.$config->domain,
+            '    service: '.$service,
+            '  - service: http_status:404',
+            '',
+        ]);
+
+        file_put_contents($configPath, $yaml);
     }
 
     /**
@@ -78,6 +207,28 @@ final class CloudflaredService implements CloudflaredServiceInterface
     }
 
     /**
+     * Start a named cloudflared tunnel (non-blocking). Returns PID.
+     */
+    public function startTunnel(TunnelConfig $config): int
+    {
+        $logFile = storage_path("app/logs/tunnel-config-{$config->id}.log");
+        $logHandle = fopen($logFile, 'a');
+
+        $process = new Process(['cloudflared', 'tunnel', 'run', $config->tunnel_uuid]);
+        $process->setOptions(['create_new_console' => false]);
+        $process->start(function (string $type, string $data) use ($logHandle): void {
+            if ($logHandle !== false) {
+                fwrite($logHandle, $data);
+            }
+        });
+
+        /** @var int */
+        $pid = $process->getPid();
+
+        return $pid;
+    }
+
+    /**
      * Stop a running cloudflared tunnel by PID.
      */
     public function stop(int $pid): void
@@ -88,6 +239,18 @@ final class CloudflaredService implements CloudflaredServiceInterface
             $process = new Process(['kill', '-TERM', (string) $pid]);
             $process->run();
         }
+    }
+
+    /**
+     * Stop a named tunnel via its stored PID.
+     */
+    public function stopTunnel(TunnelConfig $config): void
+    {
+        if ($config->pid === null) {
+            return;
+        }
+
+        $this->stop($config->pid);
     }
 
     /**

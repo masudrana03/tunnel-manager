@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use App\Contracts\CloudflaredServiceInterface;
 use App\Enums\TunnelStatus;
+use App\Models\AppSetting;
 use App\Models\Project;
 use App\Models\TunnelSession;
 use App\Models\User;
@@ -16,6 +17,12 @@ use Tests\TestCase;
 final class TunnelControllerTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        AppSetting::setValue('setup_complete', 'true');
+    }
 
     public function test_start_tunnel_creates_session(): void
     {

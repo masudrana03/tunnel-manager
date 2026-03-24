@@ -9,6 +9,7 @@ import {
     Palette,
     Bell,
     Monitor,
+    Cable,
 } from 'lucide-react'
 import { usePage } from '@inertiajs/react'
 import {
@@ -43,6 +44,11 @@ const sidebarData = {
                     title: 'Projects',
                     url: '/projects',
                     icon: FolderGit2,
+                },
+                {
+                    title: 'Tunnel Configs',
+                    url: '/tunnel-configs',
+                    icon: Cable,
                 },
                 {
                     title: 'Live Logs',
