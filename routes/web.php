@@ -90,7 +90,11 @@ Route::middleware(['auth'])->group(function () {
             ]);
         })->name('two-factor');
 
-        // System settings
+        // System settings (sudo password)
+        Route::get('/system', [SystemSettingsController::class, 'systemSettings'])->name('system');
+        Route::post('/system/sudo-password', [SystemSettingsController::class, 'saveSudoPassword'])->name('system.sudo-password');
+
+        // PHP & Composer settings
         Route::prefix('php-composer')->name('php-composer.')->group(function () {
             Route::get('/', [SystemSettingsController::class, 'phpComposer'])->name('index');
             Route::get('/status', [SystemSettingsController::class, 'status'])->name('status');

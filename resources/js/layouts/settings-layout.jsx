@@ -11,6 +11,7 @@ const navItems = [
     { label: 'Notifications', href: '/settings/notifications' },
     { label: 'Display', href: '/settings/display' },
     { label: 'PHP & Composer', href: '/settings/php-composer' },
+    { label: 'System', href: '/settings/system' },
 ]
 
 export default function SettingsLayout({ title, description, children }) {

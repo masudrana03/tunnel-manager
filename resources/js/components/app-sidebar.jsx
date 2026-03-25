@@ -11,6 +11,7 @@ import {
     Monitor,
     Cable,
     AppWindow,
+    Shield,
 } from 'lucide-react'
 import { usePage } from '@inertiajs/react'
 import {
@@ -96,6 +97,11 @@ const sidebarData = {
                             title: 'Display',
                             url: '/settings/display',
                             icon: Monitor,
+                        },
+                        {
+                            title: 'System',
+                            url: '/settings/system',
+                            icon: Shield,
                         },
                     ],
                 },

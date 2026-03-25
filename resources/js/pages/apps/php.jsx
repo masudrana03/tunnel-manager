@@ -111,8 +111,8 @@ export default function PhpPage({ versions, cliVersion, webVersion: initialWebVe
                     setWebVersion(version)
                     toast.success(`Switched to PHP ${version}`)
                 },
-                onError: () => {
-                    toast.error('Failed to switch PHP version.')
+                onError: (errors) => {
+                    toast.error(errors.switch ?? 'Failed to switch PHP version.')
                 },
                 onFinish: () => {
                     setSwitching(null)

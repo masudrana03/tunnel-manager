@@ -5,97 +5,82 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Contracts\PhpVersionServiceInterface;
+use App\Models\AppSetting;
+use Exception;
+use Illuminate\Support\Facades\Crypt;
 use RuntimeException;
 use Symfony\Component\Process\Process;
 
 final class PhpVersionService implements PhpVersionServiceInterface
 {
+    /** @var array<int, string> */
+    private const PROBE_VERSIONS = ['7.4', '8.0', '8.1', '8.2', '8.3', '8.4'];
+
     /**
-     * Get all installed PHP versions from Valet.
+     * Get all installed PHP versions by probing system binaries.
      *
      * @return array<int, string> e.g. ['8.2', '8.3', '8.4']
      */
     public function getInstalledVersions(): array
     {
-        $process = new Process(['valet', 'installed']);
-        $process->run();
+        // Prefer Valet's list when available (macOS Valet environment)
+        $valetVersions = $this->getInstalledViaValet();
 
-        if (! $process->isSuccessful()) {
-            return [];
+        if ($valetVersions !== []) {
+            return $valetVersions;
         }
 
-        $output = $process->getOutput();
-        $versions = [];
-
-        // Parse valet installed output to extract PHP versions
-        // Format: "php@8.2", "php@8.3", etc.
-        preg_match_all('/php@(\d+\.\d+)/', $output, $matches);
-
-        // preg_match_all always sets $matches[1] to an array (possibly empty)
-        $versions = count($matches[1]) > 0
-            ? array_values(array_unique($matches[1]))
-            : [];
-
-        return $versions;
+        return $this->getInstalledViaBinaryProbe();
     }
 
     /**
-     * Get the current CLI PHP version.
+     * Get the current CLI PHP version (default `php` in PATH).
      */
     public function getCliVersion(): string
     {
-        $process = new Process(['php8.3', '--version']);
+        $process = new Process(['php', '--version']);
+        $process->setTimeout(5);
         $process->run();
 
         if (! $process->isSuccessful()) {
             return 'Unknown';
         }
 
-        $output = $process->getOutput();
-
-        // Extract version from "PHP 8.3.x (cli)..."
-        preg_match('/PHP (\d+\.\d+)/', $output, $matches);
+        preg_match('/PHP (\d+\.\d+)/', $process->getOutput(), $matches);
 
         return $matches[1] ?? 'Unknown';
     }
 
     /**
-     * Get the current web/FPM PHP version (Valet's PHP).
+     * Get the current web/FPM PHP version.
+     * Tries Valet first, then active php-fpm, then falls back to CLI.
      */
     public function getWebVersion(): string
     {
-        $process = new Process(['valet', 'which', 'php']);
-        $process->run();
+        // Valet environment
+        $valetVersion = $this->getWebVersionViaValet();
 
-        if (! $process->isSuccessful()) {
-            return 'Unknown';
+        if ($valetVersion !== null) {
+            return $valetVersion;
         }
 
-        $binaryPath = trim($process->getOutput());
+        // Check which php-fpm service is active (Linux systemd)
+        foreach (array_reverse(self::PROBE_VERSIONS) as $version) {
+            $process = new Process(['systemctl', 'is-active', '--quiet', "php{$version}-fpm"]);
+            $process->setTimeout(3);
+            $process->run();
 
-        // Extract version from path like "/home/user/.config/valet/bin/php@8.3"
-        preg_match('/php@(\d+\.\d+)$/', $binaryPath, $matches);
-
-        if (isset($matches[1])) {
-            return $matches[1];
+            if ($process->isSuccessful()) {
+                return $version;
+            }
         }
 
-        // Fallback: try to get version from the binary directly
-        $versionProcess = new Process([$binaryPath, '--version']);
-        $versionProcess->run();
-
-        if ($versionProcess->isSuccessful()) {
-            $output = $versionProcess->getOutput();
-            preg_match('/PHP (\d+\.\d+)/', $output, $versionMatches);
-
-            return $versionMatches[1] ?? 'Unknown';
-        }
-
-        return 'Unknown';
+        // Fall back to CLI PHP version
+        return $this->getCliVersion();
     }
 
     /**
-     * Switch PHP version using Valet.
+     * Switch the default system CLI PHP version via update-alternatives.
      */
     public function switchVersion(string $version): void
     {
@@ -105,20 +90,11 @@ final class PhpVersionService implements PhpVersionServiceInterface
             throw new RuntimeException('PHP version cannot be empty.');
         }
 
-        // Validate version format (e.g., "8.3")
         if (! preg_match('/^\d+\.\d+$/', $version)) {
             throw new RuntimeException('Invalid PHP version format. Expected format: X.Y (e.g., 8.3)');
         }
 
-        $process = new Process(['valet', 'use', 'php@'.$version]);
-        $process->setTimeout(60);
-        $process->run();
-
-        if (! $process->isSuccessful()) {
-            $error = $process->getErrorOutput();
-
-            throw new RuntimeException('Failed to switch PHP version: '.$error);
-        }
+        $this->switchViaUpdateAlternatives($version);
     }
 
     /**
@@ -126,18 +102,183 @@ final class PhpVersionService implements PhpVersionServiceInterface
      */
     public function getComposerVersion(): string
     {
-        $process = new Process(['php8.3', '/usr/local/bin/composer', '--version']);
+        $process = new Process(['composer', '--version']);
+        $process->setTimeout(10);
         $process->run();
 
         if (! $process->isSuccessful()) {
             return 'Unknown';
         }
 
-        $output = $process->getOutput();
-
-        // Extract version from "Composer version 2.x.x"
-        preg_match('/Composer version (\d+\.\d+\.\d+)/', $output, $matches);
+        preg_match('/Composer version (\d+\.\d+\.\d+)/', $process->getOutput(), $matches);
 
         return $matches[1] ?? 'Unknown';
+    }
+
+    /**
+     * Switch CLI PHP via Linux update-alternatives.
+     */
+    private function switchViaUpdateAlternatives(string $version): void
+    {
+        $binary = null;
+
+        foreach ($this->binaryCandidates($version) as $candidate) {
+            if (file_exists($candidate)) {
+                $binary = $candidate;
+                break;
+            }
+        }
+
+        if ($binary === null) {
+            throw new RuntimeException("PHP {$version} binary not found on this system.");
+        }
+
+        // Try without sudo first (works if user owns the alternatives)
+        $process = new Process(['update-alternatives', '--set', 'php', $binary]);
+        $process->setTimeout(5);
+        $process->run();
+
+        if ($process->isSuccessful()) {
+            return;
+        }
+
+        // Try with stored sudo password
+        $sudoPassword = $this->getSudoPassword();
+
+        if ($sudoPassword !== null) {
+            $sudoProcess = new Process(['sudo', '-S', 'update-alternatives', '--set', 'php', $binary]);
+            $sudoProcess->setInput($sudoPassword."\n");
+            $sudoProcess->setTimeout(5);
+            $sudoProcess->run();
+
+            if ($sudoProcess->isSuccessful()) {
+                return;
+            }
+
+            throw new RuntimeException(
+                'sudo update-alternatives failed. Check your password in Settings → System.'
+            );
+        }
+
+        throw new RuntimeException(
+            "Requires sudo. Save your system password in Settings → System, or run manually: sudo update-alternatives --set php {$binary}"
+        );
+    }
+
+    /**
+     * Retrieve the stored sudo password (decrypted), or null if not set.
+     */
+    private function getSudoPassword(): ?string
+    {
+        $encrypted = AppSetting::getValue('sudo_password');
+
+        if ($encrypted === null) {
+            return null;
+        }
+
+        try {
+            /** @var string */
+            return Crypt::decrypt($encrypted);
+        } catch (Exception) {
+            return null;
+        }
+    }
+
+    /**
+     * Candidate binary paths to probe for a given version.
+     * Covers Linux (apt), macOS (Homebrew/Valet), and PATH lookup.
+     *
+     * @return array<int, string>
+     */
+    private function binaryCandidates(string $version): array
+    {
+        return [
+            "php{$version}",                                        // in PATH (Linux apt / any)
+            "/usr/bin/php{$version}",                              // Linux apt default
+            "/usr/local/bin/php{$version}",                        // compiled / manual install
+            "/opt/homebrew/opt/php@{$version}/bin/php",            // macOS Apple Silicon Homebrew
+            "/usr/local/opt/php@{$version}/bin/php",               // macOS Intel Homebrew
+        ];
+    }
+
+    /**
+     * Try to get installed versions via `valet installed`.
+     *
+     * @return array<int, string>
+     */
+    private function getInstalledViaValet(): array
+    {
+        $process = new Process(['valet', 'installed']);
+        $process->setTimeout(5);
+        $process->run();
+
+        if (! $process->isSuccessful()) {
+            return [];
+        }
+
+        preg_match_all('/php@(\d+\.\d+)/', $process->getOutput(), $matches);
+
+        return count($matches[1]) > 0
+            ? array_values(array_unique($matches[1]))
+            : [];
+    }
+
+    /**
+     * Probe each known version by attempting to run its binary.
+     *
+     * @return array<int, string>
+     */
+    private function getInstalledViaBinaryProbe(): array
+    {
+        $installed = [];
+
+        foreach (self::PROBE_VERSIONS as $version) {
+            foreach ($this->binaryCandidates($version) as $binary) {
+                $process = new Process([$binary, '--version']);
+                $process->setTimeout(3);
+                $process->run();
+
+                if ($process->isSuccessful()) {
+                    $installed[] = $version;
+                    break;
+                }
+            }
+        }
+
+        return $installed;
+    }
+
+    /**
+     * Try to get the active web PHP version via Valet.
+     */
+    private function getWebVersionViaValet(): ?string
+    {
+        $process = new Process(['valet', 'which', 'php']);
+        $process->setTimeout(5);
+        $process->run();
+
+        if (! $process->isSuccessful()) {
+            return null;
+        }
+
+        $binaryPath = trim($process->getOutput());
+
+        preg_match('/php@(\d+\.\d+)$/', $binaryPath, $matches);
+
+        if (isset($matches[1])) {
+            return $matches[1];
+        }
+
+        $versionProcess = new Process([$binaryPath, '--version']);
+        $versionProcess->setTimeout(5);
+        $versionProcess->run();
+
+        if ($versionProcess->isSuccessful()) {
+            preg_match('/PHP (\d+\.\d+)/', $versionProcess->getOutput(), $versionMatches);
+
+            return $versionMatches[1] ?? null;
+        }
+
+        return null;
     }
 }

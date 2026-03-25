@@ -5,11 +5,15 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ComposerRemoveRequest;
+use App\Http\Requests\SaveSudoPasswordRequest;
 use App\Http\Requests\SwitchPhpRequest;
+use App\Models\AppSetting;
 use App\Services\ComposerService;
 use App\Services\PhpVersionService;
 use Exception;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Crypt;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -20,6 +24,32 @@ final class SystemSettingsController extends Controller
         private readonly PhpVersionService $php,
         private readonly ComposerService $composer,
     ) {}
+
+    /**
+     * System settings page (sudo password, etc.).
+     */
+    public function systemSettings(): Response
+    {
+        return Inertia::render('settings/system', [
+            'hasPassword' => AppSetting::getValue('sudo_password') !== null,
+        ]);
+    }
+
+    /**
+     * Save (or clear) the sudo password used for system operations.
+     */
+    public function saveSudoPassword(SaveSudoPasswordRequest $request): RedirectResponse
+    {
+        $password = $request->validated()['password'] ?? null;
+
+        if ($password === null || $password === '') {
+            AppSetting::query()->where('key', 'sudo_password')->delete();
+        } else {
+            AppSetting::setValue('sudo_password', Crypt::encrypt($password));
+        }
+
+        return redirect()->back();
+    }
 
     /**
      * PHP & Composer settings page.
@@ -54,24 +84,17 @@ final class SystemSettingsController extends Controller
     /**
      * Switch PHP version.
      */
-    public function switchPhp(SwitchPhpRequest $request): JsonResponse
+    public function switchPhp(SwitchPhpRequest $request): RedirectResponse
     {
         $version = $request->validated()['version'];
 
         try {
             $this->php->switchVersion($version);
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Switched to PHP '.$version,
-                'web_version' => $this->php->getWebVersion(),
-            ]);
         } catch (Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage(),
-            ], 500);
+            return redirect()->back()->withErrors(['switch' => $e->getMessage()]);
         }
+
+        return redirect()->back();
     }
 
     /**
