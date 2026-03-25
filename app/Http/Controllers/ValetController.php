@@ -11,6 +11,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use RuntimeException;
 
 final class ValetController extends Controller
 {
@@ -87,6 +88,54 @@ final class ValetController extends Controller
             return redirect()->back()->with('success', 'Valet services restarted successfully.');
         } catch (Exception $e) {
             return redirect()->back()->withErrors(['restart' => $e->getMessage()]);
+        }
+    }
+
+    /**
+     * Get driver and system info as JSON.
+     */
+    public function driverInfo(): JsonResponse
+    {
+        try {
+            $info = $this->valet->getDriverInfo();
+
+            return response()->json($info);
+        } catch (RuntimeException $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    /**
+     * Run valet update.
+     */
+    public function update(): JsonResponse
+    {
+        try {
+            $this->valet->update();
+
+            return response()->json(['message' => 'Valet updated successfully']);
+        } catch (RuntimeException $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    /**
+     * Check whether a newer version of Valet is available.
+     */
+    public function checkUpdate(): JsonResponse
+    {
+        try {
+            $current = $this->valet->getVersion();
+            $latest = $this->valet->getLatestVersion();
+            $isLatest = $this->valet->isLatest();
+
+            return response()->json([
+                'current' => $current,
+                'latest' => $latest,
+                'isLatest' => $isLatest,
+            ]);
+        } catch (RuntimeException $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 }

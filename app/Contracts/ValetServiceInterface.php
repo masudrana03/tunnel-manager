@@ -29,4 +29,28 @@ interface ValetServiceInterface
      * @return array<string, mixed>
      */
     public function runDiagnostics(): array;
+
+    public function setDomain(string $tld): void;
+
+    public function setPort(int $port): void;
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function getConfig(): array;
+
+    public function which(): string;
+
+    public function whichPhp(): string;
+
+    /**
+     * @return array{driver: string, php: string, phpVersion: string, nginxVersion: string}
+     */
+    public function getDriverInfo(): array;
+
+    public function update(): void;
+
+    public function isLatest(): bool;
+
+    public function getLatestVersion(): ?string;
 }

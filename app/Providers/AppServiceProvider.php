@@ -6,11 +6,21 @@ namespace App\Providers;
 
 use App\Contracts\CloudflaredServiceInterface;
 use App\Contracts\PhpVersionServiceInterface;
+use App\Contracts\ValetDatabaseServiceInterface;
+use App\Contracts\ValetEditorServiceInterface;
+use App\Contracts\ValetInstallationServiceInterface;
+use App\Contracts\ValetNgrokServiceInterface;
+use App\Contracts\ValetProxyCommandServiceInterface;
 use App\Contracts\ValetProxyServiceInterface;
 use App\Contracts\ValetServiceInterface;
 use App\Contracts\ValetSiteServiceInterface;
 use App\Services\CloudflaredService;
 use App\Services\PhpVersionService;
+use App\Services\ValetDatabaseService;
+use App\Services\ValetEditorService;
+use App\Services\ValetInstallationService;
+use App\Services\ValetNgrokService;
+use App\Services\ValetProxyCommandService;
 use App\Services\ValetProxyService;
 use App\Services\ValetService;
 use App\Services\ValetSiteService;
@@ -26,9 +36,14 @@ final class AppServiceProvider extends ServiceProvider
     {
         $this->app->singleton(CloudflaredServiceInterface::class, CloudflaredService::class);
         $this->app->singleton(PhpVersionServiceInterface::class, PhpVersionService::class);
+        $this->app->singleton(ValetEditorServiceInterface::class, ValetEditorService::class);
+        $this->app->singleton(ValetInstallationServiceInterface::class, ValetInstallationService::class);
         $this->app->singleton(ValetServiceInterface::class, ValetService::class);
         $this->app->singleton(ValetSiteServiceInterface::class, ValetSiteService::class);
         $this->app->singleton(ValetProxyServiceInterface::class, ValetProxyService::class);
+        $this->app->singleton(ValetDatabaseServiceInterface::class, ValetDatabaseService::class);
+        $this->app->singleton(ValetNgrokServiceInterface::class, ValetNgrokService::class);
+        $this->app->singleton(ValetProxyCommandServiceInterface::class, ValetProxyCommandService::class);
     }
 
     /**

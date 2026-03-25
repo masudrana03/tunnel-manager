@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useForm } from '@inertiajs/react'
 import {
     LayoutDashboard,
@@ -9,11 +9,13 @@ import {
     RotateCw,
     Shield,
     AlertTriangle,
+    ArrowUpCircle,
 } from 'lucide-react'
 import AppLayout from '@/layouts/app-layout'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 
 function ServiceCard({ service, status, enabled }) {
@@ -53,12 +55,54 @@ function ServiceCard({ service, status, enabled }) {
 
 export default function ValetDashboard({ isInstalled, version, domain, services }) {
     const [loadingAction, setLoadingAction] = useState(null)
+    const [updateInfo, setUpdateInfo] = useState(null)
+    const [updateLoading, setUpdateLoading] = useState(true)
+    const [updating, setUpdating] = useState(false)
+    const [driverInfo, setDriverInfo] = useState(null)
+    const [driverLoading, setDriverLoading] = useState(true)
 
     // Provide safe defaults for props
     const installed = isInstalled ?? true
     const valetVersion = version ?? 'Unknown'
     const valetDomain = domain ?? 'test'
     const serviceList = Array.isArray(services) ? services : []
+
+    useEffect(() => {
+        fetch('/valet/check-update')
+            .then((r) => r.json())
+            .then((data) => {
+                setUpdateInfo(data)
+                setUpdateLoading(false)
+            })
+            .catch(() => setUpdateLoading(false))
+    }, [])
+
+    useEffect(() => {
+        fetch('/valet/driver-info')
+            .then((r) => r.json())
+            .then((data) => {
+                setDriverInfo(data)
+                setDriverLoading(false)
+            })
+            .catch(() => setDriverLoading(false))
+    }, [])
+
+    const handleUpdate = () => {
+        setUpdating(true)
+        fetch('/valet/update', {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content ?? '',
+            },
+        })
+            .then((r) => r.json())
+            .then(() => {
+                setUpdating(false)
+                return fetch('/valet/check-update').then((r) => r.json())
+            })
+            .then((data) => setUpdateInfo(data))
+            .catch(() => setUpdating(false))
+    }
 
     const startForm = useForm()
     const stopForm = useForm()
@@ -195,6 +239,54 @@ export default function ValetDashboard({ isInstalled, version, domain, services 
                     </Card>
                 </div>
 
+                {/* Updates */}
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2 text-sm font-medium">
+                            <ArrowUpCircle className="h-4 w-4 text-muted-foreground" />
+                            Valet Updates
+                        </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        {updateLoading ? (
+                            <Skeleton className="h-8 w-full" />
+                        ) : updateInfo && !updateInfo.error ? (
+                            <div className="flex items-center justify-between">
+                                <div className="text-sm">
+                                    <span className="text-muted-foreground">Current: </span>
+                                    <span className="font-mono">{updateInfo.current}</span>
+                                    {updateInfo.latest && (
+                                        <>
+                                            <span className="text-muted-foreground ml-2">Latest: </span>
+                                            <span className="font-mono">{updateInfo.latest}</span>
+                                        </>
+                                    )}
+                                </div>
+                                {updateInfo.isLatest ? (
+                                    <Badge variant="outline" className="text-green-600">
+                                        Up to date
+                                    </Badge>
+                                ) : (
+                                    <Button size="sm" onClick={handleUpdate} disabled={updating}>
+                                        {updating ? (
+                                            <>
+                                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                                Updating...
+                                            </>
+                                        ) : (
+                                            'Update Now'
+                                        )}
+                                    </Button>
+                                )}
+                            </div>
+                        ) : (
+                            <p className="text-sm text-muted-foreground">
+                                Unable to check for updates
+                            </p>
+                        )}
+                    </CardContent>
+                </Card>
+
                 {/* Service Status */}
                 <div>
                     <h2 className="mb-4 text-lg font-semibold">Service Status</h2>
@@ -217,6 +309,46 @@ export default function ValetDashboard({ isInstalled, version, domain, services 
                         </div>
                     )}
                 </div>
+
+                {/* System Info */}
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="text-sm font-medium">System Info</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        {driverLoading ? (
+                            <div className="space-y-2">
+                                <Skeleton className="h-4 w-full" />
+                                <Skeleton className="h-4 w-3/4" />
+                            </div>
+                        ) : driverInfo && !driverInfo.error ? (
+                            <dl className="space-y-1 text-sm">
+                                <div className="flex justify-between">
+                                    <dt className="text-muted-foreground">Driver</dt>
+                                    <dd className="font-mono">{driverInfo.driver}</dd>
+                                </div>
+                                <div className="flex justify-between">
+                                    <dt className="text-muted-foreground">PHP</dt>
+                                    <dd className="font-mono">{driverInfo.phpVersion}</dd>
+                                </div>
+                                <div className="flex justify-between">
+                                    <dt className="text-muted-foreground">PHP Binary</dt>
+                                    <dd className="max-w-[200px] truncate font-mono text-xs">
+                                        {driverInfo.php}
+                                    </dd>
+                                </div>
+                                <div className="flex justify-between">
+                                    <dt className="text-muted-foreground">Nginx</dt>
+                                    <dd className="font-mono">{driverInfo.nginxVersion}</dd>
+                                </div>
+                            </dl>
+                        ) : (
+                            <p className="text-sm text-muted-foreground">
+                                Unable to load driver info
+                            </p>
+                        )}
+                    </CardContent>
+                </Card>
             </div>
         </AppLayout>
     )

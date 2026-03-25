@@ -10,9 +10,15 @@ use App\Http\Controllers\SetupController;
 use App\Http\Controllers\SystemSettingsController;
 use App\Http\Controllers\TunnelConfigController;
 use App\Http\Controllers\TunnelController;
+use App\Http\Controllers\ValetConfigController;
 use App\Http\Controllers\ValetController;
+use App\Http\Controllers\ValetDatabaseController;
 use App\Http\Controllers\ValetDiagnosticsController;
+use App\Http\Controllers\ValetEditorController;
+use App\Http\Controllers\ValetInstallationController;
 use App\Http\Controllers\ValetLogController;
+use App\Http\Controllers\ValetNgrokController;
+use App\Http\Controllers\ValetProxyCommandController;
 use App\Http\Controllers\ValetProxyController;
 use App\Http\Controllers\ValetSiteController;
 use Illuminate\Http\Request;
@@ -67,11 +73,23 @@ Route::middleware(['auth'])->group(function () {
 
     // Valet
     Route::prefix('valet')->name('valet.')->group(function () {
+        // Installation
+        Route::prefix('install')->name('install.')->group(function () {
+            Route::get('/', [ValetInstallationController::class, 'index'])->name('index');
+            Route::post('/install', [ValetInstallationController::class, 'install'])->name('do');
+            Route::post('/uninstall', [ValetInstallationController::class, 'uninstall'])->name('uninstall');
+            Route::post('/reinstall', [ValetInstallationController::class, 'reinstall'])->name('reinstall');
+            Route::get('/requirements', [ValetInstallationController::class, 'checkRequirements'])->name('requirements');
+        });
+
         Route::get('/', [ValetController::class, 'dashboard'])->name('dashboard');
         Route::get('/status', [ValetController::class, 'status'])->name('status');
         Route::post('/start', [ValetController::class, 'start'])->name('start');
         Route::post('/stop', [ValetController::class, 'stop'])->name('stop');
         Route::post('/restart', [ValetController::class, 'restart'])->name('restart');
+        Route::get('/driver-info', [ValetController::class, 'driverInfo'])->name('driver-info');
+        Route::post('/update', [ValetController::class, 'update'])->name('update');
+        Route::get('/check-update', [ValetController::class, 'checkUpdate'])->name('check-update');
 
         // Site management
         Route::get('/sites', [ValetSiteController::class, 'index'])->name('sites.index');
@@ -105,6 +123,46 @@ Route::middleware(['auth'])->group(function () {
         // Diagnostics
         Route::get('/diagnostics', [ValetDiagnosticsController::class, 'index'])->name('diagnostics.index');
         Route::get('/diagnostics/run', [ValetDiagnosticsController::class, 'run'])->name('diagnostics.run');
+
+        // Editor integration
+        Route::prefix('editor')->name('editor.')->group(function () {
+            Route::get('/', [ValetEditorController::class, 'editors'])->name('index');
+            Route::post('/open', [ValetEditorController::class, 'open'])->name('open');
+            Route::post('/default', [ValetEditorController::class, 'setDefault'])->name('set-default');
+        });
+
+        // Configuration
+        Route::prefix('config')->name('config.')->group(function () {
+            Route::get('/', [ValetConfigController::class, 'index'])->name('index');
+            Route::post('/domain', [ValetConfigController::class, 'updateDomain'])->name('domain');
+            Route::post('/port', [ValetConfigController::class, 'updatePort'])->name('port');
+        });
+
+        // Phase 10: Ngrok Sharing
+        Route::prefix('share')->name('share.')->group(function () {
+            Route::get('/', [ValetNgrokController::class, 'index'])->name('index');
+            Route::post('/', [ValetNgrokController::class, 'share'])->name('start');
+            Route::get('/status', [ValetNgrokController::class, 'status'])->name('status');
+            Route::post('/stop', [ValetNgrokController::class, 'stop'])->name('stop');
+        });
+
+        // Phase 12: Command Proxies
+        Route::prefix('terminal')->name('terminal.')->group(function () {
+            Route::get('/', [ValetProxyCommandController::class, 'index'])->name('index');
+            Route::post('/composer', [ValetProxyCommandController::class, 'composer'])->name('composer');
+            Route::post('/php', [ValetProxyCommandController::class, 'php'])->name('php');
+            Route::post('/artisan', [ValetProxyCommandController::class, 'artisan'])->name('artisan');
+        });
+
+        // Phase 8: Database Management
+        Route::prefix('database')->name('database.')->group(function () {
+            Route::get('/', [ValetDatabaseController::class, 'index'])->name('index');
+            Route::post('/create', [ValetDatabaseController::class, 'create'])->name('create');
+            Route::post('/drop', [ValetDatabaseController::class, 'drop'])->name('drop');
+            Route::get('/export/{name}', [ValetDatabaseController::class, 'export'])->name('export');
+            Route::post('/import', [ValetDatabaseController::class, 'import'])->name('import');
+            Route::post('/reset', [ValetDatabaseController::class, 'reset'])->name('reset');
+        });
     });
 
     // Settings pages

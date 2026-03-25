@@ -146,6 +146,165 @@ final class ValetService implements ValetServiceInterface
         ];
     }
 
+    public function setDomain(string $tld): void
+    {
+        $process = new Process(['valet', 'domain', $tld]);
+        $process->setTimeout(30);
+        $process->run();
+
+        if (! $process->isSuccessful()) {
+            throw new RuntimeException('Failed to set domain: '.$process->getErrorOutput());
+        }
+    }
+
+    public function setPort(int $port): void
+    {
+        $process = new Process(['valet', 'port', (string) $port]);
+        $process->setTimeout(30);
+        $process->run();
+
+        if (! $process->isSuccessful()) {
+            throw new RuntimeException('Failed to set port: '.$process->getErrorOutput());
+        }
+    }
+
+    public function getConfig(): array
+    {
+        $home = $this->getHomeDirectory();
+        $configPath = $home.'/'.self::VALET_CONFIG_PATH;
+
+        if (! file_exists($configPath)) {
+            return ['domain' => self::DEFAULT_DOMAIN, 'port' => 80];
+        }
+
+        $config = json_decode((string) file_get_contents($configPath), true);
+
+        if (! is_array($config)) {
+            return ['domain' => self::DEFAULT_DOMAIN, 'port' => 80];
+        }
+
+        return [
+            'domain' => $config['domain'] ?? $config['tld'] ?? self::DEFAULT_DOMAIN,
+            'port' => $config['port'] ?? 80,
+        ];
+    }
+
+    public function which(): string
+    {
+        $process = new Process(['valet', 'which']);
+        $process->setTimeout(10);
+        $process->run();
+
+        if (! $process->isSuccessful()) {
+            return 'Unknown';
+        }
+
+        return trim($process->getOutput());
+    }
+
+    public function whichPhp(): string
+    {
+        $process = new Process(['valet', 'which-php']);
+        $process->setTimeout(10);
+        $process->run();
+
+        if (! $process->isSuccessful()) {
+            return 'Unknown';
+        }
+
+        return trim($process->getOutput());
+    }
+
+    /**
+     * @return array{driver: string, php: string, phpVersion: string, nginxVersion: string}
+     */
+    public function getDriverInfo(): array
+    {
+        $driver = $this->which();
+        $phpBinary = $this->whichPhp();
+
+        $phpVersionProcess = new Process([$phpBinary, '--version']);
+        $phpVersionProcess->setTimeout(10);
+        $phpVersionProcess->run();
+        $phpVersion = 'Unknown';
+
+        if ($phpVersionProcess->isSuccessful()) {
+            if (preg_match('/PHP (\d+\.\d+\.\d+)/', $phpVersionProcess->getOutput(), $matches)) {
+                $phpVersion = $matches[1];
+            }
+        }
+
+        $nginxProcess = new Process(['nginx', '-v']);
+        $nginxProcess->setTimeout(10);
+        $nginxProcess->run();
+        $nginxVersion = 'Unknown';
+        $nginxOutput = $nginxProcess->getErrorOutput() ?: $nginxProcess->getOutput();
+
+        if (preg_match('/nginx\/(\S+)/', $nginxOutput, $matches)) {
+            $nginxVersion = $matches[1];
+        }
+
+        return [
+            'driver' => $driver,
+            'php' => $phpBinary,
+            'phpVersion' => $phpVersion,
+            'nginxVersion' => $nginxVersion,
+        ];
+    }
+
+    public function update(): void
+    {
+        $process = new Process(['valet', 'update']);
+        $process->setTimeout(120);
+        $process->run();
+
+        if (! $process->isSuccessful()) {
+            throw new RuntimeException($process->getErrorOutput() ?: 'Update failed');
+        }
+    }
+
+    public function isLatest(): bool
+    {
+        $current = $this->getVersion();
+        $latest = $this->getLatestVersion();
+
+        if ($latest === null) {
+            return true;
+        }
+
+        return version_compare($current, $latest, '>=');
+    }
+
+    public function getLatestVersion(): ?string
+    {
+        $context = stream_context_create([
+            'http' => [
+                'method' => 'GET',
+                'header' => 'User-Agent: TunnelManager/1.0',
+                'timeout' => 10,
+            ],
+        ]);
+
+        $json = @file_get_contents(
+            'https://api.github.com/repos/nicoverbruggen/valet-linux-plus/releases/latest',
+            false,
+            $context,
+        );
+
+        if ($json === false) {
+            return null;
+        }
+
+        /** @var array{tag_name?: string}|false $data */
+        $data = json_decode($json, true);
+
+        if (! is_array($data) || ! isset($data['tag_name'])) {
+            return null;
+        }
+
+        return ltrim((string) $data['tag_name'], 'v');
+    }
+
     private function getHomeDirectory(): string
     {
         return (string) (getenv('HOME') ?: getenv('USERPROFILE') ?: '');

@@ -13,6 +13,7 @@ import {
     Copy,
     Check,
     ExternalLink,
+    MoreHorizontal,
 } from 'lucide-react'
 import AppLayout from '@/layouts/app-layout'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -42,6 +43,13 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -58,6 +66,7 @@ export default function ValetSites({ linkedSites, parkedPaths, tld = 'test' }) {
     const [pathSitesLoading, setPathSitesLoading] = useState(false)
 
     const [copiedUrl, setCopiedUrl] = useState(null)
+    const [availableEditors, setAvailableEditors] = useState(null)
 
     const selectedPathMeta = paths.find((p) => p.path === selectedPath) ?? null
 
@@ -78,6 +87,10 @@ export default function ValetSites({ linkedSites, parkedPaths, tld = 'test' }) {
         window.axios.post('/valet/sites/open-browser', { url: siteUrl(site) })
     }
 
+    const handleOpenEditor = (path, editor) => {
+        window.axios.post('/valet/editor/open', { path, editor })
+    }
+
     useEffect(() => {
         if (! selectedPath) {
             setPathSites(null)
@@ -89,6 +102,18 @@ export default function ValetSites({ linkedSites, parkedPaths, tld = 'test' }) {
             .then((data) => setPathSites(data))
             .finally(() => setPathSitesLoading(false))
     }, [selectedPath])
+
+    // Fetch available editors
+    useEffect(() => {
+        window.axios
+            .get('/valet/editor')
+            .then((r) => r.data)
+            .then((data) => {
+                if (data.editors) {
+                    setAvailableEditors(data.editors)
+                }
+            })
+    }, [])
 
     const linkForm = useForm({
         name: '',
@@ -423,6 +448,37 @@ export default function ValetSites({ linkedSites, parkedPaths, tld = 'test' }) {
                                             </TableCell>
                                             <TableCell className="text-right">
                                                 <div className="flex justify-end gap-1">
+                                                    {/* Editor Dropdown */}
+                                                    {availableEditors && (
+                                                        <DropdownMenu>
+                                                            <DropdownMenuTrigger asChild>
+                                                                <Button
+                                                                    variant="ghost"
+                                                                    size="sm"
+                                                                    title="Open in Editor"
+                                                                >
+                                                                    <FolderOpen className="h-4 w-4" />
+                                                                </Button>
+                                                            </DropdownMenuTrigger>
+                                                            <DropdownMenuContent>
+                                                                {Object.entries(availableEditors)
+                                                                    .filter(([_, ed]) => ed.installed)
+                                                                    .map(([key, ed]) => (
+                                                                        <DropdownMenuItem
+                                                                            key={key}
+                                                                            onClick={() =>
+                                                                                handleOpenEditor(
+                                                                                    site.path,
+                                                                                    key
+                                                                                )
+                                                                            }
+                                                                        >
+                                                                            {ed.name}
+                                                                        </DropdownMenuItem>
+                                                                    ))}
+                                                            </DropdownMenuContent>
+                                                        </DropdownMenu>
+                                                    )}
                                                     {site.secured ? (
                                                         <Button
                                                             variant="ghost"
