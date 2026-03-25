@@ -40,7 +40,8 @@ export default function ValetInstall({ isInstalled, requirements, installerUrl }
         })
     }
 
-    const allMet = requirements?.every((r) => r.installed)
+    const requirementsList = requirements ? Object.values(requirements) : []
+    const allMet = requirementsList.every((r) => r.installed)
 
     if (isInstalled) {
         return (
@@ -88,7 +89,7 @@ export default function ValetInstall({ isInstalled, requirements, installerUrl }
                     </CardHeader>
                     <CardContent>
                         <div className="space-y-3">
-                            {requirements?.map((req) => (
+                            {requirementsList.map((req) => (
                                 <div key={req.name} className="flex items-center justify-between">
                                     <div className="flex items-center gap-3">
                                         {req.installed ? (

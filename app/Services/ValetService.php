@@ -41,7 +41,7 @@ final class ValetService implements ValetServiceInterface
 
         $output = $process->getOutput();
 
-        preg_match('/Laravel Valet ([\d.]+)/', $output, $matches);
+        preg_match('/(?:Laravel Valet|ValetLinux\+)\s+([\d.]+)/', $output, $matches);
 
         return $matches[1] ?? 'Unknown';
     }

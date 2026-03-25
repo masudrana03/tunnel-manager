@@ -14,6 +14,11 @@ import {
     Shield,
     Globe,
     Activity,
+    Database,
+    Share2,
+    Terminal,
+    Settings2,
+    Download,
 } from 'lucide-react'
 import { usePage } from '@inertiajs/react'
 import {
@@ -93,6 +98,31 @@ const sidebarData = {
                     title: 'Diagnostics',
                     url: '/valet/diagnostics',
                     icon: Activity,
+                },
+                {
+                    title: 'Databases',
+                    url: '/valet/database',
+                    icon: Database,
+                },
+                {
+                    title: 'Share',
+                    url: '/valet/share',
+                    icon: Share2,
+                },
+                {
+                    title: 'Terminal',
+                    url: '/valet/terminal',
+                    icon: Terminal,
+                },
+                {
+                    title: 'Config',
+                    url: '/valet/config',
+                    icon: Settings2,
+                },
+                {
+                    title: 'Install',
+                    url: '/valet/install',
+                    icon: Download,
                 },
             ],
         },
