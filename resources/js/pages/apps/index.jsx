@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { router } from '@inertiajs/react'
+import { router, Link } from '@inertiajs/react'
 import AppLayout from '@/layouts/app-layout'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -108,16 +108,19 @@ const CATEGORIES = ['all', 'Tunnel', 'Runtime', 'Database']
 function AppCard({ app }) {
     const Icon = APP_ICONS[app.key]
 
-    const handleConnect = () => {
-        if (app.installed && app.url) {
+    // Apps with a url → always navigate there (manage page).
+    // Apps with only an installUrl → POST to trigger install.
+    const handleButtonClick = (e) => {
+        e.preventDefault()
+        if (app.url) {
             router.visit(app.url)
         } else if (app.installUrl) {
             router.post(app.installUrl)
         }
     }
 
-    return (
-        <div className="rounded-xl border bg-card p-5 flex flex-col gap-3 shadow-sm hover:shadow-md transition-shadow">
+    const inner = (
+        <>
             <div className="flex items-start justify-between">
                 <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${ICON_BG[app.key] ?? 'bg-muted'}`}>
                     {Icon ? <Icon size={30} /> : <span className="text-sm font-bold">{app.initials}</span>}
@@ -125,7 +128,7 @@ function AppCard({ app }) {
                 <Button
                     size="sm"
                     variant={app.installed ? 'default' : 'outline'}
-                    onClick={handleConnect}
+                    onClick={handleButtonClick}
                 >
                     {app.installed ? 'Connected' : 'Connect'}
                 </Button>
@@ -137,6 +140,23 @@ function AppCard({ app }) {
                 </div>
                 <p className="text-xs text-muted-foreground mt-1">{app.description}</p>
             </div>
+        </>
+    )
+
+    if (app.url) {
+        return (
+            <Link
+                href={app.url}
+                className="rounded-xl border bg-card p-5 flex flex-col gap-3 shadow-sm hover:shadow-md hover:border-primary/40 transition-all cursor-pointer"
+            >
+                {inner}
+            </Link>
+        )
+    }
+
+    return (
+        <div className="rounded-xl border bg-card p-5 flex flex-col gap-3 shadow-sm hover:shadow-md transition-shadow">
+            {inner}
         </div>
     )
 }

@@ -25,8 +25,10 @@ final class AppControllerTest extends TestCase
         });
 
         $this->mock(PhpVersionServiceInterface::class, function ($mock): void {
-            $mock->shouldReceive('getInstalledVersions')->andReturn(['8.3']);
+            $mock->shouldReceive('getInstalledVersions')->andReturn(['8.2', '8.3']);
             $mock->shouldReceive('getComposerVersion')->andReturn('2.7.0');
+            $mock->shouldReceive('getCliVersion')->andReturn('8.3');
+            $mock->shouldReceive('getWebVersion')->andReturn('8.3');
         });
     }
 
@@ -61,6 +63,24 @@ final class AppControllerTest extends TestCase
             ->where('apps.2.key', 'composer')
             ->where('apps.3.key', 'mysql')
             ->where('apps.4.key', 'nvm')
+        );
+    }
+
+    public function test_php_page_renders_with_version_data(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->get(route('apps.php'));
+
+        $response->assertOk();
+        $response->assertInertia(fn ($page) => $page
+            ->component('apps/php')
+            ->has('installedVersions')
+            ->has('cliVersion')
+            ->has('webVersion')
+            ->where('installedVersions', ['8.2', '8.3'])
+            ->where('cliVersion', '8.3')
+            ->where('webVersion', '8.3')
         );
     }
 

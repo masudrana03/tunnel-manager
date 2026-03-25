@@ -56,6 +56,7 @@ Route::middleware(['auth'])->group(function () {
     // Apps
     Route::prefix('apps')->name('apps.')->group(function () {
         Route::get('/', [AppController::class, 'index'])->name('index');
+        Route::get('/php', [AppController::class, 'php'])->name('php');
         Route::post('/{app}/install', [AppController::class, 'install'])->name('install');
     });
 

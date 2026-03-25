@@ -27,6 +27,15 @@ final class AppController extends Controller
         ]);
     }
 
+    public function php(): InertiaResponse
+    {
+        return Inertia::render('apps/php', [
+            'installedVersions' => $this->phpVersionService->getInstalledVersions(),
+            'cliVersion' => $this->phpVersionService->getCliVersion(),
+            'webVersion' => $this->phpVersionService->getWebVersion(),
+        ]);
+    }
+
     public function install(string $app): JsonResponse
     {
         if (! in_array($app, self::KNOWN_APPS, strict: true)) {
@@ -72,7 +81,7 @@ final class AppController extends Controller
                 'category' => 'Runtime',
                 'description' => 'Manage multiple PHP versions via Valet.',
                 'installed' => $this->phpVersionService->getInstalledVersions() !== [],
-                'url' => '/settings/php-composer',
+                'url' => '/apps/php',
                 'installUrl' => null,
             ],
             [
