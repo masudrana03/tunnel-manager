@@ -11,6 +11,9 @@ use App\Http\Controllers\SystemSettingsController;
 use App\Http\Controllers\TunnelConfigController;
 use App\Http\Controllers\TunnelController;
 use App\Http\Controllers\ValetController;
+use App\Http\Controllers\ValetDiagnosticsController;
+use App\Http\Controllers\ValetLogController;
+use App\Http\Controllers\ValetProxyController;
 use App\Http\Controllers\ValetSiteController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -73,10 +76,35 @@ Route::middleware(['auth'])->group(function () {
         // Site management
         Route::get('/sites', [ValetSiteController::class, 'index'])->name('sites.index');
         Route::get('/sites/data', [ValetSiteController::class, 'data'])->name('sites.data');
+        Route::get('/sites/path-sites', [ValetSiteController::class, 'pathSites'])->name('sites.path-sites');
+        Route::post('/sites/copy-url', [ValetSiteController::class, 'copyUrl'])->name('sites.copy-url');
+        Route::post('/sites/open-folder', [ValetSiteController::class, 'openFolder'])->name('sites.open-folder');
+        Route::post('/sites/open-browser', [ValetSiteController::class, 'openInBrowser'])->name('sites.open-browser');
         Route::post('/sites/link', [ValetSiteController::class, 'link'])->name('sites.link');
         Route::post('/sites/unlink', [ValetSiteController::class, 'unlink'])->name('sites.unlink');
         Route::post('/sites/park', [ValetSiteController::class, 'park'])->name('sites.park');
         Route::post('/sites/forget', [ValetSiteController::class, 'forget'])->name('sites.forget');
+        Route::post('/sites/secure', [ValetSiteController::class, 'secure'])->name('sites.secure');
+        Route::post('/sites/unsecure', [ValetSiteController::class, 'unsecure'])->name('sites.unsecure');
+        Route::post('/sites/isolate', [ValetSiteController::class, 'isolate'])->name('sites.isolate');
+        Route::post('/sites/unisolate', [ValetSiteController::class, 'unisolate'])->name('sites.unisolate');
+
+        // Proxies
+        Route::get('/proxies', [ValetProxyController::class, 'index'])->name('proxies.index');
+        Route::get('/proxies/data', [ValetProxyController::class, 'data'])->name('proxies.data');
+        Route::post('/proxies/proxy', [ValetProxyController::class, 'proxy'])->name('proxies.proxy');
+        Route::post('/proxies/unproxy', [ValetProxyController::class, 'unproxy'])->name('proxies.unproxy');
+        Route::post('/proxies/secure', [ValetProxyController::class, 'secure'])->name('proxies.secure');
+        Route::post('/proxies/unsecure', [ValetProxyController::class, 'unsecure'])->name('proxies.unsecure');
+
+        // Logs
+        Route::get('/logs', [ValetLogController::class, 'index'])->name('logs.index');
+        Route::get('/logs/get', [ValetLogController::class, 'getLogs'])->name('logs.get');
+        Route::get('/logs/stream', [ValetLogController::class, 'streamLogs'])->name('logs.stream');
+
+        // Diagnostics
+        Route::get('/diagnostics', [ValetDiagnosticsController::class, 'index'])->name('diagnostics.index');
+        Route::get('/diagnostics/run', [ValetDiagnosticsController::class, 'run'])->name('diagnostics.run');
     });
 
     // Settings pages

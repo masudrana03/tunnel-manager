@@ -198,16 +198,24 @@ export default function ValetDashboard({ isInstalled, version, domain, services 
                 {/* Service Status */}
                 <div>
                     <h2 className="mb-4 text-lg font-semibold">Service Status</h2>
-                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                        {serviceList.map((s) => (
-                            <ServiceCard
-                                key={s.service}
-                                service={s.service}
-                                status={s.status}
-                                enabled={s.enabled}
-                            />
-                        ))}
-                    </div>
+                    {serviceList.length === 0 ? (
+                        <Alert>
+                            <AlertDescription>
+                                No service status information available. Make sure Valet is installed and running.
+                            </AlertDescription>
+                        </Alert>
+                    ) : (
+                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                            {serviceList.map((s) => (
+                                <ServiceCard
+                                    key={s.service}
+                                    service={s.service}
+                                    status={s.status}
+                                    enabled={s.enabled}
+                                />
+                            ))}
+                        </div>
+                    )}
                 </div>
             </div>
         </AppLayout>

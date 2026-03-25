@@ -23,11 +23,13 @@ final class ValetController extends Controller
      */
     public function dashboard(): Response
     {
+        $serviceStatus = $this->valet->getServiceStatus();
+
         return Inertia::render('valet/dashboard', [
             'isInstalled' => $this->valet->isInstalled(),
             'version' => $this->valet->getVersion(),
             'domain' => $this->valet->domain(),
-            'services' => $this->valet->getServiceStatus(),
+            'services' => array_values($serviceStatus),
         ]);
     }
 
@@ -36,11 +38,13 @@ final class ValetController extends Controller
      */
     public function status(): JsonResponse
     {
+        $serviceStatus = $this->valet->getServiceStatus();
+
         return response()->json([
             'isInstalled' => $this->valet->isInstalled(),
             'version' => $this->valet->getVersion(),
             'domain' => $this->valet->domain(),
-            'services' => $this->valet->getServiceStatus(),
+            'services' => array_values($serviceStatus),
         ]);
     }
 
