@@ -10,6 +10,7 @@ import {
     Bell,
     Monitor,
     Cable,
+    AppWindow,
 } from 'lucide-react'
 import { usePage } from '@inertiajs/react'
 import {
@@ -31,7 +32,7 @@ const sidebarData = {
             plan: 'Cloudflare Tunnel Manager',
         },
     ],
-    navGroups: [
+    navMainGroups: [
         {
             title: 'Tunnel Manager',
             items: [
@@ -55,8 +56,15 @@ const sidebarData = {
                     url: '/logs',
                     icon: ScrollText,
                 },
+                {
+                    title: 'Apps',
+                    url: '/apps',
+                    icon: AppWindow,
+                },
             ],
         },
+    ],
+    navOtherGroups: [
         {
             title: 'Other',
             items: [
@@ -115,7 +123,10 @@ export default function AppSidebar() {
                 <TeamSwitcher teams={sidebarData.teams} />
             </SidebarHeader>
             <SidebarContent>
-                {sidebarData.navGroups.map((props) => (
+                {sidebarData.navMainGroups.map((props) => (
+                    <NavGroup key={props.title} {...props} />
+                ))}
+{sidebarData.navOtherGroups.map((props) => (
                     <NavGroup key={props.title} {...props} />
                 ))}
             </SidebarContent>

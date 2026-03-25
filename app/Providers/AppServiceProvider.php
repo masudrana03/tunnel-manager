@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Contracts\CloudflaredServiceInterface;
+use App\Contracts\PhpVersionServiceInterface;
 use App\Services\CloudflaredService;
+use App\Services\PhpVersionService;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\ServiceProvider;
 
@@ -17,6 +19,7 @@ final class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(CloudflaredServiceInterface::class, CloudflaredService::class);
+        $this->app->singleton(PhpVersionServiceInterface::class, PhpVersionService::class);
     }
 
     /**
