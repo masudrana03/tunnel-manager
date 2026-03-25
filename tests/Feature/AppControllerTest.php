@@ -75,12 +75,15 @@ final class AppControllerTest extends TestCase
         $response->assertOk();
         $response->assertInertia(fn ($page) => $page
             ->component('apps/php')
-            ->has('installedVersions')
+            ->has('versions', 6)
             ->has('cliVersion')
             ->has('webVersion')
-            ->where('installedVersions', ['8.2', '8.3'])
-            ->where('cliVersion', '8.3')
-            ->where('webVersion', '8.3')
+            ->where('versions.4.version', '8.3')
+            ->where('versions.4.isDefault', true)
+            ->where('versions.3.version', '8.2')
+            ->where('versions.3.installed', true)
+            ->where('versions.0.version', '7.4')
+            ->where('versions.0.installed', false)
         );
     }
 

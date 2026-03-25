@@ -15,6 +15,9 @@ final class AppController extends Controller
 {
     private const KNOWN_APPS = ['cloudflared', 'php', 'composer', 'mysql', 'nvm'];
 
+    /** @var array<int, string> */
+    private const PHP_VERSIONS = ['7.4', '8.0', '8.1', '8.2', '8.3', '8.4'];
+
     public function __construct(
         private readonly CloudflaredServiceInterface $cloudflaredService,
         private readonly PhpVersionServiceInterface $phpVersionService,
@@ -29,10 +32,20 @@ final class AppController extends Controller
 
     public function php(): InertiaResponse
     {
+        $installed = $this->phpVersionService->getInstalledVersions();
+        $webVersion = $this->phpVersionService->getWebVersion();
+
+        /** @var array<int, array{version: string, installed: bool, isDefault: bool}> $versions */
+        $versions = array_map(fn (string $v) => [
+            'version' => $v,
+            'installed' => in_array($v, $installed, strict: true),
+            'isDefault' => $v === $webVersion,
+        ], self::PHP_VERSIONS);
+
         return Inertia::render('apps/php', [
-            'installedVersions' => $this->phpVersionService->getInstalledVersions(),
+            'versions' => $versions,
             'cliVersion' => $this->phpVersionService->getCliVersion(),
-            'webVersion' => $this->phpVersionService->getWebVersion(),
+            'webVersion' => $webVersion,
         ]);
     }
 

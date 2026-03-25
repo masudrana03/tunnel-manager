@@ -1,46 +1,63 @@
 import { useState } from 'react'
 import { router, Link } from '@inertiajs/react'
 import { toast } from 'sonner'
-import { ArrowLeft, CheckCircle2, Loader2 } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, Loader2, Download } from 'lucide-react'
 import AppLayout from '@/layouts/app-layout'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 
-function PhpIcon() {
+function PhpIcon({ dimmed = false }) {
     return (
         <svg width="28" height="28" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <ellipse cx="32" cy="32" rx="30" ry="18" fill="#8892BE"/>
+            <ellipse cx="32" cy="32" rx="30" ry="18" fill={dimmed ? '#c4c8d8' : '#8892BE'}/>
             <text x="32" y="38" textAnchor="middle" fill="white" fontSize="18" fontWeight="bold" fontFamily="monospace">php</text>
         </svg>
     )
 }
 
-function VersionCard({ version, isDefault, switching, onSetDefault }) {
+function VersionCard({ item, switching, onSetDefault, onInstall }) {
+    const { version, installed, isDefault } = item
     const isLoading = switching === version
 
+    let cardClass = 'rounded-xl border-2 p-5 flex flex-col gap-4 transition-all'
+    if (isDefault) {
+        cardClass += ' border-green-500 bg-card shadow-md'
+    } else if (installed) {
+        cardClass += ' border-border bg-card'
+    } else {
+        cardClass += ' border-border bg-muted/30'
+    }
+
     return (
-        <div className={`rounded-xl border-2 bg-card p-5 flex flex-col gap-4 transition-all ${isDefault ? 'border-green-500 shadow-md' : 'border-border'}`}>
+        <div className={cardClass}>
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50">
-                        <PhpIcon />
+                    <div className={`h-11 w-11 rounded-xl flex items-center justify-center ${installed ? 'bg-indigo-50' : 'bg-muted'}`}>
+                        <PhpIcon dimmed={!installed} />
                     </div>
                     <div>
-                        <p className="font-bold text-lg leading-tight">PHP {version}</p>
+                        <p className={`font-bold text-lg leading-tight ${!installed ? 'text-muted-foreground' : ''}`}>
+                            PHP {version}
+                        </p>
                         <p className="text-xs text-muted-foreground">php@{version}</p>
                     </div>
                 </div>
-                {isDefault ? (
-                    <Badge className="bg-green-500 hover:bg-green-500 text-white gap-1">
+
+                {isDefault && (
+                    <Badge className="bg-green-500 hover:bg-green-500 text-white gap-1 shrink-0">
                         <CheckCircle2 className="h-3 w-3" />
                         Default
                     </Badge>
-                ) : (
-                    <Badge variant="secondary">Installed</Badge>
+                )}
+                {installed && !isDefault && (
+                    <Badge variant="secondary" className="shrink-0">Installed</Badge>
+                )}
+                {!installed && (
+                    <Badge variant="outline" className="text-muted-foreground shrink-0">Available</Badge>
                 )}
             </div>
 
-            {!isDefault && (
+            {isDefault ? null : installed ? (
                 <Button
                     variant="outline"
                     size="sm"
@@ -57,14 +74,31 @@ function VersionCard({ version, isDefault, switching, onSetDefault }) {
                         'Set as Default'
                     )}
                 </Button>
+            ) : (
+                <Button
+                    variant="outline"
+                    size="sm"
+                    className="w-full text-muted-foreground"
+                    onClick={() => onInstall(version)}
+                >
+                    <Download className="h-4 w-4 mr-2" />
+                    Install
+                </Button>
             )}
         </div>
     )
 }
 
-export default function PhpPage({ installedVersions, cliVersion, webVersion: initialWebVersion }) {
+export default function PhpPage({ versions, cliVersion, webVersion: initialWebVersion }) {
     const [webVersion, setWebVersion] = useState(initialWebVersion)
     const [switching, setSwitching] = useState(null)
+
+    const installedCount = versions.filter((v) => v.installed).length
+
+    const versionList = versions.map((v) => ({
+        ...v,
+        isDefault: v.version === webVersion,
+    }))
 
     function handleSetDefault(version) {
         setSwitching(version)
@@ -87,10 +121,13 @@ export default function PhpPage({ installedVersions, cliVersion, webVersion: ini
         )
     }
 
+    function handleInstall(version) {
+        toast.info(`PHP ${version} install coming soon.`)
+    }
+
     return (
         <AppLayout>
             <div className="space-y-6 p-6">
-                {/* Back link */}
                 <Link
                     href="/apps"
                     className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
@@ -99,7 +136,6 @@ export default function PhpPage({ installedVersions, cliVersion, webVersion: ini
                     Back to Apps
                 </Link>
 
-                {/* Header */}
                 <div>
                     <h1 className="text-2xl font-bold tracking-tight">PHP Version Manager</h1>
                     <p className="text-muted-foreground text-sm mt-1">
@@ -107,7 +143,6 @@ export default function PhpPage({ installedVersions, cliVersion, webVersion: ini
                     </p>
                 </div>
 
-                {/* Info strip */}
                 <div className="flex flex-wrap items-center gap-4 rounded-lg border bg-muted/40 px-4 py-3 text-sm">
                     <span className="text-muted-foreground">
                         CLI: <span className="font-medium text-foreground">{cliVersion}</span>
@@ -118,28 +153,21 @@ export default function PhpPage({ installedVersions, cliVersion, webVersion: ini
                     </span>
                     <span className="text-muted-foreground/40">|</span>
                     <span className="text-muted-foreground">
-                        {installedVersions.length} version{installedVersions.length !== 1 ? 's' : ''} installed
+                        <span className="font-medium text-foreground">{installedCount}</span> of {versions.length} installed
                     </span>
                 </div>
 
-                {/* Version cards */}
-                {installedVersions.length === 0 ? (
-                    <p className="text-sm text-muted-foreground py-10 text-center">
-                        No PHP versions detected. Make sure Valet is installed.
-                    </p>
-                ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                        {installedVersions.map((version) => (
-                            <VersionCard
-                                key={version}
-                                version={version}
-                                isDefault={version === webVersion}
-                                switching={switching}
-                                onSetDefault={handleSetDefault}
-                            />
-                        ))}
-                    </div>
-                )}
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                    {versionList.map((item) => (
+                        <VersionCard
+                            key={item.version}
+                            item={item}
+                            switching={switching}
+                            onSetDefault={handleSetDefault}
+                            onInstall={handleInstall}
+                        />
+                    ))}
+                </div>
             </div>
         </AppLayout>
     )
