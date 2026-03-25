@@ -12,6 +12,8 @@ import {
     Cable,
     AppWindow,
     Shield,
+    Globe,
+    Activity,
 } from 'lucide-react'
 import { usePage } from '@inertiajs/react'
 import {
@@ -61,6 +63,36 @@ const sidebarData = {
                     title: 'Apps',
                     url: '/apps',
                     icon: AppWindow,
+                },
+            ],
+        },
+        {
+            title: 'Valet',
+            items: [
+                {
+                    title: 'Dashboard',
+                    url: '/valet',
+                    icon: LayoutDashboard,
+                },
+                {
+                    title: 'Sites',
+                    url: '/valet/sites',
+                    icon: Globe,
+                },
+                {
+                    title: 'Proxies',
+                    url: '/valet/proxies',
+                    icon: Network,
+                },
+                {
+                    title: 'Logs',
+                    url: '/valet/logs',
+                    icon: ScrollText,
+                },
+                {
+                    title: 'Diagnostics',
+                    url: '/valet/diagnostics',
+                    icon: Activity,
                 },
             ],
         },

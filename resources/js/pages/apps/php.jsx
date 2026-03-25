@@ -89,15 +89,15 @@ function VersionCard({ item, switching, onSetDefault, onInstall }) {
     )
 }
 
-export default function PhpPage({ versions, cliVersion, webVersion: initialWebVersion }) {
-    const [webVersion, setWebVersion] = useState(initialWebVersion)
+export default function PhpPage({ versions, cliVersion: initialCliVersion, webVersion }) {
+    const [cliVersion, setCliVersion] = useState(initialCliVersion)
     const [switching, setSwitching] = useState(null)
 
     const installedCount = versions.filter((v) => v.installed).length
 
     const versionList = versions.map((v) => ({
         ...v,
-        isDefault: v.version === webVersion,
+        isDefault: v.version === cliVersion,
     }))
 
     function handleSetDefault(version) {
@@ -108,7 +108,7 @@ export default function PhpPage({ versions, cliVersion, webVersion: initialWebVe
             { version },
             {
                 onSuccess: () => {
-                    setWebVersion(version)
+                    setCliVersion(version)
                     toast.success(`Switched to PHP ${version}`)
                 },
                 onError: (errors) => {
@@ -139,7 +139,7 @@ export default function PhpPage({ versions, cliVersion, webVersion: initialWebVe
                 <div>
                     <h1 className="text-2xl font-bold tracking-tight">PHP Version Manager</h1>
                     <p className="text-muted-foreground text-sm mt-1">
-                        Manage installed PHP versions. One version is active as the Valet default.
+                        Manage installed PHP versions. One version is active as the system CLI default.
                     </p>
                 </div>
 

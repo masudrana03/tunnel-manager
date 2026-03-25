@@ -10,6 +10,8 @@ use App\Http\Controllers\SetupController;
 use App\Http\Controllers\SystemSettingsController;
 use App\Http\Controllers\TunnelConfigController;
 use App\Http\Controllers\TunnelController;
+use App\Http\Controllers\ValetController;
+use App\Http\Controllers\ValetSiteController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -58,6 +60,23 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/', [AppController::class, 'index'])->name('index');
         Route::get('/php', [AppController::class, 'php'])->name('php');
         Route::post('/{app}/install', [AppController::class, 'install'])->name('install');
+    });
+
+    // Valet
+    Route::prefix('valet')->name('valet.')->group(function () {
+        Route::get('/', [ValetController::class, 'dashboard'])->name('dashboard');
+        Route::get('/status', [ValetController::class, 'status'])->name('status');
+        Route::post('/start', [ValetController::class, 'start'])->name('start');
+        Route::post('/stop', [ValetController::class, 'stop'])->name('stop');
+        Route::post('/restart', [ValetController::class, 'restart'])->name('restart');
+
+        // Site management
+        Route::get('/sites', [ValetSiteController::class, 'index'])->name('sites.index');
+        Route::get('/sites/data', [ValetSiteController::class, 'data'])->name('sites.data');
+        Route::post('/sites/link', [ValetSiteController::class, 'link'])->name('sites.link');
+        Route::post('/sites/unlink', [ValetSiteController::class, 'unlink'])->name('sites.unlink');
+        Route::post('/sites/park', [ValetSiteController::class, 'park'])->name('sites.park');
+        Route::post('/sites/forget', [ValetSiteController::class, 'forget'])->name('sites.forget');
     });
 
     // Settings pages

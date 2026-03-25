@@ -198,15 +198,26 @@ Tray icon, per-project start/stop from tray, dynamic status icon.
 
 Full GUI for `valet-linux-plus` — install, sites, services, SSL, PHP, DB.
 
+> **Detailed Plan:** See `prompts/valet-replacement-plan.md` for comprehensive implementation details covering all 15 Valet Linux+ services.
+
 ### Phase 5 — Service Layer
 
 `ValetService` methods:
 
 - `isInstalled(): bool`
-- `install(): void`
+- `getVersion(): string`
 - `domain(): string`
-- `listSites(): array`
-- `listLinks(): array`
+- `getServiceStatus(): array`
+- `startDaemons(): void`
+- `stopDaemons(): void`
+- `restartDaemons(): void`
+- `getLogs(string $service): string`
+- `runDiagnostics(): array`
+
+`ValetSiteService` methods:
+
+- `listLinkedSites(): array`
+- `listParkedPaths(): array`
 - `listProxies(): array`
 - `link(string $path, string $name): void`
 - `unlink(string $name): void`
@@ -216,23 +227,26 @@ Full GUI for `valet-linux-plus` — install, sites, services, SSL, PHP, DB.
 - `unsecure(string $site): void`
 - `isolate(string $site, string $phpVersion): void`
 - `unisolate(string $site): void`
-- `startService(string $service): void`
-- `stopService(string $service): void`
-- `restartService(string $service): void`
+- `proxy(string $name, string $url): void`
+- `unproxy(string $name): void`
 
 ### Phase 5 — Backend
 
-- [ ] `ValetController` — all valet actions as endpoints
-- [ ] `ValetSiteController` — link/unlink/park/secure
-- [ ] `ValetDatabaseController` — list/create/drop/import/export
+- [ ] `ValetController` — dashboard + daemon endpoints
+- [ ] `ValetSiteController` — link/unlink/park/secure/isolate
+- [ ] `ValetProxyController` — proxy management
+- [ ] `ValetLogController` — log streaming via SSE
+- [ ] `ValetServiceInterface` + `ValetSiteServiceInterface` contracts
+- [ ] Migrations: `valet_sites`, `valet_parked_paths`, `valet_proxies`
 
 ### Phase 5 — Frontend
 
-- [ ] `Valet/Dashboard.jsx` — service statuses (nginx, php-fpm, dnsmasq, mysql, redis, mailpit)
+- [ ] `Valet/Dashboard.jsx` — service statuses (nginx, php-fpm, dnsmasq)
 - [ ] `Valet/Sites.jsx` — linked + parked sites table with SSL badge, PHP version, quick actions
 - [ ] `Valet/Proxies.jsx` — proxy list with create/delete
-- [ ] `Valet/Databases.jsx` — database list with create/drop/import/export
-- [ ] `Valet/Settings.jsx` — TLD, port, global PHP version
+- [ ] `Valet/Logs.jsx` — terminal-style log viewer with SSE
+- [ ] `Valet/Diagnostics.jsx` — health check list with pass/fail status
+- [ ] Sidebar: Valet section with Dashboard, Sites, Proxies, Logs, Diagnostics
 
 ---
 

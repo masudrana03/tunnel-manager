@@ -34,10 +34,41 @@ final class PhpVersionService implements PhpVersionServiceInterface
     }
 
     /**
-     * Get the current CLI PHP version (default `php` in PATH).
+     * Get the current system CLI PHP version.
+     *
+     * Runs php --version inside a login shell so the result matches what the
+     * user's interactive terminal would report (loads ~/.profile, /etc/profile,
+     * etc.), rather than the PHP binary that launched the NativePHP process.
      */
     public function getCliVersion(): string
     {
+        // Login shell replicates the user's interactive terminal PATH
+        $loginShell = new Process(['bash', '-l', '-c', 'php --version 2>/dev/null']);
+        $loginShell->setTimeout(5);
+        $loginShell->run();
+
+        if ($loginShell->isSuccessful()) {
+            preg_match('/PHP (\d+\.\d+)/', $loginShell->getOutput(), $matches);
+
+            if (isset($matches[1])) {
+                return $matches[1];
+            }
+        }
+
+        // Fallback: update-alternatives (system-wide, not user-specific)
+        $altProcess = new Process(['update-alternatives', '--query', 'php']);
+        $altProcess->setTimeout(3);
+        $altProcess->run();
+
+        if ($altProcess->isSuccessful()) {
+            preg_match('/^Value:\s+.*?php(\d+\.\d+)\s*$/m', $altProcess->getOutput(), $matches);
+
+            if (isset($matches[1])) {
+                return $matches[1];
+            }
+        }
+
+        // Final fallback: bare php binary (may reflect NativePHP's own PHP)
         $process = new Process(['php', '--version']);
         $process->setTimeout(5);
         $process->run();
@@ -116,7 +147,8 @@ final class PhpVersionService implements PhpVersionServiceInterface
     }
 
     /**
-     * Switch CLI PHP via Linux update-alternatives.
+     * Switch CLI PHP via update-alternatives, also updating the symlink the
+     * user's login shell resolves 'php' to if it differs from /usr/bin/php.
      */
     private function switchViaUpdateAlternatives(string $version): void
     {
@@ -133,8 +165,56 @@ final class PhpVersionService implements PhpVersionServiceInterface
             throw new RuntimeException("PHP {$version} binary not found on this system.");
         }
 
-        // Try without sudo first (works if user owns the alternatives)
-        $process = new Process(['update-alternatives', '--set', 'php', $binary]);
+        $sudoPassword = $this->getSudoPassword();
+
+        // 1) Standard Debian/Ubuntu approach
+        $this->runWithSudoFallback(['update-alternatives', '--set', 'php', $binary], $sudoPassword);
+
+        // 2) Find where 'php' actually resolves in the user's login shell
+        $loginPhpPath = $this->resolveLoginShellPhpPath();
+
+        // 3) If it's a different symlink, update it too (silent — best-effort)
+        if (
+            $loginPhpPath !== null
+            && $loginPhpPath !== '/usr/bin/php'
+            && is_link($loginPhpPath)
+        ) {
+            $lnProcess = new Process(['ln', '-sf', $binary, $loginPhpPath]);
+            $lnProcess->setTimeout(5);
+            $lnProcess->run();
+
+            if (! $lnProcess->isSuccessful() && $sudoPassword !== null) {
+                $sudoLn = new Process(['sudo', '-S', 'ln', '-sf', $binary, $loginPhpPath]);
+                $sudoLn->setInput($sudoPassword."\n");
+                $sudoLn->setTimeout(5);
+                $sudoLn->run();
+            }
+        }
+
+        // 4) Verify the change is visible in the login shell
+        $verifyProcess = new Process(['bash', '-l', '-c', 'php --version 2>/dev/null']);
+        $verifyProcess->setTimeout(5);
+        $verifyProcess->run();
+
+        preg_match('/PHP (\d+\.\d+)/', $verifyProcess->getOutput(), $vMatches);
+        $newVersion = $vMatches[1] ?? 'unknown';
+
+        if ($newVersion !== $version) {
+            throw new RuntimeException(
+                "PHP switch ran but 'php' still reports {$newVersion} instead of {$version}. "
+                .'The PHP binary may be managed outside update-alternatives on this system.'
+            );
+        }
+    }
+
+    /**
+     * Run a command, retrying with sudo -S (stdin password) on failure.
+     *
+     * @param  array<int, string>  $command
+     */
+    private function runWithSudoFallback(array $command, ?string $sudoPassword): void
+    {
+        $process = new Process($command);
         $process->setTimeout(5);
         $process->run();
 
@@ -142,11 +222,8 @@ final class PhpVersionService implements PhpVersionServiceInterface
             return;
         }
 
-        // Try with stored sudo password
-        $sudoPassword = $this->getSudoPassword();
-
         if ($sudoPassword !== null) {
-            $sudoProcess = new Process(['sudo', '-S', 'update-alternatives', '--set', 'php', $binary]);
+            $sudoProcess = new Process(array_merge(['sudo', '-S'], $command));
             $sudoProcess->setInput($sudoPassword."\n");
             $sudoProcess->setTimeout(5);
             $sudoProcess->run();
@@ -156,13 +233,28 @@ final class PhpVersionService implements PhpVersionServiceInterface
             }
 
             throw new RuntimeException(
-                'sudo update-alternatives failed. Check your password in Settings → System.'
+                'Command failed with sudo. Check your password in Settings → System.'
             );
         }
 
         throw new RuntimeException(
-            "Requires sudo. Save your system password in Settings → System, or run manually: sudo update-alternatives --set php {$binary}"
+            'Requires sudo. Save your system password in Settings → System, or run manually: sudo '
+            .implode(' ', $command)
         );
+    }
+
+    /**
+     * Return the path of 'php' as resolved by the user's login shell,
+     * or null if it cannot be determined.
+     */
+    private function resolveLoginShellPhpPath(): ?string
+    {
+        $process = new Process(['bash', '-l', '-c', 'which php 2>/dev/null']);
+        $process->setTimeout(3);
+        $process->run();
+        $path = trim($process->getOutput());
+
+        return $path !== '' ? $path : null;
     }
 
     /**
