@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use const SIGTERM;
+
 use App\Contracts\CloudflaredServiceInterface;
 use App\Models\Project;
 use App\Models\TunnelConfig;
+use RuntimeException;
 use Symfony\Component\Process\Process;
 
 final class CloudflaredService implements CloudflaredServiceInterface
@@ -19,7 +22,14 @@ final class CloudflaredService implements CloudflaredServiceInterface
         $process = new Process(['which', 'cloudflared']);
         $process->run();
 
-        return $process->isSuccessful();
+        if (! $process->isSuccessful()) {
+            return false;
+        }
+
+        // Additional check: verify the binary actually exists (prevents false positives from dpkg database)
+        $binary = trim($process->getOutput());
+
+        return $binary !== '' && file_exists($binary);
     }
 
     /**
@@ -64,9 +74,18 @@ final class CloudflaredService implements CloudflaredServiceInterface
         $download->setTimeout(120);
         $download->run();
 
-        $install = new Process(['sudo', 'dpkg', '-i', $tmpFile]);
+        if (! $download->isSuccessful()) {
+            throw new RuntimeException('Failed to download cloudflared: '.$download->getErrorOutput());
+        }
+
+        // Use sudo -n for non-interactive installation (requires NOPASSWD sudoers configuration)
+        $install = new Process(['sudo', '-n', 'dpkg', '-i', $tmpFile]);
         $install->setTimeout(60);
         $install->run();
+
+        if (! $install->isSuccessful()) {
+            throw new RuntimeException('Failed to install cloudflared. Configure NOPASSWD for dpkg: sudo visudo -f /etc/sudoers.d/dpkg-nopasswd');
+        }
     }
 
     /**
@@ -100,12 +119,81 @@ final class CloudflaredService implements CloudflaredServiceInterface
     }
 
     /**
-     * Start the cloudflared login flow (opens browser).
+     * Start the cloudflared login flow.
+     *
+     * Runs detached via nohup so the process survives the PHP request lifecycle.
+     * Output is written to login.log so the auth URL can be extracted later.
      */
     public function login(): void
     {
-        $process = new Process(['cloudflared', 'tunnel', 'login']);
-        $process->start();
+        $logFile = $this->loginLogPath();
+
+        // Ensure the directory exists before writing
+        $dir = dirname($logFile);
+        if (! is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+
+        // Clear previous log so URL extraction always reads fresh output
+        file_put_contents($logFile, '');
+
+        // Resolve the full binary path to avoid PATH issues in shell_exec context
+        $binaryProcess = new Process(['which', 'cloudflared']);
+        $binaryProcess->run();
+        $binary = trim($binaryProcess->getOutput());
+
+        if ($binary === '') {
+            file_put_contents($logFile, '__error__:cloudflared is not installed or not found in PATH');
+
+            return;
+        }
+
+        shell_exec('nohup '.escapeshellarg($binary).' tunnel login > '.escapeshellarg($logFile).' 2>&1 &');
+    }
+
+    /**
+     * Extract the Cloudflare auth URL from the login log output.
+     * Returns null if the URL has not appeared yet.
+     */
+    public function getLoginUrl(): ?string
+    {
+        $logFile = $this->loginLogPath();
+
+        if (! file_exists($logFile)) {
+            return null;
+        }
+
+        $output = (string) file_get_contents($logFile);
+
+        preg_match('/(https:\/\/dash\.cloudflare\.com[^\s]+)/i', $output, $matches);
+
+        return $matches[1] ?? null;
+    }
+
+    /**
+     * Extract any login error from the log file.
+     * Returns null if no error has occurred.
+     */
+    public function getLoginError(): ?string
+    {
+        $logFile = $this->loginLogPath();
+
+        if (! file_exists($logFile)) {
+            return null;
+        }
+
+        $output = (string) file_get_contents($logFile);
+
+        if (str_starts_with($output, '__error__:')) {
+            return trim(mb_substr($output, 10));
+        }
+
+        // Detect nohup/system errors written to stderr
+        if (str_contains($output, 'No such file or directory') || str_contains($output, 'command not found')) {
+            return 'cloudflared is not installed or not found in PATH.';
+        }
+
+        return null;
     }
 
     /**
@@ -280,5 +368,15 @@ final class CloudflaredService implements CloudflaredServiceInterface
         }
 
         return (string) file_get_contents($logFile);
+    }
+
+    /**
+     * Path to the login process log file.
+     */
+    private function loginLogPath(): string
+    {
+        $home = (string) (getenv('HOME') ?: '');
+
+        return $home.'/.cloudflared/login.log';
     }
 }

@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { router } from '@inertiajs/react'
 import { toast } from 'sonner'
-import { Play, Square, ArrowLeftRight, Loader2, Cable } from 'lucide-react'
+import { Play, Square, ArrowLeftRight, Loader2, Cable, Plus } from 'lucide-react'
 import AppLayout from '@/layouts/app-layout'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { ProjectSwitcherDialog } from '@/components/tunnels/project-switcher-dialog'
+import { SetupWizardModal } from '@/components/tunnels/setup-wizard-modal'
 
 function StatusBadge({ isActive }) {
     return isActive ? (
@@ -27,6 +28,7 @@ export default function TunnelsIndex({ configs: initialConfigs, projects }) {
     const [loading, setLoading] = useState({})
     const [switcherOpen, setSwitcherOpen] = useState(false)
     const [activeConfig, setActiveConfig] = useState(null)
+    const [wizardOpen, setWizardOpen] = useState(false)
 
     const updateConfig = (id, patch) => {
         setConfigs((prev) => prev.map((c) => (c.id === id ? { ...c, ...patch } : c)))
@@ -70,20 +72,30 @@ export default function TunnelsIndex({ configs: initialConfigs, projects }) {
     return (
         <AppLayout>
             <div className='flex flex-1 flex-col gap-6 p-6'>
-                <div>
-                    <h1 className='text-2xl font-bold tracking-tight'>Tunnel Configs</h1>
-                    <p className='text-muted-foreground'>
-                        Manage named Cloudflare tunnels and their active projects.
-                    </p>
+                <div className='flex items-start justify-between'>
+                    <div>
+                        <h1 className='text-2xl font-bold tracking-tight'>Tunnel Configs</h1>
+                        <p className='text-muted-foreground'>
+                            Manage named Cloudflare tunnels and their active projects.
+                        </p>
+                    </div>
+                    <Button onClick={() => setWizardOpen(true)}>
+                        <Plus className='mr-1.5 h-4 w-4' />
+                        Add Tunnel
+                    </Button>
                 </div>
 
                 {configs.length === 0 ? (
                     <div className='flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center'>
                         <Cable className='h-10 w-10 text-muted-foreground mb-3' />
                         <p className='font-medium'>No tunnel configs yet</p>
-                        <p className='text-sm text-muted-foreground mt-1'>
-                            Complete the setup wizard to create your first tunnel.
+                        <p className='text-sm text-muted-foreground mt-1 mb-4'>
+                            Add a tunnel to get started.
                         </p>
+                        <Button onClick={() => setWizardOpen(true)}>
+                            <Plus className='mr-1.5 h-4 w-4' />
+                            Add Tunnel
+                        </Button>
                     </div>
                 ) : (
                     <div className='grid gap-4 sm:grid-cols-2'>
@@ -161,6 +173,8 @@ export default function TunnelsIndex({ configs: initialConfigs, projects }) {
                 projects={projects}
                 onSwitched={handleSwitched}
             />
+
+            <SetupWizardModal open={wizardOpen} onOpenChange={setWizardOpen} />
         </AppLayout>
     )
 }

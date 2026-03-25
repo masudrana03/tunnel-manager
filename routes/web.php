@@ -26,6 +26,8 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/step2', [SetupController::class, 'step2'])->name('step2');
         Route::post('/login', [SetupController::class, 'loginStart'])->name('login');
         Route::get('/login/check', [SetupController::class, 'loginCheck'])->name('login.check');
+        Route::get('/login/url', [SetupController::class, 'loginUrl'])->name('login.url');
+        Route::get('/status', [SetupController::class, 'status'])->name('status');
         Route::get('/step3', [SetupController::class, 'step3'])->name('step3');
         Route::post('/tunnel', [SetupController::class, 'createTunnel'])->name('tunnel.create');
         Route::post('/tunnel/select', [SetupController::class, 'selectTunnel'])->name('tunnel.select');

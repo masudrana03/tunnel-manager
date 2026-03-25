@@ -24,6 +24,10 @@ interface CloudflaredServiceInterface
 
     public function login(): void;
 
+    public function getLoginUrl(): ?string;
+
+    public function getLoginError(): ?string;
+
     /**
      * @return array{uuid: string, credentials_path: string}
      */

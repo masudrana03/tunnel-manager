@@ -67,7 +67,7 @@ final class SetupController extends Controller
                 $tmpFile = sys_get_temp_dir().'/cloudflared.deb';
                 $commands = [
                     ['curl', '-L', '-o', $tmpFile, $url],
-                    ['sudo', 'dpkg', '-i', $tmpFile],
+                    ['sudo', '-n', 'dpkg', '-i', $tmpFile],
                 ];
             }
 
@@ -112,6 +112,27 @@ final class SetupController extends Controller
     public function loginCheck(): JsonResponse
     {
         return response()->json(['logged_in' => $this->cloudflared->isLoggedIn()]);
+    }
+
+    public function loginUrl(): JsonResponse
+    {
+        return response()->json([
+            'url' => $this->cloudflared->getLoginUrl(),
+            'error' => $this->cloudflared->getLoginError(),
+        ]);
+    }
+
+    public function status(): JsonResponse
+    {
+        $installed = $this->cloudflared->isInstalled();
+        $loggedIn = $this->cloudflared->isLoggedIn();
+
+        return response()->json([
+            'installed' => $installed,
+            'version' => $installed ? $this->cloudflared->getVersion() : null,
+            'logged_in' => $loggedIn,
+            'tunnels' => $loggedIn ? $this->cloudflared->listTunnels() : [],
+        ]);
     }
 
     public function step3(): Response
