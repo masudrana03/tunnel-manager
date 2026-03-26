@@ -64,6 +64,7 @@ final class HandleInertiaRequests extends Middleware
                 'php' => $this->phpVersionService->getInstalledVersions() !== [],
                 'composer' => $this->phpVersionService->getComposerVersion() !== 'Unknown',
             ],
+            'hasSudoPassword' => AppSetting::getValue('sudo_password') !== null,
         ];
     }
 }

@@ -1,16 +1,29 @@
 import { useState } from 'react'
-import { router } from '@inertiajs/react'
+import { router, usePage, Link } from '@inertiajs/react'
 import MysqlLayout from '@/layouts/mysql-layout'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
-import { AlertTriangle, Play, Square, RotateCcw, Server, Database } from 'lucide-react'
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog'
+import { AlertTriangle, Play, Square, RotateCcw, Server, Database, ShieldAlert } from 'lucide-react'
 
 export default function MysqlOverview({ installed, status, version, connection }) {
     const [loading, setLoading] = useState(null)
+    const [showSudoDialog, setShowSudoDialog] = useState(false)
+    const { hasSudoPassword } = usePage().props
 
     const handleService = (action) => {
+        if (!hasSudoPassword) {
+            setShowSudoDialog(true)
+            return
+        }
         setLoading(action)
         router.post(route(`mysql.service.${action}`), {}, {
             onFinish: () => setLoading(null),
@@ -132,6 +145,29 @@ export default function MysqlOverview({ installed, status, version, connection }
                     </Card>
                 )}
             </div>
+
+            <Dialog open={showSudoDialog} onOpenChange={setShowSudoDialog}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle className="flex items-center gap-2">
+                            <ShieldAlert className="h-5 w-5 text-amber-500" />
+                            Sudo Password Required
+                        </DialogTitle>
+                        <DialogDescription>
+                            Starting, stopping, or restarting the MySQL service requires elevated
+                            privileges. Save your sudo password in{' '}
+                            <strong>Settings → System</strong>, then try again.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter showCloseButton>
+                        <Link href={route('settings.system')}>
+                            <Button onClick={() => setShowSudoDialog(false)}>
+                                Go to Settings
+                            </Button>
+                        </Link>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </MysqlLayout>
     )
 }

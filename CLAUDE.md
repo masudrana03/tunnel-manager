@@ -2,7 +2,13 @@
 
 ## Project Overview
 
-TunnelManager is a cross-platform desktop application built with **NativePHP + Laravel 12 + React 18 + Inertia.js v2**. It manages Cloudflare Tunnels across local development projects — start/stop tunnels, persistent domains, system tray access, live logs.
+TunnelManager is a cross-platform desktop application built with **NativePHP + Laravel 12 + React 18 + Inertia.js v2**. It provides a unified visual interface for local development:
+
+- **Cloudflare Tunnels** — start/stop tunnels, persistent domains, live logs
+- **Valet Linux+ Manager** — complete GUI replacement for Valet Linux+ CLI (48 features)
+- **MySQL Manager** — standalone MySQL service management (20 milestones)
+- **PHP & Composer Version Manager** — global PHP switching, Composer management
+- **Planned:** Git Manager, Project Hub, System Tray integration
 
 ---
 
@@ -40,15 +46,64 @@ TunnelManager is a cross-platform desktop application built with **NativePHP + L
 NativePHP (Electron shell)
     │
     ├── Laravel backend (embedded, SQLite)
-    │       ├── CloudflaredService  — wraps Symfony Process
-    │       ├── ProjectController   — CRUD for projects
-    │       └── TunnelController    — start / stop / status
+    │       ├── Services/
+    │       │   ├── CloudflaredService      — cloudflared CLI wrapper (planned)
+    │       │   ├── ValetService            — core Valet operations
+    │       │   ├── ValetSiteService        — sites, proxies, SSL, PHP isolation
+    │       │   ├── ValetInstallationService — install/uninstall Valet
+    │       │   ├── ValetDatabaseService    — Valet's MySQL DB management
+    │       │   ├── ValetNgrokService       — ngrok sharing
+    │       │   ├── ValetProxyCommandService — terminal proxy (Composer/PHP/Artisan)
+    │       │   ├── ValetEditorService      — editor integration
+    │       │   ├── ValetLogService         — log streaming
+    │       │   ├── ValetDiagnosticsService — health checks
+    │       │   ├── PhpVersionService       — global PHP version switching
+    │       │   ├── ComposerService         — Composer version management
+    │       │   └── MysqlService            — standalone MySQL manager
+    │       ├── Controllers/
+    │       │   ├── ValetController           — dashboard, status, driver info
+    │       │   ├── ValetSiteController       — site CRUD, SSL, isolation
+    │       │   ├── ValetProxyController      — proxy management
+    │       │   ├── ValetDatabaseController   — Valet DB operations
+    │       │   ├── ValetNgrokController      — share functionality
+    │       │   ├── ValetLogController        — log streaming
+    │       │   ├── ValetDiagnosticsController — diagnostics
+    │       │   ├── ValetInstallationController — install/uninstall
+    │       │   ├── ValetEditorController      — editor integration
+    │       │   ├── ValetProxyCommandController — terminal commands
+    │       │   ├── ValetConfigController      — domain/port config
+    │       │   ├── MysqlController           — MySQL overview, settings
+    │       │   ├── MysqlDatabaseController   — database CRUD
+    │       │   ├── MysqlUserController       — user management
+    │       │   ├── MysqlQueryController      — SQL query runner
+    │       │   └── MysqlExportController     — import/export
+    │       └── Models/    — Project, TunnelSession, GitProfile, etc.
     │
     └── React + Inertia UI
-            ├── Dashboard.jsx       — all projects + live status
-            ├── Projects/Create.jsx
-            ├── Projects/Edit.jsx
-            └── Logs.jsx            — live log viewer
+            ├── Dashboard.jsx       — main app dashboard
+            ├── Projects/           — project CRUD (planned)
+            ├── Valet/              — Valet manager pages (11 pages)
+            │   ├── dashboard.jsx
+            │   ├── sites.jsx
+            │   ├── proxies.jsx
+            │   ├── databases.jsx
+            │   ├── logs.jsx
+            │   ├── diagnostics.jsx
+            │   ├── install.jsx
+            │   ├── config.jsx
+            │   ├── share.jsx
+            │   └── terminal.jsx
+            ├── MySQL/              — MySQL manager pages (7 pages)
+            │   ├── overview.jsx
+            │   ├── databases.jsx
+            │   ├── tables.jsx
+            │   ├── users.jsx
+            │   ├── query.jsx
+            │   ├── import-export.jsx
+            │   └── settings.jsx
+            └── Settings/
+                ├── php-composer.jsx — PHP & Composer version switching
+                └── cloudflare.jsx   — Cloudflare tunnels (planned)
 ```
 
 ---
@@ -84,6 +139,70 @@ Key methods:
 - `stop(int $pid): void`
 - `isRunning(int $pid): bool`
 - `streamLogs(int $pid): \Generator`
+
+---
+
+## Implemented Services
+
+### Valet Linux+ Manager (Complete — 48/48 features)
+
+All Valet Linux+ CLI commands have visual equivalents. Implemented services:
+
+| Service | Purpose |
+|---------|---------|
+| `ValetService` | Core operations: install status, version, service control, diagnostics |
+| `ValetSiteService` | Sites: link, unlink, park, forget, SSL, PHP isolation, proxies |
+| `ValetInstallationService` | Install/uninstall/reinstall Valet Linux+ |
+| `ValetDatabaseService` | Valet's MySQL integration: list, create, drop, export, import, reset |
+| `ValetNgrokService` | Ngrok tunnel sharing with URL polling |
+| `ValetProxyCommandService` | Terminal proxy for Composer, PHP, Artisan commands |
+| `ValetEditorService` | Open projects in VS Code, PHPStorm, Sublime, Atom |
+| `ValetLogService` | Log streaming (Nginx, PHP-FPM, DnsMasq) via SSE |
+| `ValetDiagnosticsService` | Health checks with pass/fail/warn status |
+
+### MySQL Manager (Complete — 20/20 milestones)
+
+Standalone MySQL service management, independent from Valet:
+
+| Service | Purpose |
+|---------|---------|
+| `MysqlService` | MySQL operations: connection, databases, tables, users, queries, import/export |
+
+### Version Management Services
+
+| Service | Purpose |
+|---------|---------|
+| `PhpVersionService` | Global PHP version switching via Valet |
+| `ComposerService` | Composer version management via Valet |
+
+---
+
+## Valet Services Pattern
+
+All Valet services follow the same pattern:
+1. **Interface contract** in `app/Contracts/Valet{Feature}ServiceInterface.php`
+2. **Implementation** in `app/Services/Valet{Feature}Service.php`
+3. **Controller** in `app/Http/Controllers/Valet{Feature}Controller.php`
+4. **Routes** under `Route::prefix('valet')` in `routes/web.php`
+5. **React page** in `resources/js/pages/valet/{feature}.jsx`
+
+Example: `ValetSiteService` implements `ValetSiteServiceInterface` with methods for `link()`, `unlink()`, `park()`, `secure()`, etc.
+
+---
+
+## MySQL Manager Pattern
+
+MySQL Manager follows the service layer pattern:
+1. **Interface contract** in `app/Contracts/MysqlServiceInterface.php`
+2. **Implementation** in `app/Services/MysqlService.php`
+3. **Controllers** for each feature area (database, user, query, export)
+4. **Routes** under `Route::prefix('mysql')` in `routes/web.php`
+5. **React pages** in `resources/js/pages/mysql/{feature}.jsx`
+
+All MySQL operations support:
+- Encrypted password storage via `$casts = ['password' => 'encrypted']`
+- Platform detection (macOS Homebrew vs Linux systemctl)
+- Graceful error handling with user-friendly messages
 
 ---
 
@@ -184,7 +303,96 @@ php8.3 vendor/bin/pint --dirty     # Format changed PHP files
 php8.3 /usr/local/bin/composer stan  # PHPStan static analysis (level 8)
 yarn dev                             # Frontend dev server (if needed separately)
 yarn build                           # Build frontend assets
+php8.3 artisan route:list --path=valet   # List all Valet routes
+php8.3 artisan route:list --path=mysql   # List all MySQL routes
 ```
+
+---
+
+## Frontend Layouts
+
+| Layout | Purpose | Used By |
+|--------|---------|---------|
+| `app-layout.jsx` | Main application layout | Dashboard, Settings |
+| `valet-layout.jsx` | Valet section navigation | All Valet pages |
+| `cloudflare-layout.jsx` | Cloudflare section navigation | Cloudflare pages (planned) |
+
+---
+
+## Implemented Features Summary
+
+### Valet Linux+ Manager — 48/48 Features (100%)
+
+**Phase 0** — Installation Management (3 features)
+- Install, uninstall, reinstall Valet Linux+
+
+**Phase 1** — Foundation (4 features)
+- Start, stop, restart, status, domain display
+
+**Phase 2** — Site Management (5 features)
+- Park, link, unlink, paths, forget
+
+**Phase 3** — SSL/TLS (2 features)
+- Secure, unsecure (per site and proxy)
+
+**Phase 4** — PHP Versioning (3 features)
+- Global PHP switch, per-site isolation, unisolate
+
+**Phase 5** — Service Proxying (2 features)
+- Proxy, unproxy
+
+**Phase 6** — Logging (1 feature)
+- View and stream logs (Nginx, PHP-FPM, DnsMasq)
+
+**Phase 7** — Diagnostics (1 feature)
+- Health checks and troubleshooting
+
+**Phase 8** — Database Management (7 features)
+- DB:Configure, DB:Create, DB:Drop, DB:Export, DB:Import, DB:List, DB:Reset
+
+**Phase 9** — Browser Integration (1 feature)
+- Open site in default browser
+
+**Phase 10** — Ngrok Sharing (2 features)
+- Share site, fetch share URL
+
+**Phase 11** — Driver Detection (2 features)
+- Current driver, PHP binary path
+
+**Phase 12** — Command Proxies (2 features + Artisan bonus)
+- Composer proxy, PHP proxy, Artisan proxy
+
+**Phase 13** — Editor Integration (4 features)
+- VS Code, PHPStorm, Sublime, Atom
+
+**Phase 14** — Utilities (2 features)
+- Update Valet, check for updates
+
+**Phase 15** — Configuration (2 features)
+- Set custom port, change default TLD
+
+### MySQL Manager — 20/20 Milestones (100%)
+
+1. Connection settings with test button
+2. Service status overview
+3. Service control (start/stop/restart)
+4. Database list with size/table counts
+5. Create database
+6. Drop database with confirmation
+7. Export database to SQL file
+8. Import database from SQL file
+9. Reset database (drop + recreate)
+10. Table browser per database
+11. User list with privileges
+12. Create user
+13. Drop user
+14. Grant privileges
+15. Revoke privileges
+16. SQL query runner
+17. Query results table
+18. Query history
+19. Import/export UI
+20. Encrypted password storage
 
 ---
 

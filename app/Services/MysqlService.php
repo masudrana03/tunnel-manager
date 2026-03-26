@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Contracts\MysqlServiceInterface;
+use App\Models\AppSetting;
 use App\Models\MysqlConnection;
+use Exception;
+use Illuminate\Support\Facades\Crypt;
 use RuntimeException;
 use Symfony\Component\Process\Process;
 
@@ -61,44 +64,29 @@ final class MysqlService implements MysqlServiceInterface
 
     public function startService(): void
     {
-        $process = PHP_OS_FAMILY === 'Darwin'
-            ? new Process(['brew', 'services', 'start', 'mysql'])
-            : new Process(['systemctl', 'start', 'mysql']);
-
-        $process->setTimeout(30);
-        $process->run();
-
-        if (! $process->isSuccessful()) {
-            throw new RuntimeException('Failed to start MySQL: '.($process->getErrorOutput() ?: $process->getOutput()));
-        }
+        $this->runServiceCommand(
+            PHP_OS_FAMILY === 'Darwin'
+                ? ['brew', 'services', 'start', 'mysql']
+                : ['systemctl', 'start', 'mysql'],
+        );
     }
 
     public function stopService(): void
     {
-        $process = PHP_OS_FAMILY === 'Darwin'
-            ? new Process(['brew', 'services', 'stop', 'mysql'])
-            : new Process(['systemctl', 'stop', 'mysql']);
-
-        $process->setTimeout(30);
-        $process->run();
-
-        if (! $process->isSuccessful()) {
-            throw new RuntimeException('Failed to stop MySQL: '.($process->getErrorOutput() ?: $process->getOutput()));
-        }
+        $this->runServiceCommand(
+            PHP_OS_FAMILY === 'Darwin'
+                ? ['brew', 'services', 'stop', 'mysql']
+                : ['systemctl', 'stop', 'mysql'],
+        );
     }
 
     public function restartService(): void
     {
-        $process = PHP_OS_FAMILY === 'Darwin'
-            ? new Process(['brew', 'services', 'restart', 'mysql'])
-            : new Process(['systemctl', 'restart', 'mysql']);
-
-        $process->setTimeout(30);
-        $process->run();
-
-        if (! $process->isSuccessful()) {
-            throw new RuntimeException('Failed to restart MySQL: '.($process->getErrorOutput() ?: $process->getOutput()));
-        }
+        $this->runServiceCommand(
+            PHP_OS_FAMILY === 'Darwin'
+                ? ['brew', 'services', 'restart', 'mysql']
+                : ['systemctl', 'restart', 'mysql'],
+        );
     }
 
     public function testConnection(string $host, int $port, string $user, string $password): bool
@@ -565,5 +553,67 @@ final class MysqlService implements MysqlServiceInterface
         }
 
         return $args;
+    }
+
+    /**
+     * Run a service control command.
+     * On Linux, systemctl requires elevated privileges — uses sudo -S with the stored password.
+     * On macOS, brew services runs without sudo.
+     *
+     * @param  array<int, string>  $command
+     */
+    private function runServiceCommand(array $command): void
+    {
+        if (PHP_OS_FAMILY === 'Darwin') {
+            $process = new Process($command);
+            $process->setTimeout(30);
+            $process->run();
+
+            if (! $process->isSuccessful()) {
+                throw new RuntimeException(
+                    $process->getErrorOutput() ?: $process->getOutput()
+                );
+            }
+
+            return;
+        }
+
+        $sudoPassword = $this->getSudoPassword();
+
+        if ($sudoPassword === null) {
+            throw new RuntimeException(
+                'Requires sudo. Save your system password in Settings → System.'
+            );
+        }
+
+        $process = new Process(array_merge(['sudo', '-S'], $command));
+        $process->setInput($sudoPassword."\n");
+        $process->setTimeout(30);
+        $process->run();
+
+        if (! $process->isSuccessful()) {
+            throw new RuntimeException(
+                'Command failed with sudo. Check your password in Settings → System.'
+            );
+        }
+    }
+
+    /**
+     * Retrieve the stored sudo password (decrypted), or null if not set.
+     */
+    private function getSudoPassword(): ?string
+    {
+        $encrypted = AppSetting::getValue('sudo_password');
+
+        if ($encrypted === null) {
+            return null;
+        }
+
+        try {
+            /** @var string */
+            return Crypt::decrypt($encrypted);
+        } catch (Exception) {
+            return null;
+        }
     }
 }

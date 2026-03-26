@@ -9,7 +9,8 @@
 A cross-platform desktop app (Linux-first) that manages:
 
 - Cloudflare Tunnels — start/stop, single-domain switching, live logs
-- Valet Linux Plus — sites, services, PHP versions, SSL, databases
+- Valet Linux Plus — sites, services, PHP versions, SSL, databases ✅ **Complete**
+- MySQL Manager — standalone MySQL service management ✅ **Complete**
 - PHP Version Manager — install/remove versions, extensions, FPM, php.ini
 - Git Manager — profiles, SSH keys, project discovery, offline clone
 - Server Project Manager — scan, discover, pin, and launch all local projects
@@ -194,11 +195,14 @@ Tray icon, per-project start/stop from tray, dynamic status icon.
 
 ---
 
-## Phase 5 — Valet Linux Plus Manager
+## Phase 5 — Valet Linux Plus Manager ✅ **COMPLETE**
 
 Full GUI for `valet-linux-plus` — install, sites, services, SSL, PHP, DB.
 
+> **Status:** ✅ 48/48 features implemented (100%)
 > **Detailed Plan:** See `prompts/valet-replacement-plan.md` for comprehensive implementation details covering all 15 Valet Linux+ services.
+>
+> **Implemented:** 2026-03-26 — All services, controllers, routes, and frontend pages complete.
 
 ### Phase 5 — Service Layer
 
@@ -232,21 +236,42 @@ Full GUI for `valet-linux-plus` — install, sites, services, SSL, PHP, DB.
 
 ### Phase 5 — Backend
 
-- [ ] `ValetController` — dashboard + daemon endpoints
-- [ ] `ValetSiteController` — link/unlink/park/secure/isolate
-- [ ] `ValetProxyController` — proxy management
-- [ ] `ValetLogController` — log streaming via SSE
-- [ ] `ValetServiceInterface` + `ValetSiteServiceInterface` contracts
-- [ ] Migrations: `valet_sites`, `valet_parked_paths`, `valet_proxies`
+- [x] `ValetController` — dashboard + daemon endpoints
+- [x] `ValetSiteController` — link/unlink/park/secure/isolate
+- [x] `ValetProxyController` — proxy management
+- [x] `ValetLogController` — log streaming via SSE
+- [x] `ValetServiceInterface` + `ValetSiteServiceInterface` contracts
+- [x] Migrations: `valet_sites`, `valet_parked_paths`, `valet_proxies`
 
 ### Phase 5 — Frontend
 
-- [ ] `Valet/Dashboard.jsx` — service statuses (nginx, php-fpm, dnsmasq)
-- [ ] `Valet/Sites.jsx` — linked + parked sites table with SSL badge, PHP version, quick actions
-- [ ] `Valet/Proxies.jsx` — proxy list with create/delete
-- [ ] `Valet/Logs.jsx` — terminal-style log viewer with SSE
-- [ ] `Valet/Diagnostics.jsx` — health check list with pass/fail status
-- [ ] Sidebar: Valet section with Dashboard, Sites, Proxies, Logs, Diagnostics
+- [x] `Valet/Dashboard.jsx` — service statuses (nginx, php-fpm, dnsmasq)
+- [x] `Valet/Sites.jsx` — linked + parked sites table with SSL badge, PHP version, quick actions
+- [x] `Valet/Proxies.jsx` — proxy list with create/delete
+- [x] `Valet/Logs.jsx` — terminal-style log viewer with SSE
+- [x] `Valet/Diagnostics.jsx` — health check list with pass/fail status
+- [x] Sidebar: Valet section with Dashboard, Sites, Proxies, Logs, Diagnostics
+
+---
+
+## Phase 5.5 — MySQL Manager ✅ **COMPLETE**
+
+Standalone MySQL service management — independent from Valet's database features.
+
+> **Status:** ✅ 20/20 milestones implemented (100%)
+> **Detailed Plan:** See `prompts/mysql-manager-plan.md` for complete implementation details.
+>
+> **Implemented:** 2026-03-26 — All services, controllers, routes, and frontend pages complete.
+
+### Features Implemented
+
+- MySQL connection settings with test connection
+- Service status and control (start/stop/restart)
+- Database CRUD (create, list, drop)
+- Database import/export
+- SQL query runner with results table
+- User management with privileges
+- SSL for sites and proxies
 
 ---
 
@@ -394,14 +419,15 @@ TunnelManager manages:
 
 ## Build Order Summary
 
-| Phase | Focus | Key Deliverable |
-| --- | --- | --- |
-| 1 | Foundation | Project CRUD + Dashboard |
-| 2 | Tunnel Control | Start/stop + single-domain switch |
-| 3 | Live Logs | SSE streaming + auto-start + crash alerts |
-| 4 | System Tray | Tray menu per project |
-| 5 | Valet Manager | Full Valet GUI |
-| 6 | PHP Manager | PHP versions + extensions + FPM |
-| 7 | Git Manager | Profiles + SSH + repo discovery |
-| 8 | Project Hub | Scan + pin + quick-launch |
-| 9 | Polish | Settings + wizard + installers |
+| Phase | Focus | Key Deliverable | Status |
+| --- | --- | --- | --- |
+| 1 | Foundation | Project CRUD + Dashboard | ⏸️ Pending |
+| 2 | Tunnel Control | Start/stop + single-domain switch | ⏸️ Pending |
+| 3 | Live Logs | SSE streaming + auto-start + crash alerts | ⏸️ Pending |
+| 4 | System Tray | Tray menu per project | ⏸️ Pending |
+| **5** | **Valet Manager** | **Full Valet GUI (48 features)** | ✅ **Complete** |
+| **5.5** | **MySQL Manager** | **MySQL service management (20 milestones)** | ✅ **Complete** |
+| 6 | PHP Manager | PHP versions + extensions + FPM | ⏸️ Pending |
+| 7 | Git Manager | Profiles + SSH + repo discovery | ⏸️ Pending |
+| 8 | Project Hub | Scan + pin + quick-launch | ⏸️ Pending |
+| 9 | Polish | Settings + wizard + installers | ⏸️ Pending |
