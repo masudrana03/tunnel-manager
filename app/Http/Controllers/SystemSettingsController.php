@@ -63,7 +63,7 @@ final class SystemSettingsController extends Controller
             'composer_version' => $this->composer->getComposerVersion(),
         ];
 
-        return Inertia::render('settings/php-composer', [
+        return Inertia::render('php/index', [
             'initialStatus' => $status,
         ]);
     }

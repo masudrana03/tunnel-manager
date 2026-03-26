@@ -199,16 +199,17 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/system', [SystemSettingsController::class, 'systemSettings'])->name('system');
         Route::post('/system/sudo-password', [SystemSettingsController::class, 'saveSudoPassword'])->name('system.sudo-password');
 
-        // PHP & Composer settings
-        Route::prefix('php-composer')->name('php-composer.')->group(function () {
-            Route::get('/', [SystemSettingsController::class, 'phpComposer'])->name('index');
-            Route::get('/status', [SystemSettingsController::class, 'status'])->name('status');
-            Route::post('/switch', [SystemSettingsController::class, 'switchPhp'])->name('switch');
-            Route::get('/install', [SystemSettingsController::class, 'composerInstall'])->name('install');
-            Route::post('/remove', [SystemSettingsController::class, 'composerRemove'])->name('remove');
-            Route::get('/reinstall', [SystemSettingsController::class, 'composerReinstall'])->name('reinstall');
-            Route::get('/packages', [SystemSettingsController::class, 'composerPackages'])->name('packages');
-        });
+    });
+
+    // PHP & Composer standalone
+    Route::prefix('php')->name('php.')->group(function () {
+        Route::get('/', [SystemSettingsController::class, 'phpComposer'])->name('index');
+        Route::get('/status', [SystemSettingsController::class, 'status'])->name('status');
+        Route::post('/switch', [SystemSettingsController::class, 'switchPhp'])->name('switch');
+        Route::get('/install', [SystemSettingsController::class, 'composerInstall'])->name('install');
+        Route::post('/remove', [SystemSettingsController::class, 'composerRemove'])->name('remove');
+        Route::get('/reinstall', [SystemSettingsController::class, 'composerReinstall'])->name('reinstall');
+        Route::get('/packages', [SystemSettingsController::class, 'composerPackages'])->name('packages');
     });
 
     // Setup wizard routes — accessible separately, no blocking middleware

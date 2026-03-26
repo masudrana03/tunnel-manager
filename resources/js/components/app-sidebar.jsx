@@ -27,7 +27,7 @@ const ALL_SERVICES = [
     { key: 'cloudflared', title: 'Cloudflare', url: '/dashboard', icon: Network },
     { key: 'valet', title: 'Valet', url: '/valet', icon: LayoutDashboard },
     { key: 'php', title: 'PHP', url: '/apps/php', icon: Code2 },
-    { key: 'composer', title: 'Composer', url: '/settings/php-composer', icon: PackageOpen },
+    { key: 'composer', title: 'Composer', url: '/php', icon: PackageOpen },
 ]
 
 const navOtherGroups = [
