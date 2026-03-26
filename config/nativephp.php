@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     /**
      * The version of your app.
@@ -13,7 +15,17 @@ return [
      * usually in the form of a reverse domain name.
      * For example: com.nativephp.app
      */
-    'app_id' => env('NATIVEPHP_APP_ID', 'com.nativephp.app'),
+    'app_id' => env('NATIVEPHP_APP_ID', 'com.tunnelmanager.app'),
+
+    /**
+     * The name of your application.
+     */
+    'app_name' => env('NATIVEPHP_APP_NAME', 'TunnelManager'),
+
+    /**
+     * The title of your application window.
+     */
+    'app_title' => env('NATIVEPHP_APP_TITLE', 'TunnelManager'),
 
     /**
      * If your application allows deep linking, you can specify the scheme
@@ -39,19 +51,19 @@ return [
     /**
      * The description of your application.
      */
-    'description' => env('NATIVEPHP_APP_DESCRIPTION', 'An awesome app built with NativePHP'),
+    'description' => env('NATIVEPHP_APP_DESCRIPTION', 'Unified visual interface for local development - Cloudflare Tunnels, Valet Linux+, MySQL, PHP & Composer version management'),
 
     /**
      * The Website of your application.
      */
-    'website' => env('NATIVEPHP_APP_WEBSITE', 'https://nativephp.com'),
+    'website' => env('NATIVEPHP_APP_WEBSITE', 'https://github.com/tunnelmanager'),
 
     /**
      * The default service provider for your application. This provider
      * takes care of bootstrapping your application and configuring
      * any global hotkeys, menus, windows, etc.
      */
-    'provider' => \App\Providers\NativeAppServiceProvider::class,
+    'provider' => App\Providers\NativeAppServiceProvider::class,
 
     /**
      * A list of environment keys that should be removed from the

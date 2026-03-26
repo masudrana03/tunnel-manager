@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="tunnelGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#3b82f6;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#8b5cf6;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+
+  <!-- Background circle -->
+  <circle cx="256" cy="256" r="240" fill="url(#tunnelGradient)" />
+
+  <!-- Tunnel/mountain shape -->
+  <path d="M106 360c0-80 60-180 150-180s150 100 150 180" fill="none" stroke="white" stroke-width="24" stroke-linecap="round" />
+  <path d="M256 180v-100" fill="none" stroke="white" stroke-width="24" stroke-linecap="round" />
+  <path d="M186 80h140" fill="none" stroke="white" stroke-width="24" stroke-linecap="round" />
+
+  <!-- Tunnel opening -->
+  <ellipse cx="256" cy="360" rx="120" ry="60" fill="none" stroke="white" stroke-width="24" />
+
+  <!-- Connection nodes -->
+  <circle cx="156" cy="240" r="20" fill="white" />
+  <circle cx="356" cy="240" r="20" fill="white" />
+</svg>
