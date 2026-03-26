@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Contracts\CloudflaredServiceInterface;
+use App\Contracts\FileServiceInterface;
 use App\Contracts\GitServiceInterface;
+use App\Contracts\MediaServiceInterface;
 use App\Contracts\MysqlServiceInterface;
 use App\Contracts\NodeServiceInterface;
 use App\Contracts\PhpVersionServiceInterface;
@@ -18,7 +20,9 @@ use App\Contracts\ValetProxyServiceInterface;
 use App\Contracts\ValetServiceInterface;
 use App\Contracts\ValetSiteServiceInterface;
 use App\Services\CloudflaredService;
+use App\Services\FileService;
 use App\Services\GitService;
+use App\Services\MediaService;
 use App\Services\MysqlService;
 use App\Services\NodeService;
 use App\Services\PhpVersionService;
@@ -53,6 +57,8 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->singleton(ValetProxyCommandServiceInterface::class, ValetProxyCommandService::class);
         $this->app->singleton(MysqlServiceInterface::class, MysqlService::class);
         $this->app->singleton(NodeServiceInterface::class, NodeService::class);
+        $this->app->singleton(FileServiceInterface::class, FileService::class);
+        $this->app->singleton(MediaServiceInterface::class, MediaService::class);
     }
 
     /**

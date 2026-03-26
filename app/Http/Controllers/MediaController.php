@@ -18,7 +18,7 @@ final class MediaController extends Controller
 
     public function index(): Response
     {
-        return Inertia::render('Media/Gallery');
+        return Inertia::render('media/gallery');
     }
 
     public function scan(Request $request): RedirectResponse
