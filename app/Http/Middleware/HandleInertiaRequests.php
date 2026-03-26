@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use App\Contracts\CloudflaredServiceInterface;
+use App\Contracts\GitServiceInterface;
 use App\Contracts\MysqlServiceInterface;
 use App\Contracts\NodeServiceInterface;
 use App\Contracts\PhpVersionServiceInterface;
@@ -26,6 +27,7 @@ final class HandleInertiaRequests extends Middleware
 
     public function __construct(
         private readonly CloudflaredServiceInterface $cloudflaredService,
+        private readonly GitServiceInterface $gitService,
         private readonly MysqlServiceInterface $mysqlService,
         private readonly NodeServiceInterface $nodeService,
         private readonly ValetServiceInterface $valetService,
@@ -61,6 +63,7 @@ final class HandleInertiaRequests extends Middleware
             ],
             'connectedApps' => [
                 'cloudflared' => $this->cloudflaredService->isInstalled(),
+                'git' => $this->gitService->isInstalled(),
                 'mysql' => $this->mysqlService->isInstalled(),
                 'node' => $this->nodeService->isInstalled(),
                 'valet' => $this->valetService->isInstalled(),
