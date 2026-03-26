@@ -4,12 +4,21 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Contracts\CloudflaredServiceInterface;
+use App\Contracts\PhpVersionServiceInterface;
+use App\Contracts\ValetServiceInterface;
 use App\Models\AppSetting;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
 final class HandleInertiaRequests extends Middleware
 {
+    public function __construct(
+        private readonly CloudflaredServiceInterface $cloudflaredService,
+        private readonly ValetServiceInterface $valetService,
+        private readonly PhpVersionServiceInterface $phpVersionService,
+    ) {}
+
     /**
      * The root template that's loaded on the first page visit.
      *
@@ -45,6 +54,12 @@ final class HandleInertiaRequests extends Middleware
             ],
             'setup' => [
                 'complete' => AppSetting::getValue('setup_complete') === 'true',
+            ],
+            'connectedApps' => [
+                'cloudflared' => $this->cloudflaredService->isInstalled(),
+                'valet' => $this->valetService->isInstalled(),
+                'php' => $this->phpVersionService->getInstalledVersions() !== [],
+                'composer' => $this->phpVersionService->getComposerVersion() !== 'Unknown',
             ],
         ];
     }

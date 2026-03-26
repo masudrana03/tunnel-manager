@@ -9,6 +9,8 @@ import {
     Monitor,
     AppWindow,
     Shield,
+    Code2,
+    PackageOpen,
 } from 'lucide-react'
 import { usePage } from '@inertiajs/react'
 import {
@@ -21,91 +23,51 @@ import {
 import { NavGroup } from '@/components/layout/nav-group'
 import { NavUser } from '@/components/layout/nav-user'
 
-const sidebarData = {
-    navMainGroups: [
-        {
-            title: null,
-            items: [
-                {
-                    title: 'Apps',
-                    url: '/apps',
-                    icon: AppWindow,
-                },
-            ],
-        },
-        {
-            title: 'Services',
-            items: [
-                {
-                    title: 'Cloudflare',
-                    url: '/dashboard',
-                    icon: Network,
-                },
-                {
-                    title: 'Valet',
-                    url: '/valet',
-                    icon: LayoutDashboard,
-                },
-            ],
-        },
-    ],
-    navOtherGroups: [
-        {
-            title: 'Other',
-            items: [
-                {
-                    title: 'Settings',
-                    icon: Settings,
-                    items: [
-                        {
-                            title: 'Profile',
-                            url: '/settings/profile',
-                            icon: UserCog,
-                        },
-                        {
-                            title: 'Account',
-                            url: '/settings/account',
-                            icon: Wrench,
-                        },
-                        {
-                            title: 'Appearance',
-                            url: '/settings/appearance',
-                            icon: Palette,
-                        },
-                        {
-                            title: 'Notifications',
-                            url: '/settings/notifications',
-                            icon: Bell,
-                        },
-                        {
-                            title: 'Display',
-                            url: '/settings/display',
-                            icon: Monitor,
-                        },
-                        {
-                            title: 'System',
-                            url: '/settings/system',
-                            icon: Shield,
-                        },
-                    ],
-                },
-            ],
-        },
-    ],
-}
+const ALL_SERVICES = [
+    { key: 'cloudflared', title: 'Cloudflare', url: '/dashboard', icon: Network },
+    { key: 'valet', title: 'Valet', url: '/valet', icon: LayoutDashboard },
+    { key: 'php', title: 'PHP', url: '/apps/php', icon: Code2 },
+    { key: 'composer', title: 'Composer', url: '/settings/php-composer', icon: PackageOpen },
+]
+
+const navOtherGroups = [
+    {
+        title: 'Other',
+        items: [
+            {
+                title: 'Settings',
+                icon: Settings,
+                items: [
+                    { title: 'Profile', url: '/settings/profile', icon: UserCog },
+                    { title: 'Account', url: '/settings/account', icon: Wrench },
+                    { title: 'Appearance', url: '/settings/appearance', icon: Palette },
+                    { title: 'Notifications', url: '/settings/notifications', icon: Bell },
+                    { title: 'Display', url: '/settings/display', icon: Monitor },
+                    { title: 'System', url: '/settings/system', icon: Shield },
+                ],
+            },
+        ],
+    },
+]
 
 export default function AppSidebar() {
-    const { auth } = usePage().props
+    const { auth, connectedApps = {} } = usePage().props
 
-    const user = auth?.user ? {
-        name: auth.user.name,
-        email: auth.user.email,
-        avatar: auth.user.avatar || null,
-    } : {
-        name: 'Guest',
-        email: 'guest@example.com',
-        avatar: null,
-    }
+    const user = auth?.user
+        ? { name: auth.user.name, email: auth.user.email, avatar: auth.user.avatar || null }
+        : { name: 'Guest', email: 'guest@example.com', avatar: null }
+
+    const connectedServices = ALL_SERVICES.filter((s) => connectedApps[s.key])
+
+    const navMainGroups = [
+        {
+            title: null,
+            items: [{ title: 'Apps', url: '/apps', icon: AppWindow }],
+        },
+        ...(connectedServices.length > 0
+            ? [{ title: 'Services', items: connectedServices }]
+            : []),
+    ]
 
     return (
         <Sidebar collapsible="icon" variant="inset">
@@ -121,10 +83,10 @@ export default function AppSidebar() {
                 </div>
             </SidebarHeader>
             <SidebarContent>
-                {sidebarData.navMainGroups.map((props) => (
-                    <NavGroup key={props.title} {...props} />
+                {navMainGroups.map((props) => (
+                    <NavGroup key={props.title ?? 'apps'} {...props} />
                 ))}
-{sidebarData.navOtherGroups.map((props) => (
+                {navOtherGroups.map((props) => (
                     <NavGroup key={props.title} {...props} />
                 ))}
             </SidebarContent>
