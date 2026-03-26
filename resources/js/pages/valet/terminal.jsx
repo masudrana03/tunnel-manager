@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { Terminal as TerminalIcon, Play, Trash2, Loader2, History, FolderOpen } from 'lucide-react'
-import AppLayout from '@/layouts/app-layout'
+import ValetLayout from '@/layouts/valet-layout'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -111,7 +111,7 @@ export default function ValetTerminal() {
     }
 
     return (
-        <AppLayout>
+        <ValetLayout>
             <div className="flex flex-1 flex-col gap-6 p-6">
                 <div className="flex items-center justify-between">
                     <div>
@@ -302,6 +302,6 @@ export default function ValetTerminal() {
                     </div>
                 </div>
             </div>
-        </AppLayout>
+        </ValetLayout>
     )
 }

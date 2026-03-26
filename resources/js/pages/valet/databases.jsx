@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { router, useForm } from '@inertiajs/react'
 import { Database, Download, Loader2, Plus, RefreshCw, Trash2, Upload } from 'lucide-react'
-import AppLayout from '@/layouts/app-layout'
+import ValetLayout from '@/layouts/valet-layout'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import {
     AlertDialog,
@@ -141,7 +141,7 @@ export default function ValetDatabases({ databases = [], configured = false }) {
     }
 
     return (
-        <AppLayout>
+        <ValetLayout>
             <div className="flex flex-1 flex-col gap-6 p-6">
                 <div className="flex items-center justify-between">
                     <div>
@@ -440,6 +440,6 @@ export default function ValetDatabases({ databases = [], configured = false }) {
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>
-        </AppLayout>
+        </ValetLayout>
     )
 }

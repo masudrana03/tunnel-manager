@@ -12,13 +12,6 @@ import {
     Cable,
     AppWindow,
     Shield,
-    Globe,
-    Activity,
-    Database,
-    Share2,
-    Terminal,
-    Settings2,
-    Download,
 } from 'lucide-react'
 import { usePage } from '@inertiajs/react'
 import {
@@ -28,21 +21,23 @@ import {
     SidebarHeader,
     SidebarRail,
 } from '@/components/ui/sidebar'
-import { TeamSwitcher } from '@/components/layout/team-switcher'
 import { NavGroup } from '@/components/layout/nav-group'
 import { NavUser } from '@/components/layout/nav-user'
 
 const sidebarData = {
-    teams: [
-        {
-            name: 'TunnelManager',
-            logo: Network,
-            plan: 'Cloudflare Tunnel Manager',
-        },
-    ],
     navMainGroups: [
         {
-            title: 'Tunnel Manager',
+            title: null,
+            items: [
+                {
+                    title: 'Apps',
+                    url: '/apps',
+                    icon: AppWindow,
+                },
+            ],
+        },
+        {
+            title: 'Services',
             items: [
                 {
                     title: 'Dashboard',
@@ -65,64 +60,9 @@ const sidebarData = {
                     icon: ScrollText,
                 },
                 {
-                    title: 'Apps',
-                    url: '/apps',
-                    icon: AppWindow,
-                },
-            ],
-        },
-        {
-            title: 'Valet',
-            items: [
-                {
-                    title: 'Dashboard',
+                    title: 'Valet',
                     url: '/valet',
                     icon: LayoutDashboard,
-                },
-                {
-                    title: 'Sites',
-                    url: '/valet/sites',
-                    icon: Globe,
-                },
-                {
-                    title: 'Proxies',
-                    url: '/valet/proxies',
-                    icon: Network,
-                },
-                {
-                    title: 'Logs',
-                    url: '/valet/logs',
-                    icon: ScrollText,
-                },
-                {
-                    title: 'Diagnostics',
-                    url: '/valet/diagnostics',
-                    icon: Activity,
-                },
-                {
-                    title: 'Databases',
-                    url: '/valet/database',
-                    icon: Database,
-                },
-                {
-                    title: 'Share',
-                    url: '/valet/share',
-                    icon: Share2,
-                },
-                {
-                    title: 'Terminal',
-                    url: '/valet/terminal',
-                    icon: Terminal,
-                },
-                {
-                    title: 'Config',
-                    url: '/valet/config',
-                    icon: Settings2,
-                },
-                {
-                    title: 'Install',
-                    url: '/valet/install',
-                    icon: Download,
                 },
             ],
         },
@@ -188,7 +128,15 @@ export default function AppSidebar() {
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
-                <TeamSwitcher teams={sidebarData.teams} />
+                <div className="flex items-center gap-3 px-2 py-2">
+                    <div className="flex size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground shrink-0">
+                        <Network className="size-4" />
+                    </div>
+                    <div className="grid flex-1 text-start text-sm leading-tight">
+                        <span className="truncate font-semibold">TunnelManager</span>
+                        <span className="truncate text-xs text-muted-foreground">Cloudflare Tunnel Manager</span>
+                    </div>
+                </div>
             </SidebarHeader>
             <SidebarContent>
                 {sidebarData.navMainGroups.map((props) => (

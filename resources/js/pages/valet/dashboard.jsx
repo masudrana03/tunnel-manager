@@ -11,7 +11,7 @@ import {
     AlertTriangle,
     ArrowUpCircle,
 } from 'lucide-react'
-import AppLayout from '@/layouts/app-layout'
+import ValetLayout from '@/layouts/valet-layout'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -132,7 +132,7 @@ export default function ValetDashboard({ isInstalled, version, domain, services 
 
     if (!installed) {
         return (
-            <AppLayout>
+            <ValetLayout>
                 <div className="flex flex-1 flex-col gap-6 p-6">
                     <div>
                         <h1 className="text-2xl font-bold tracking-tight">Valet</h1>
@@ -161,12 +161,12 @@ export default function ValetDashboard({ isInstalled, version, domain, services 
                         </CardContent>
                     </Card>
                 </div>
-            </AppLayout>
+            </ValetLayout>
         )
     }
 
     return (
-        <AppLayout>
+        <ValetLayout>
             <div className="flex flex-1 flex-col gap-6 p-6">
                 <div className="flex items-center justify-between">
                     <div>
@@ -351,6 +351,6 @@ export default function ValetDashboard({ isInstalled, version, domain, services 
                     </CardContent>
                 </Card>
             </div>
-        </AppLayout>
+        </ValetLayout>
     )
 }

@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { ScrollText, Play, Square, Trash2, Loader2, Server } from 'lucide-react'
-import AppLayout from '@/layouts/app-layout'
+import ValetLayout from '@/layouts/valet-layout'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -93,7 +93,7 @@ export default function ValetLogs() {
     }, [logs, isStreaming])
 
     return (
-        <AppLayout>
+        <ValetLayout>
             <div className="flex flex-1 flex-col gap-6 p-6">
                 <div className="flex items-center justify-between">
                     <div>
@@ -179,6 +179,6 @@ export default function ValetLogs() {
                     </CardContent>
                 </Card>
             </div>
-        </AppLayout>
+        </ValetLayout>
     )
 }

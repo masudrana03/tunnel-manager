@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Share2, Copy, Check, StopCircle, Loader2, AlertTriangle, Wifi, WifiOff } from 'lucide-react'
-import AppLayout from '@/layouts/app-layout'
+import ValetLayout from '@/layouts/valet-layout'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -104,7 +104,7 @@ export default function ValetShare({ isSharing: initialSharing, shareUrl: initia
     }
 
     return (
-        <AppLayout>
+        <ValetLayout>
             <div className="flex flex-1 flex-col gap-6 p-6">
                 <div className="flex items-center justify-between">
                     <div>
@@ -267,6 +267,6 @@ export default function ValetShare({ isSharing: initialSharing, shareUrl: initia
                     </Card>
                 )}
             </div>
-        </AppLayout>
+        </ValetLayout>
     )
 }

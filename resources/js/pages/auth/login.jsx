@@ -3,8 +3,8 @@ import AuthLayout from '@/layouts/auth-layout'
 
 export default function Login() {
     const { data, setData, post, processing, errors } = useForm({
-        email: '',
-        password: '',
+        email: 'admin@tunnel.local',
+        password: 'password',
         remember: false,
     })
 

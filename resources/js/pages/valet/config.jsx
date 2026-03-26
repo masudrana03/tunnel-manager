@@ -1,5 +1,5 @@
 import { useForm } from '@inertiajs/react'
-import AppLayout from '@/layouts/app-layout'
+import ValetLayout from '@/layouts/valet-layout'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -11,7 +11,7 @@ export default function ValetConfig({ config }) {
     const portForm = useForm({ port: config.port })
 
     return (
-        <AppLayout>
+        <ValetLayout>
             <div className="flex flex-1 flex-col gap-6 p-6">
                 <div>
                     <h1 className="text-2xl font-bold tracking-tight">Valet Configuration</h1>
@@ -90,6 +90,6 @@ export default function ValetConfig({ config }) {
                     </CardContent>
                 </Card>
             </div>
-        </AppLayout>
+        </ValetLayout>
     )
 }

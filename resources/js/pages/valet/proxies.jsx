@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useForm } from '@inertiajs/react'
 import { Network, Plus, Loader2, Lock, Unlock, Trash2 } from 'lucide-react'
-import AppLayout from '@/layouts/app-layout'
+import ValetLayout from '@/layouts/valet-layout'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -96,7 +96,7 @@ export default function ValetProxies({ proxies = [] }) {
     }
 
     return (
-        <AppLayout>
+        <ValetLayout>
             <div className="flex flex-1 flex-col gap-6 p-6">
                 <div className="flex items-center justify-between">
                     <div>
@@ -274,6 +274,6 @@ export default function ValetProxies({ proxies = [] }) {
                     </CardContent>
                 </Card>
             </div>
-        </AppLayout>
+        </ValetLayout>
     )
 }
