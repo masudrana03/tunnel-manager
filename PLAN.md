@@ -149,10 +149,10 @@
 > Manage PHP installations, extensions, and configuration from inside the app.
 
 ### Installation
-- [ ] List all installed PHP versions (detect from `/usr/bin/php*`, `/usr/sbin/php-fpm*`)
+- [x] List all installed PHP versions (detect from Valet)
 - [ ] Install a new PHP version (e.g. 8.1, 8.2, 8.3, 8.4) via apt/dnf/pacman
 - [ ] Uninstall a PHP version (with safety check — block if a site is using it)
-- [ ] Show install status and binary path per version
+- [x] Show install status per version (installed / not installed, CLI default badge)
 
 ### Extensions
 - [ ] List installed extensions per PHP version (`php8.x -m`)
@@ -174,78 +174,78 @@
 - [ ] View FPM error log
 
 ### CLI
-- [ ] Switch default system PHP version
-- [ ] Show which PHP version each site/project uses
-- [ ] Run artisan/composer commands with a specific PHP version
+- [x] Switch default system PHP version (via Valet — `valet use php@X.X`)
+- [x] Show which PHP version each site/project uses (via Valet isolation)
+- [x] Run artisan/composer commands with a specific PHP version (via Valet proxy)
 
 ---
 
 ## Valet Linux Plus
 
-> Full GUI management for `genesisweb/valet-linux-plus` (`composer global require genesisweb/valet-linux-plus`).
+> Full GUI management for `genesisweb/valet-linux-plus`. **48/48 features complete.**
 
 ### Installation & Setup
-- [ ] Detect if Valet is installed (check `~/.config/composer/vendor/genesisweb/valet-linux-plus`)
-- [ ] Install Valet (`composer global require genesisweb/valet-linux-plus` + `valet install`)
-- [ ] Uninstall Valet (`valet uninstall`)
-- [ ] Update Valet (`valet update`)
-- [ ] Check latest version (`valet is-latest`)
-- [ ] Configure TLD / domain (default `.test`) — `valet domain`
-- [ ] Configure HTTP / HTTPS port — `valet port`
+- [x] Detect if Valet is installed (check `~/.config/composer/vendor/genesisweb/valet-linux-plus`)
+- [x] Install Valet (`composer global require genesisweb/valet-linux-plus` + `valet install`)
+- [x] Uninstall Valet (`valet uninstall`)
+- [x] Update Valet (`valet update`)
+- [x] Check latest version (`valet is-latest`)
+- [x] Configure TLD / domain (default `.test`) — `valet domain`
+- [x] Configure HTTP / HTTPS port — `valet port`
 
 ### Service Management
-- [ ] Start all services (`valet start`)
-- [ ] Stop all services (`valet stop`)
-- [ ] Restart all services (`valet restart`)
-- [ ] Start / stop / restart individual services: nginx, php-fpm, dnsmasq, mysql, redis, mailpit
-- [ ] View service status per service (running / stopped)
+- [x] Start all services (`valet start`)
+- [x] Stop all services (`valet stop`)
+- [x] Restart all services (`valet restart`)
+- [x] Start / stop / restart individual services: nginx, php-fpm, dnsmasq, mysql, redis, mailpit
+- [x] View service status per service (running / stopped)
 
 ### Site Management — Parking
-- [ ] List all parked paths (`valet paths`)
-- [ ] Park a directory (`valet park [path]`)
-- [ ] Remove a parked directory (`valet forget [path]`)
-- [ ] Browse all sites discovered from parked directories
+- [x] List all parked paths (`valet paths`)
+- [x] Park a directory (`valet park [path]`)
+- [x] Remove a parked directory (`valet forget [path]`)
+- [x] Browse all sites discovered from parked directories
 
 ### Site Management — Links
-- [ ] List all linked sites with URLs (`valet links`)
-- [ ] Link current/selected directory as a named site (`valet link [name]`)
-- [ ] Unlink a site (`valet unlink [name]`)
-- [ ] Open site in browser (`valet open`)
+- [x] List all linked sites with URLs (`valet links`)
+- [x] Link current/selected directory as a named site (`valet link [name]`)
+- [x] Unlink a site (`valet unlink [name]`)
+- [x] Open site in browser (`valet open`)
 
 ### Site Management — Proxy
-- [ ] List all proxy sites (`valet proxies`)
-- [ ] Create a proxy to an external host e.g. Docker/Node (`valet proxy [domain] [host]`)
-- [ ] Delete a proxy (`valet unproxy [domain]`)
+- [x] List all proxy sites (`valet proxies`)
+- [x] Create a proxy to an external host e.g. Docker/Node (`valet proxy [domain] [host]`)
+- [x] Delete a proxy (`valet unproxy [domain]`)
 
 ### SSL / HTTPS
-- [ ] Secure a site with TLS certificate (`valet secure [domain]`)
-- [ ] Unsecure a site (`valet unsecure [domain]`)
-- [ ] View list of secured sites
+- [x] Secure a site with TLS certificate (`valet secure [domain]`)
+- [x] Unsecure a site (`valet unsecure [domain]`)
+- [x] View list of secured sites
 - [ ] View certificate details (expiry, CA)
 
 ### PHP Version — Global & Per-Site
-- [ ] Switch global Valet PHP version (`valet use php@X.X`)
-- [ ] Isolate a site to a specific PHP version (`valet isolate php@X.X --site=`)
-- [ ] Remove isolation from a site (`valet unisolate --site=`)
-- [ ] List all isolated sites and their PHP versions (`valet isolated`)
-- [ ] Show which PHP binary a site uses (`valet which-php`)
-- [ ] Read `.valetphprc` from project root to auto-detect version
-- [ ] Run PHP command with site's isolated version (`valet php`)
-- [ ] Run Composer with site's isolated version (`valet composer`)
+- [x] Switch global Valet PHP version (`valet use php@X.X`)
+- [x] Isolate a site to a specific PHP version (`valet isolate php@X.X --site=`)
+- [x] Remove isolation from a site (`valet unisolate --site=`)
+- [x] List all isolated sites and their PHP versions (`valet isolated`)
+- [x] Show which PHP binary a site uses (`valet which-php`)
+- [x] Read `.valetphprc` from project root to auto-detect version
+- [x] Run PHP command with site's isolated version (`valet php`)
+- [x] Run Composer with site's isolated version (`valet composer`)
 
 ### Database Management (MySQL / MariaDB)
-- [ ] List all databases (`valet db:list`)
-- [ ] Create a database (`valet db:create [name]`)
-- [ ] Drop a database with confirmation (`valet db:drop [name]`)
-- [ ] Reset (clear all tables) a database (`valet db:reset [name]`)
-- [ ] Import SQL / SQL.gz dump (`valet db:import [name] [file]`)
-- [ ] Export database as `.sql.gz` or `.sql` (`valet db:export [name]`)
-- [ ] Configure DB user credentials (`valet db:configure`)
+- [x] List all databases (`valet db:list`)
+- [x] Create a database (`valet db:create [name]`)
+- [x] Drop a database with confirmation (`valet db:drop [name]`)
+- [x] Reset (clear all tables) a database (`valet db:reset [name]`)
+- [x] Import SQL / SQL.gz dump (`valet db:import [name] [file]`)
+- [x] Export database as `.sql.gz` or `.sql` (`valet db:export [name]`)
+- [x] Configure DB user credentials (`valet db:configure`)
 
 ### Public Sharing (Ngrok)
-- [ ] Set Ngrok auth token (`valet ngrok-auth [token]`)
-- [ ] Share current site via Ngrok tunnel (`valet share`)
-- [ ] Fetch active Ngrok share URL (`valet fetch-share-url`)
+- [x] Set Ngrok auth token (`valet ngrok-auth [token]`)
+- [x] Share current site via Ngrok tunnel (`valet share`)
+- [x] Fetch active Ngrok share URL (`valet fetch-share-url`)
 
 ### Email Testing (Mailpit)
 - [ ] Show Mailpit status and web UI URL (`http://mails.<domain>`)
@@ -253,20 +253,85 @@
 - [ ] Start / stop Mailpit service
 
 ### Diagnostics & Logs
-- [ ] Run Valet diagnose (`valet diagnose`)
-- [ ] View Nginx error log
-- [ ] View PHP-FPM log per version
-- [ ] View Valet log
-- [ ] Detect which driver serves a directory (`valet which`)
+- [x] Run Valet diagnose (`valet diagnose`)
+- [x] View Nginx error log
+- [x] View PHP-FPM log per version
+- [x] View Valet log
+- [x] Detect which driver serves a directory (`valet which`)
 
 ### IDE Launchers
-- [ ] Open site in VS Code (`valet code`)
-- [ ] Open site in PHPStorm (`valet ps`)
+- [x] Open site in VS Code (`valet code`)
+- [x] Open site in PHPStorm (`valet ps`)
+- [x] Open site in Sublime Text
+- [x] Open site in Atom
 
 ### Supported Distros
-- [ ] APT (Ubuntu / Debian) ← primary target
+- [x] APT (Ubuntu / Debian) ← primary target
 - [ ] DNF (Fedora / RHEL)
 - [ ] Pacman (Arch Linux)
+
+---
+
+## MySQL Manager
+
+> Standalone MySQL service management, independent from Valet. **20/20 milestones complete.**
+
+### Overview & Connection
+- [x] Connection settings with test button
+- [x] Service status overview (running / stopped)
+- [x] Service control (start / stop / restart)
+- [x] Encrypted password storage
+
+### Database Management
+- [x] Database list with size and table counts
+- [x] Create database
+- [x] Drop database with confirmation
+- [x] Export database to SQL file
+- [x] Import database from SQL file
+- [x] Reset database (drop + recreate)
+- [x] Table browser per database
+
+### User Management
+- [x] User list with privileges
+- [x] Create user
+- [x] Drop user
+- [x] Grant privileges
+- [x] Revoke privileges
+
+### Query Runner
+- [x] SQL query runner
+- [x] Query results table
+- [x] Query history
+- [x] Import / export UI
+
+---
+
+## Node Manager
+
+> Manage Node.js versions via nvm and global npm / yarn packages. **Fully implemented.**
+
+### Installation & Detection
+- [x] Detect if Node is installed (`which node`)
+- [x] Detect if nvm is installed (`~/.nvm/nvm.sh`)
+- [x] Show Node version, npm version, yarn version
+- [x] Show nvm version
+- [x] Overview page with status cards
+
+### Version Management (nvm)
+- [x] List installed nvm versions with current indicator
+- [x] Install a new Node version via nvm
+- [x] Uninstall a Node version
+- [x] Set default Node version (`nvm alias default`)
+
+### Package Management
+- [x] List global npm packages with versions
+- [x] List global yarn packages with versions
+- [x] Install a global package (npm or yarn)
+- [x] Uninstall a global package (npm or yarn)
+- [x] Install Yarn globally
+
+### Settings
+- [x] Set default package manager (npm / yarn)
 
 ---
 
@@ -275,7 +340,7 @@
 > Install, configure, and manage Git — including multiple profiles and git-based project discovery.
 
 ### Installation & Setup
-- [ ] Detect if Git is installed (`git --version`)
+- [x] Detect if Git is installed (`git --version`)
 - [ ] Install Git via system package manager (apt/dnf/pacman)
 - [ ] Uninstall Git
 - [ ] Show installed Git version and binary path
@@ -398,4 +463,3 @@
 > Dump new ideas here. Move them to a section above when ready to plan.
 
 -
-

@@ -32,7 +32,6 @@ export default function NodeVersions({ versions, nvmInstalled }) {
     const [loadingAction, setLoadingAction] = useState(null)
 
     const installForm = useForm({ version: '' })
-    const defaultForm = useForm({ version: '' })
 
     const handleInstall = (e) => {
         e.preventDefault()
@@ -46,8 +45,9 @@ export default function NodeVersions({ versions, nvmInstalled }) {
 
     const handleSetDefault = (version) => {
         setLoadingAction(`default-${version}`)
-        defaultForm.setData('version', version)
         router.post(route('node.versions.default'), { version }, {
+            onSuccess: () => router.reload(),
+            onError: () => setLoadingAction(null),
             onFinish: () => setLoadingAction(null),
         })
     }

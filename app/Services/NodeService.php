@@ -98,11 +98,10 @@ final class NodeService implements NodeServiceInterface
             return [];
         }
 
-        $currentProcess = $this->nvmCommand('nvm current');
-        $currentProcess->setTimeout(10);
-        $currentProcess->run();
-        $currentRaw = trim($currentProcess->getOutput());
-        $current = ltrim($currentRaw, 'v');
+        $aliasFile = $home.'/.nvm/alias/default';
+        $current = file_exists($aliasFile)
+            ? ltrim(trim((string) file_get_contents($aliasFile)), 'v')
+            : '';
 
         $dirs = scandir($versionsDir);
 

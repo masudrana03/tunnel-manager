@@ -20,7 +20,11 @@ final class NativeAppServiceProvider implements ProvidesPhpIni
     public function boot(): void
     {
         Window::open()
-            ->route('dashboard');
+            ->route('dashboard')
+            ->width(1400)
+            ->height(900)
+            ->minWidth(1000)
+            ->minHeight(650);
 
         app(AutoStartAction::class)->execute();
 

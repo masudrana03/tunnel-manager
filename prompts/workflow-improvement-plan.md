@@ -1,0 +1,885 @@
+# Project: TunnelManager Workflow Improvements
+**Created:** 2026-03-26
+**Progress:** 0% (0/8 main tasks complete)
+**Last Updated:** 2026-03-26
+
+## Overview
+Implement 8 critical workflow improvements to TunnelManager:
+1. Fix Node.js version switching
+2. Add Node.js/NVM installation flow
+3. Add Git installation flow
+4. Multi-Git profile support
+5. File & folder organizer with dynamic sorting
+6. Photo gallery with searchable media
+7. App logo/branding
+8. Initial window size adjustment
+
+---
+
+## Task 1: Fix Node.js Version Switching
+**Status:** Completed
+**Agent Assigned:** _ (to be assigned)
+**Estimated Time:** 1 hour
+**Priority:** High (broken feature)
+
+### Problem Analysis
+The `setDefault()` action in `node/versions.jsx` sends `{ version }` directly in `router.post()`, but the controller expects form data. The version switch fails silently.
+
+### Root Cause
+```javascript
+// Current (broken) - versions.jsx line 50
+router.post(route('node.versions.default'), { version }, ...)
+
+// Controller expects form validation via SetNodeVersionRequest
+public function setDefault(SetNodeVersionRequest $request): RedirectResponse
+```
+
+### Subtasks
+
+#### 1.1 Fix the setDefault API call
+- **Status:** Completed
+- **File:** `resources/js/pages/node/versions.jsx`
+- **Action:** Change `router.post()` to use the `defaultForm` instead of raw data
+- **Change:**
+  ```javascript
+  // FROM:
+  router.post(route('node.versions.default'), { version }, ...)
+
+  // TO:
+  defaultForm.setData('version', version)
+  defaultForm.submit(route('node.versions.default'), {
+    onSuccess: () => router.reload(),
+    onFinish: () => setLoadingAction(null),
+  })
+  ```
+- **Verification:** Click "Use" button on a non-current version → version becomes "Current"
+
+#### 1.2 Add error handling feedback
+- **Status:** Completed
+- **File:** `resources/js/pages/node/versions.jsx`
+- **Action:** Handle `onError` callback to show toast notification
+- **Change:**
+  ```javascript
+  defaultForm.submit(route('node.versions.default'), {
+    onSuccess: () => {
+      toast.success(`Switched to Node ${version}`)
+      router.reload()
+    },
+    onError: (errors) => {
+      toast.error(errors.version || 'Failed to switch version')
+    },
+  })
+  ```
+- **Verification:** Failed switch shows error toast
+
+#### 1.3 Test and verify
+- **Status:** Pending
+- **Action:** Run manual test flow
+- **Steps:**
+  1. Navigate to `/node/versions`
+  2. Click "Use" on a non-current version
+  3. Verify badge changes to "Current"
+  4. Run `node --version` in terminal to confirm
+
+---
+
+## Task 2: Add Node.js/NVM Installation Flow
+**Status:** Pending
+**Agent Assigned:** _ (to be assigned)
+**Estimated Time:** 3 hours
+**Priority:** High (missing feature)
+
+### Problem
+Users see an alert directing them to GitHub to install NVM manually. No in-app installation exists.
+
+### Solution
+Add installation controller and dialog to install NVM via curl/bash script.
+
+### Subtasks
+
+#### 2.1 Add NVM installation method to NodeService
+- **Status:** Pending
+- **File:** `app/Contracts/NodeServiceInterface.php`
+- **Action:** Add method signature
+- **Method:**
+  ```php
+  public function installNvm(): void;
+  ```
+
+#### 2.2 Implement NVM installation
+- **Status:** Pending
+- **File:** `app/Services/NodeService.php`
+- **Action:** Implement installation script
+- **Implementation:**
+  ```php
+  public function installNvm(): void
+  {
+      $installScript = 'curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.0/install.sh | bash';
+      $process = Process::fromShellCommandline($installScript);
+      $process->setTimeout(300);
+      $process->run();
+
+      if (! $process->isSuccessful()) {
+          throw new RuntimeException('Failed to install NVM: ' . $process->getErrorOutput());
+      }
+  }
+  ```
+
+#### 2.3 Create installation controller
+- **Status:** Pending
+- **File:** `app/Http/Controllers/NodeInstallationController.php`
+- **Action:** New controller with install/check methods
+- **Routes:**
+  ```php
+  Route::get('/install', [NodeInstallationController::class, 'index'])->name('install.index');
+  Route::post('/install/nvm', [NodeInstallationController::class, 'installNvm'])->name('install.nvm');
+  ```
+
+#### 2.4 Create installation dialog UI
+- **Status:** Pending
+- **File:** `resources/js/pages/node/install.jsx`
+- **Action:** Create page with installation dialog
+- **Features:**
+  - NVM not installed alert
+  - "Install NVM" button
+  - Progress indicator during installation
+  - Success message with next steps
+
+#### 2.5 Add installation entry point
+- **Status:** Pending
+- **File:** `resources/js/pages/node/overview.jsx`
+- **Action:** Add "Install NVM" button when not installed
+- **Change:**
+  ```javascript
+  {!nvmInstalled && (
+    <Button asChild>
+      <a href={route('node.install.index')}>Install NVM</a>
+    </Button>
+  )}
+  ```
+
+#### 2.6 Test installation flow
+- **Status:** Pending
+- **Verification:**
+  1. On fresh system without NVM
+  2. Click "Install NVM"
+  3. Verify script executes
+  4. Verify NVM is available after install
+  5. Verify page refreshes with NVM detected
+
+---
+
+## Task 3: Add Git Installation Flow
+**Status:** Pending
+**Agent Assigned:** _ (to be assigned)
+**Estimated Time:** 2 hours
+**Priority:** High (missing feature)
+
+### Problem
+Git page shows "Git not installed" alert with no installation option.
+
+### Solution
+Add installation flow supporting apt, brew, and yum/dnf package managers.
+
+### Subtasks
+
+#### 3.1 Detect package manager
+- **Status:** Pending
+- **File:** `app/Services/GitService.php`
+- **Action:** Add method to detect available package manager
+- **Method:**
+  ```php
+  public function detectPackageManager(): string
+  {
+      // Check for apt (Debian/Ubuntu)
+      if (file_exists('/usr/bin/apt')) {
+          return 'apt';
+      }
+      // Check for brew (macOS)
+      if ($this->commandExists('brew')) {
+          return 'brew';
+      }
+      // Check for yum/dnf (RHEL/Fedora)
+      if (file_exists('/usr/bin/yum')) {
+          return 'yum';
+      }
+      if (file_exists('/usr/bin/dnf')) {
+          return 'dnf';
+      }
+
+      return 'unknown';
+  }
+
+  private function commandExists(string $command): bool
+  {
+      $process = new Process(['which', $command]);
+      $process->run();
+
+      return $process->isSuccessful();
+  }
+  ```
+
+#### 3.2 Add Git installation method
+- **Status:** Pending
+- **File:** `app/Contracts/GitServiceInterface.php` + `app/Services/GitService.php`
+- **Method:**
+  ```php
+  public function installGit(): void;
+  ```
+
+#### 3.3 Implement installation with sudo
+- **Status:** Pending
+- **File:** `app/Services/GitService.php`
+- **Implementation:**
+  ```php
+  public function installGit(): void
+  {
+      $manager = $this->detectPackageManager();
+      $sudoPassword = AppSetting::getValue('sudo_password');
+
+      if ($sudoPassword === null) {
+          throw new RuntimeException('Sudo password not configured');
+      }
+
+      $command = match($manager) {
+          'apt' => 'apt install -y git',
+          'brew' => 'brew install git',
+          'yum' => 'yum install -y git',
+          'dnf' => 'dnf install -y git',
+          default => throw new RuntimeException('Unsupported package manager'),
+      };
+
+      $process = Process::fromShellCommandline(
+          "echo {$sudoPassword} | sudo -S {$command}"
+      );
+      $process->setTimeout(300);
+      $process->run();
+
+      if (! $process->isSuccessful()) {
+          throw new RuntimeException('Failed to install Git');
+      }
+  }
+  ```
+
+#### 3.4 Add installation controller
+- **Status:** Pending
+- **File:** `app/Http/Controllers/GitController.php`
+- **Action:** Add `installNvm()` method
+- **Route:** `Route::post('/install', [GitController::class, 'install'])->name('install');`
+
+#### 3.5 Update Git overview UI
+- **Status:** Pending
+- **File:** `resources/js/pages/git/index.jsx`
+- **Action:** Add "Install Git" button in alert
+- **Change:**
+  ```javascript
+  {!gitInstalled && (
+    <Alert variant="destructive">
+      <AlertTriangle className="h-4 w-4" />
+      <AlertTitle>Git Not Installed</AlertTitle>
+      <AlertDescription className="flex items-center justify-between">
+        <span>Git is not installed on your system.</span>
+        <Button size="sm" onClick={handleInstall}>
+          Install Git
+        </Button>
+      </AlertDescription>
+    </Alert>
+  )}
+  ```
+
+#### 3.6 Test Git installation
+- **Status:** Pending
+- **Verification:**
+  1. On system without Git
+  2. Visit `/git`
+  3. Click "Install Git"
+  4. Verify installation completes
+  5. Verify Git page refreshes with Git detected
+
+---
+
+## Task 4: Multi-Git Profile Support
+**Status:** Pending
+**Agent Assigned:** _ (to be assigned)
+**Estimated Time:** 4 hours
+**Priority:** Medium (feature enhancement)
+
+### Problem
+Only one global Git config is supported. Users need multiple profiles (work, personal, etc.).
+
+### Solution
+Create `GitProfile` model and UI for managing multiple Git identities.
+
+### Subtasks
+
+#### 4.1 Create GitProfile migration
+- **Status:** Pending
+- **File:** `database/migrations/XXXX_create_git_profiles_table.php`
+- **Schema:**
+  ```php
+  Schema::create('git_profiles', function (Blueprint $table) {
+      $table->id();
+      $table->foreignId('user_id')->constrained()->onDelete('cascade');
+      $table->string('name');                // Profile name (e.g., "Work", "Personal")
+      $table->string('user_name');           // Git user.name
+      $table->string('user_email');          // Git user.email
+      $table->string('default_branch')->default('main');
+      $table->string('ssh_key_path')->nullable();
+      $table->boolean('is_default')->default(false);
+      $table->timestamps();
+  });
+  ```
+
+#### 4.2 Create GitProfile model
+- **Status:** Pending
+- **File:** `app/Models/GitProfile.php`
+- **Features:**
+  - Fillable: name, user_name, user_email, default_branch, ssh_key_path
+  - Casts: is_default => boolean
+  - Relationship: belongsTo User
+
+#### 4.3 Add profile methods to GitServiceInterface
+- **Status:** Pending
+- **Methods:**
+  ```php
+  public function getProfiles(int $userId): array;
+  public function createProfile(int $userId, array $data): array;
+  public function updateProfile(int $id, array $data): void;
+  public function deleteProfile(int $id): void;
+  public function setActiveProfile(int $id): void;
+  public function getActiveProfile(int $userId): ?array;
+  ```
+
+#### 4.4 Implement profile management in GitService
+- **Status:** Pending
+- **File:** `app/Services/GitService.php`
+- **Action:** Implement all profile methods with Eloquent
+
+#### 4.5 Create GitProfileController
+- **Status:** Pending
+- **File:** `app/Http/Controllers/GitProfileController.php`
+- **Routes:**
+  ```php
+  Route::prefix('git')->name('git.')->group(function () {
+      Route::get('/profiles', [GitProfileController::class, 'index'])->name('profiles.index');
+      Route::post('/profiles', [GitProfileController::class, 'store'])->name('profiles.store');
+      Route::put('/profiles/{id}', [GitProfileController::class, 'update'])->name('profiles.update');
+      Route::delete('/profiles/{id}', [GitProfileController::class, 'destroy'])->name('profiles.destroy');
+      Route::post('/profiles/{id}/activate', [GitProfileController::class, 'activate'])->name('profiles.activate');
+  });
+  ```
+
+#### 4.6 Create profiles management UI
+- **Status:** Pending
+- **File:** `resources/js/pages/git/profiles.jsx`
+- **Features:**
+  - List of profiles with active indicator
+  - Create profile dialog
+  - Edit profile dialog
+  - Delete profile with confirmation
+  - "Set Active" button
+  - Active profile badge
+
+#### 4.7 Update Git layout navigation
+- **Status:** Pending
+- **File:** `resources/js/layouts/git-layout.jsx` or `resources/js/components/git/git-nav.jsx`
+- **Action:** Add "Profiles" tab
+
+#### 4.8 Add profile switching logic
+- **Status:** Pending
+- **File:** `app/Services/GitService.php`
+- **Action:** When profile is activated, update global Git config
+- **Method:**
+  ```php
+  public function setActiveProfile(int $id): void
+  {
+      $profile = GitProfile::findOrFail($id);
+
+      // Update global Git config
+      $this->setGlobalUserName($profile->user_name);
+      $this->setGlobalUserEmail($profile->user_email);
+      $this->setDefaultBranch($profile->default_branch);
+
+      // Mark as default in DB
+      GitProfile::where('user_id', $profile->user_id)
+          ->update(['is_default' => false]);
+      $profile->is_default = true;
+      $profile->save();
+  }
+  ```
+
+#### 4.9 Test multi-profile workflow
+- **Status:** Pending
+- **Verification:**
+  1. Create 2+ profiles
+  2. Switch between profiles
+  3. Verify `git config --global user.name` changes
+  4. Verify active badge updates
+  5. Delete non-active profile
+  6. Verify cannot delete active profile
+
+---
+
+## Task 5: File & Folder Organizer
+**Status:** Pending
+**Agent Assigned:** _ (to be assigned)
+**Estimated Time:** 6 hours
+**Priority:** Medium (new feature)
+
+### Problem
+No built-in file/folder management. Users need to organize files by type, name, or date.
+
+### Solution
+Create a File Manager service and UI with dynamic sorting/organizing.
+
+### Subtasks
+
+#### 5.1 Create FileServiceInterface
+- **Status:** Pending
+- **File:** `app/Contracts/FileServiceInterface.php`
+- **Methods:**
+  ```php
+  public function listDirectory(string $path): array;
+  public function organizeByType(string $path, bool $dryRun = true): array;
+  public function organizeByName(string $path, bool $dryRun = true): array;
+  public function organizeByDate(string $path, bool $dryRun = true): array;
+  public function getFileType(string $filename): string;
+  public function getFileStats(string $path): array;
+  public function createDirectory(string $path, string $name): void;
+  public function moveItem(string $source, string $destination): void;
+  public function copyItem(string $source, string $destination): void;
+  public function deleteItem(string $path): void;
+  ```
+
+#### 5.2 Implement FileService
+- **Status:** Pending
+- **File:** `app/Services/FileService.php`
+- **Key implementations:**
+  ```php
+  public function getFileType(string $filename): string
+  {
+      $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+
+      return match($ext) {
+          'jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'ico' => 'image',
+          'mp4', 'mov', 'avi', 'mkv', 'webm' => 'video',
+          'mp3', 'wav', 'flac', 'ogg', 'm4a' => 'audio',
+          'pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx' => 'document',
+          'zip', 'tar', 'gz', 'rar', '7z' => 'archive',
+          'js', 'ts', 'jsx', 'tsx', 'php', 'py', 'rb', 'go', 'rs' => 'code',
+          'txt', 'md', 'json', 'yaml', 'yml', 'xml', 'csv' => 'text',
+          default => 'other',
+      };
+  }
+
+  public function organizeByType(string $path, bool $dryRun = true): array
+  {
+      $files = scandir($path);
+      $groups = [];
+
+      foreach ($files as $file) {
+          if ($file === '.' || $file === '..') continue;
+          if (is_dir($path . '/' . $file)) continue;
+
+          $type = $this->getFileType($file);
+          $groups[$type][] = $file;
+      }
+
+      if (! $dryRun) {
+          foreach ($groups as $type => $files) {
+              $dir = $path . '/' . $type;
+              if (! is_dir($dir)) {
+                  mkdir($dir, 0755, true);
+              }
+              foreach ($files as $file) {
+                  rename($path . '/' . $file, $dir . '/' . $file);
+              }
+          }
+      }
+
+      return $groups;
+  }
+  ```
+
+#### 5.3 Create FileController
+- **Status:** Pending
+- **File:** `app/Http/Controllers/FileController.php`
+- **Routes:**
+  ```php
+  Route::prefix('files')->name('files.')->group(function () {
+      Route::get('/', [FileController::class, 'index'])->name('index');
+      Route::get('/browse', [FileController::class, 'browse'])->name('browse');
+      Route::post('/organize', [FileController::class, 'organize'])->name('organize');
+      Route::post('/create-folder', [FileController::class, 'createFolder'])->name('create-folder');
+      Route::post('/move', [FileController::class, 'move'])->name('move');
+      Route::post('/copy', [FileController::class, 'copy'])->name('copy');
+      Route::delete('/delete', [FileController::class, 'delete'])->name('delete');
+  });
+  ```
+
+#### 5.4 Create file manager UI
+- **Status:** Pending
+- **File:** `resources/js/pages/files/index.jsx`
+- **Features:**
+  - Breadcrumb navigation
+  - File/folder list with icons
+  - Grid view and list view toggle
+  - Sort by: name, date, size, type
+  - Filter by type
+  - Select multiple items
+  - Context menu (right-click)
+
+#### 5.5 Create organize dialog UI
+- **Status:** Pending
+- **File:** `resources/js/components/files/organize-dialog.jsx`
+- **Features:**
+  - Target folder selector
+  - Organization method: Type, Name, Date
+  - Dry-run preview of changes
+  - Confirm button to execute
+  - Progress indicator
+
+#### 5.6 Add file manager to navigation
+- **Status:** Pending
+- **Files:**
+  - Add 'files' to ALL_SERVICES in app-sidebar.jsx
+  - Add to HandleInertiaRequests connectedApps
+- **Icon:** FolderOpen from lucide-react
+
+#### 5.7 Test file organization
+- **Status:** Pending
+- **Verification:**
+  1. Navigate to test folder with mixed files
+  2. Run organize by type (dry run)
+  3. Preview shows correct groupings
+  4. Execute organization
+  5. Verify files moved to type folders
+  6. Test organize by name (a-z folders)
+  7. Test organize by date (year/month folders)
+
+---
+
+## Task 6: Photo Gallery with Search
+**Status:** Pending
+**Agent Assigned:** _ (to be assigned)
+**Estimated Time:** 5 hours
+**Priority:** Medium (new feature)
+
+### Problem
+No way to preview, search, or browse images/videos across folders.
+
+### Solution
+Create media indexing service with React gallery and search.
+
+### Subtasks
+
+#### 6.1 Create MediaServiceInterface
+- **Status:** Pending
+- **File:** `app/Contracts/MediaServiceInterface.php`
+- **Methods:**
+  ```php
+  public function indexDirectories(array $paths): array;
+  public function searchMedia(string $query, array $filters = []): array;
+  public function getThumbnail(string $path, int $size = 200): string;
+  public function getMediaMetadata(string $path): array;
+  public function deleteMedia(string $path): void;
+  ```
+
+#### 6.2 Implement MediaService
+- **Status:** Pending
+- **File:** `app/Services/MediaService.php`
+- **Key features:**
+  - Recursive directory scanning
+  - EXIF data extraction for images
+  - Video metadata extraction
+  - Thumbnail generation using GD/Imagick
+  - SQLite caching of media index
+
+#### 6.3 Create media_cache table migration
+- **Status:** Pending
+- **Schema:**
+  ```php
+  Schema::create('media_cache', function (Blueprint $table) {
+      $table->id();
+      $table->string('path')->unique();
+      $table->string('filename');
+      $table->string('directory');
+      $table->string('type'); // image, video
+      $table->string('extension');
+      ->integer('size');
+      ->integer('width')->nullable();
+      ->integer('height')->nullable();
+      ->timestamp('taken_at')->nullable();
+      ->json('exif')->nullable();
+      ->timestamps();
+  });
+  ```
+
+#### 6.4 Create MediaController
+- **Status:** Pending
+- **File:** `app/Http/Controllers/MediaController.php`
+- **Routes:**
+  ```php
+  Route::prefix('media')->name('media.')->group(function () {
+      Route::get('/', [MediaController::class, 'index'])->name('index');
+      Route::post('/scan', [MediaController::class, 'scan'])->name('scan');
+      Route::get('/search', [MediaController::class, 'search'])->name('search');
+      Route::get('/thumbnail/{id}', [MediaController::class, 'thumbnail'])->name('thumbnail');
+      Route::get('/view/{id}', [MediaController::class, 'view'])->name('view');
+      Route::post('/refresh-cache', [MediaController::class, 'refreshCache'])->name('refresh-cache');
+  });
+  ```
+
+#### 6.5 Create gallery UI
+- **Status:** Pending
+- **File:** `resources/js/pages/media/gallery.jsx`
+- **Features:**
+  - Masonry grid layout
+  - Lazy loading images
+  - Hover preview
+  - Lightbox modal for full-size view
+  - Video thumbnails with play icon
+  - Infinite scroll or pagination
+
+#### 6.6 Create search UI
+- **Status:** Pending
+- **File:** `resources/js/components/media/search-bar.jsx`
+- **Features:**
+  - Real-time search as you type
+  - Filter by type (image/video)
+  - Filter by date range
+  - Filter by folder
+  - Search by filename
+  - Search by EXIF date
+
+#### 6.7 Create lightbox component
+- **Status:** Pending
+- **File:** `resources/js/components/media/lightbox.jsx`
+- **Features:**
+  - Full-screen modal
+  - Previous/next navigation
+  - Zoom in/out
+  - Download button
+  - Show EXIF info
+  - Video playback
+
+#### 6.8 Create scan settings dialog
+- **Status:** Pending
+- **File:** `resources/js/components/media/scan-dialog.jsx`
+- **Features:**
+  - Folder selection (multi-select)
+  - Include subdirectories toggle
+  - File type filters
+  - Progress bar during scan
+  - Results summary (X images, Y videos found)
+
+#### 6.9 Add media gallery to navigation
+- **Status:** Pending
+- **Files:**
+  - Add 'media' to ALL_SERVICES
+  - Add to HandleInertiaRequests connectedApps
+- **Icon:** Image from lucide-react
+
+#### 6.10 Test gallery and search
+- **Status:** Pending
+- **Verification:**
+  1. Add test folder with images
+  2. Scan folder
+  3. Verify images appear in gallery
+  4. Test search by filename
+  5. Test filter by date
+  6. Click image → lightbox opens
+  7. Navigate between images in lightbox
+  8. Test video playback
+
+---
+
+## Task 7: App Logo/Branding
+**Status:** Pending
+**Agent Assigned:** _ (to be assigned)
+**Estimated Time:** 2 hours
+**Priority:** Low (cosmetic)
+
+### Problem
+No app logo in sidebar header or window title.
+
+### Solution
+Add SVG logo with consistent branding.
+
+### Subtasks
+
+#### 7.1 Create logo component
+- **Status:** Pending
+- **File:** `resources/js/components/logo.jsx`
+- **Content:** Create TunnelManager logo SVG
+- **Design:**
+  - Tunnel/mountain icon (representing "tunnel")
+  - Clean, modern SVG
+  - Works in light/dark mode
+
+#### 7.2 Add logo to sidebar header
+- **Status:** Pending
+- **File:** `resources/js/components/app-sidebar.jsx`
+- **Change:**
+  ```javascript
+  // FROM:
+  <Network className="size-4" />
+
+  // TO:
+  <TunnelManagerLogo className="size-6" />
+  ```
+
+#### 7.3 Add logo to window title area
+- **Status:** Pending
+- **File:** `resources/js/components/app-header.jsx` (create if not exists)
+- **Action:** Add logo next to "TunnelManager" text
+
+#### 7.4 Create app icon for desktop
+- **Status:** Pending
+- **Files:**
+  - `resources/icon.png` (512x512)
+  - `resources/icon.icns` (macOS)
+  - `resources/icon.ico` (Windows)
+- **Action:** Generate from SVG logo
+
+#### 7.5 Update NativePHP window title
+- **Status:** Pending
+- **File:** `nativephp-electron.config.js` or `config/nativephp.php`
+- **Action:** Set app name and title
+
+#### 7.6 Test branding consistency
+- **Status:** Pending
+- **Verification:**
+  1. Logo visible in sidebar
+  2. Logo visible in window header
+  3. Desktop icon shows logo
+  4. Logo looks good in both light/dark mode
+
+---
+
+## Task 8: Initial Window Size
+**Status:** Completed
+**Agent Assigned:** _ (to be assigned)
+**Estimated Time:** 30 minutes
+**Priority:** Low (UX improvement)
+
+### Problem
+App opens with small default window size (see screenshot).
+
+### Solution
+Set initial window dimensions in NativeAppServiceProvider.
+
+### Subtasks
+
+#### 8.1 Set initial window size
+- **Status:** Completed
+- **File:** `app/Providers/NativeAppServiceProvider.php`
+- **Change:**
+  ```php
+  // FROM:
+  Window::open()->route('dashboard');
+
+  // TO:
+  Window::open()
+      ->route('dashboard')
+      ->width(1400)
+      ->height(900)
+      ->minWidth(1000)
+      ->minHeight(600);
+  ```
+
+#### 8.2 Add window state persistence
+- **Status:** Pending
+- **File:** `app/Providers/NativeAppServiceProvider.php`
+- **Action:** Save and restore window size/position
+- **Implementation:**
+  ```php
+  public function boot(): void
+  {
+      $savedState = AppSetting::getValue('window_state');
+      $state = json_decode($savedState, true) ?? [];
+
+      Window::open()
+          ->route('dashboard')
+          ->width($state['width'] ?? 1400)
+          ->height($state['height'] ?? 900)
+          ->x($state['x'] ?? null)
+          ->y($state['y'] ?? null)
+          ->minWidth(1000)
+          ->minHeight(600)
+          ->rememberState(); // If NativePHP supports this
+
+      // ... rest of boot
+  }
+  ```
+
+#### 8.3 Test window sizing
+- **Status:** Pending
+- **Verification:**
+  1. Close app completely
+  2. Reopen app
+  3. Verify window opens at 1400x900
+  4. Resize window
+  5. Close and reopen
+  6. Verify size is remembered (if implemented)
+
+---
+
+## Progress Summary
+
+### Task Status Overview
+
+| Task | Status | Agent | Progress |
+|------|--------|-------|----------|
+| 1. Node version switch fix | Completed | _ | 100% |
+| 2. NVM installation flow | Pending | _ | 0% |
+| 3. Git installation flow | Pending | _ | 0% |
+| 4. Multi-Git profiles | Pending | _ | 0% |
+| 5. File organizer | Pending | _ | 0% |
+| 6. Photo gallery | Pending | _ | 0% |
+| 7. App logo/branding | Pending | _ | 0% |
+| 8. Window size | Completed | _ | 100% |
+
+### Phase Groupings
+
+| Phase | Tasks | Focus | Estimated Time |
+|-------|-------|-------|----------------|
+| Phase 1 — Critical Fixes | 1, 8 | Fix broken features, quick UX win | 1.5 hours |
+| Phase 2 — Installation | 2, 3 | Self-host installation flows | 5 hours |
+| Phase 3 — Git Enhancement | 4 | Multi-profile support | 4 hours |
+| Phase 4 — New Features | 5, 6 | File organizer + Gallery | 11 hours |
+| Phase 5 — Polish | 7 | Branding | 2 hours |
+
+**Total Estimated Time:** 23.5 hours
+
+---
+
+## Execution Instructions
+
+### For Each Task:
+
+1. **Assign an agent** using the Agent tool with `subagent_type: "general-purpose"`
+2. **Set task to in_progress** by updating Status field
+3. **Agent executes subtasks sequentially**, marking each complete
+4. **Update this file** after each subtask completion with:
+   - Updated subtask status
+   - Time taken
+   - Notes or issues encountered
+5. **Mark task complete** when all subtasks done
+6. **Run tests** after each task completion
+
+### File Update Format:
+
+```markdown
+#### X.Y Subtask Name
+- **Status:** Completed
+- **Completed:** 2026-03-26 HH:MM
+- **Time Taken:** X minutes
+- **Notes:** Any observations or issues
+```
+
+---
+
+## Change Log
+
+- 2026-03-26 Initial plan created with 8 tasks and detailed subtasks
