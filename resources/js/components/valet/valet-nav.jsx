@@ -14,7 +14,7 @@ import {
 import { cn } from '@/lib/utils'
 
 const valetLinks = [
-    { title: 'Dashboard', url: '/valet', icon: LayoutDashboard, exact: true },
+    { title: 'Overview', url: '/valet', icon: LayoutDashboard, exact: true },
     { title: 'Sites', url: '/valet/sites', icon: Globe },
     { title: 'Proxies', url: '/valet/proxies', icon: Network },
     { title: 'Logs', url: '/valet/logs', icon: ScrollText },

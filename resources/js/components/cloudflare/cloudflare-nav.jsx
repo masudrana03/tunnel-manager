@@ -3,7 +3,7 @@ import { LayoutDashboard, FolderGit2, Cable, ScrollText } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 const cloudflareLinks = [
-    { title: 'Dashboard', url: '/dashboard', icon: LayoutDashboard, exact: true },
+    { title: 'Overview', url: '/dashboard', icon: LayoutDashboard, exact: true },
     { title: 'Projects', url: '/projects', icon: FolderGit2 },
     { title: 'Tunnel Configs', url: '/tunnel-configs', icon: Cable },
     { title: 'Live Logs', url: '/logs', icon: ScrollText, exact: true },
