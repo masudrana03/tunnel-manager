@@ -105,7 +105,7 @@ final class AppController extends Controller
                 'category' => 'Runtime',
                 'description' => 'PHP dependency manager — install and manage packages.',
                 'installed' => $this->phpVersionService->getComposerVersion() !== 'Unknown',
-                'url' => '/settings/php-composer',
+                'url' => '/php',
                 'installUrl' => null,
             ],
             [
