@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useForm } from '@inertiajs/react'
 import { toast } from 'sonner'
-import { ArrowLeft, GitBranch, Key, Plus, Copy, Check, Loader2, TestTube, FolderOpen } from 'lucide-react'
+import { ArrowLeft, GitBranch, Key, Plus, Copy, Check, Loader2, TestTube, FolderOpen, Download, AlertTriangle } from 'lucide-react'
 import { router, Link } from '@inertiajs/react'
 import AppLayout from '@/layouts/app-layout'
 import { Button } from '@/components/ui/button'
@@ -43,6 +43,33 @@ export default function GitIndex({
     const [sshTestResult, setSshTestResult] = useState(null)
     const [generatingKey, setGeneratingKey] = useState(false)
     const [keyDialogOpen, setKeyDialogOpen] = useState(false)
+    const [installing, setInstalling] = useState(false)
+
+    const handleInstallGit = async () => {
+        setInstalling(true)
+        try {
+            const response = await fetch(route('git.install'), {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': getCsrfToken(),
+                },
+            })
+
+            const data = await response.json()
+
+            if (data.success) {
+                toast.success(data.message)
+                setTimeout(() => router.reload(), 2000)
+            } else {
+                toast.error(data.error || 'Failed to install Git')
+            }
+        } catch {
+            toast.error('Failed to install Git')
+        } finally {
+            setInstalling(false)
+        }
+    }
 
     const configForm = useForm({
         userName: userName || '',
@@ -170,9 +197,29 @@ export default function GitIndex({
                     </div>
 
                     <Alert variant="destructive">
-                        <AlertDescription>
-                            Git is not installed on this system. Please install Git using your system package
-                            manager (e.g., <code>sudo apt install git</code> on Ubuntu/Debian).
+                        <AlertTriangle className="h-4 w-4" />
+                        <AlertDescription className="flex items-center justify-between gap-4">
+                            <span>
+                                Git is not installed on this system. Install Git to manage Git profiles,
+                                SSH keys, and repository discovery.
+                            </span>
+                            <Button
+                                size="sm"
+                                onClick={handleInstallGit}
+                                disabled={installing}
+                            >
+                                {installing ? (
+                                    <>
+                                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                        Installing…
+                                    </>
+                                ) : (
+                                    <>
+                                        <Download className="mr-2 h-4 w-4" />
+                                        Install Git
+                                    </>
+                                )}
+                            </Button>
                         </AlertDescription>
                     </Alert>
                 </div>
@@ -208,6 +255,7 @@ export default function GitIndex({
                     <TabsList>
                         <TabsTrigger value="config">Configuration</TabsTrigger>
                         <TabsTrigger value="ssh">SSH Keys</TabsTrigger>
+                        <TabsTrigger value="profiles">Profiles</TabsTrigger>
                         <TabsTrigger value="repos">Repositories</TabsTrigger>
                     </TabsList>
 
@@ -549,6 +597,27 @@ export default function GitIndex({
                                 </Card>
                             )}
                         </div>
+                    </TabsContent>
+
+                    <TabsContent value="profiles">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle className="text-sm font-medium">Git Profiles</CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                <div className="text-center py-8">
+                                    <p className="text-sm text-muted-foreground mb-4">
+                                        Manage multiple Git identities for different projects
+                                    </p>
+                                    <Link href={route('git.profiles.index')}>
+                                        <Button>
+                                            <Plus className="mr-2 h-4 w-4" />
+                                            Manage Profiles
+                                        </Button>
+                                    </Link>
+                                </div>
+                            </CardContent>
+                        </Card>
                     </TabsContent>
 
                     <TabsContent value="repos">

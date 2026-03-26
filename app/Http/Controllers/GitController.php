@@ -179,4 +179,24 @@ final class GitController
 
         return response()->json($status);
     }
+
+    /**
+     * Install Git using the system's package manager.
+     */
+    public function install(Request $request): JsonResponse
+    {
+        try {
+            $this->gitService->installGit();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Git installed successfully.',
+            ]);
+        } catch (Exception $e) {
+            return response()->json([
+                'success' => false,
+                'error' => $e->getMessage(),
+            ], 500);
+        }
+    }
 }

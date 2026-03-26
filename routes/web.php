@@ -4,14 +4,18 @@ declare(strict_types=1);
 
 use App\Http\Controllers\AppController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FileController;
 use App\Http\Controllers\GitController;
+use App\Http\Controllers\GitProfileController;
 use App\Http\Controllers\LogController;
+use App\Http\Controllers\MediaController;
 use App\Http\Controllers\MysqlController;
 use App\Http\Controllers\MysqlDatabaseController;
 use App\Http\Controllers\MysqlExportController;
 use App\Http\Controllers\MysqlQueryController;
 use App\Http\Controllers\MysqlUserController;
 use App\Http\Controllers\NodeController;
+use App\Http\Controllers\NodeInstallationController;
 use App\Http\Controllers\NodePackageController;
 use App\Http\Controllers\NodeVersionController;
 use App\Http\Controllers\ProjectController;
@@ -254,6 +258,7 @@ Route::middleware(['auth'])->group(function () {
     // Git Manager
     Route::prefix('git')->name('git.')->group(function () {
         Route::get('/', [GitController::class, 'index'])->name('index');
+        Route::post('/install', [GitController::class, 'install'])->name('install');
         Route::post('/config', [GitController::class, 'updateConfig'])->name('config.update');
         Route::post('/ssh-key/generate', [GitController::class, 'generateSshKey'])->name('ssh-key.generate');
         Route::get('/ssh-key/public', [GitController::class, 'getSshPublicKey'])->name('ssh-key.public');
@@ -261,6 +266,12 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/scan', [GitController::class, 'scanRepositories'])->name('scan');
         Route::post('/clone', [GitController::class, 'cloneRepository'])->name('clone');
         Route::get('/status', [GitController::class, 'repositoryStatus'])->name('status');
+
+        Route::get('/profiles', [GitProfileController::class, 'index'])->name('profiles.index');
+        Route::post('/profiles', [GitProfileController::class, 'store'])->name('profiles.store');
+        Route::put('/profiles/{id}', [GitProfileController::class, 'update'])->name('profiles.update');
+        Route::delete('/profiles/{id}', [GitProfileController::class, 'destroy'])->name('profiles.destroy');
+        Route::post('/profiles/{id}/activate', [GitProfileController::class, 'activate'])->name('profiles.activate');
     });
 
     // Node Manager
@@ -268,6 +279,9 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/', [NodeController::class, 'index'])->name('index');
         Route::get('/settings', [NodeController::class, 'settings'])->name('settings');
         Route::post('/settings', [NodeController::class, 'updateSettings'])->name('settings.update');
+
+        Route::get('/install', [NodeInstallationController::class, 'index'])->name('install.index');
+        Route::post('/install/nvm', [NodeInstallationController::class, 'installNvm'])->name('install.nvm');
 
         Route::get('/versions', [NodeVersionController::class, 'index'])->name('versions.index');
         Route::post('/versions', [NodeVersionController::class, 'install'])->name('versions.install');
@@ -277,6 +291,27 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/packages', [NodePackageController::class, 'index'])->name('packages.index');
         Route::post('/packages', [NodePackageController::class, 'store'])->name('packages.store');
         Route::delete('/packages/{package}', [NodePackageController::class, 'destroy'])->name('packages.destroy')->where('package', '.+');
+    });
+
+    // File Manager
+    Route::prefix('files')->name('files.')->group(function () {
+        Route::get('/', [FileController::class, 'index'])->name('index');
+        Route::get('/browse', [FileController::class, 'browse'])->name('browse');
+        Route::post('/organize', [FileController::class, 'organize'])->name('organize');
+        Route::post('/create-folder', [FileController::class, 'createFolder'])->name('create-folder');
+        Route::post('/move', [FileController::class, 'move'])->name('move');
+        Route::post('/copy', [FileController::class, 'copy'])->name('copy');
+        Route::delete('/delete', [FileController::class, 'delete'])->name('delete');
+    });
+
+    // Media Gallery
+    Route::prefix('media')->name('media.')->group(function () {
+        Route::get('/', [MediaController::class, 'index'])->name('index');
+        Route::post('/scan', [MediaController::class, 'scan'])->name('scan');
+        Route::get('/search', [MediaController::class, 'search'])->name('search');
+        Route::get('/thumbnail', [MediaController::class, 'thumbnail'])->name('thumbnail');
+        Route::get('/view', [MediaController::class, 'view'])->name('view');
+        Route::post('/refresh-cache', [MediaController::class, 'refreshCache'])->name('refresh-cache');
     });
 
     // Setup wizard routes — accessible separately, no blocking middleware

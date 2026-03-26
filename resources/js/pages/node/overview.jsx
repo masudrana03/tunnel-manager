@@ -2,7 +2,9 @@ import NodeLayout from '@/layouts/node-layout'
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { AlertTriangle, CheckCircle2 } from 'lucide-react'
+import { Link } from '@inertiajs/react'
 
 export default function NodeOverview({
     installed,
@@ -63,24 +65,31 @@ export default function NodeOverview({
                 </div>
 
                 <div className="flex flex-col gap-3">
-                    <div className="flex items-center gap-3">
-                        {nvmInstalled ? (
-                            <CheckCircle2 className="h-5 w-5 text-green-500" />
-                        ) : (
-                            <AlertTriangle className="h-5 w-5 text-yellow-500" />
-                        )}
-                        <div>
-                            <span className="font-medium">nvm</span>
+                    <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
                             {nvmInstalled ? (
-                                <Badge variant="outline" className="ml-2 border-green-500 text-green-600">
-                                    {nvmVersion ?? 'Installed'}
-                                </Badge>
+                                <CheckCircle2 className="h-5 w-5 text-green-500" />
                             ) : (
-                                <Badge variant="outline" className="ml-2 border-yellow-500 text-yellow-600">
-                                    Not installed
-                                </Badge>
+                                <AlertTriangle className="h-5 w-5 text-yellow-500" />
                             )}
+                            <div>
+                                <span className="font-medium">nvm</span>
+                                {nvmInstalled ? (
+                                    <Badge variant="outline" className="ml-2 border-green-500 text-green-600">
+                                        {nvmVersion ?? 'Installed'}
+                                    </Badge>
+                                ) : (
+                                    <Badge variant="outline" className="ml-2 border-yellow-500 text-yellow-600">
+                                        Not installed
+                                    </Badge>
+                                )}
+                            </div>
                         </div>
+                        {!nvmInstalled && (
+                            <Button asChild size="sm">
+                                <Link href={route('node.install.index')}>Install NVM</Link>
+                            </Button>
+                        )}
                     </div>
 
                     <div className="flex items-center gap-3">

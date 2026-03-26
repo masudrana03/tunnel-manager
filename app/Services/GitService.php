@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Contracts\GitServiceInterface;
+use App\Models\AppSetting;
+use App\Models\GitProfile;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use RuntimeException;
@@ -380,6 +382,162 @@ final class GitService implements GitServiceInterface
         ];
     }
 
+    public function detectPackageManager(): string
+    {
+        // Check for apt (Debian/Ubuntu)
+        if (file_exists('/usr/bin/apt')) {
+            return 'apt';
+        }
+
+        // Check for brew (macOS)
+        if ($this->commandExists('brew')) {
+            return 'brew';
+        }
+
+        // Check for yum/dnf (RHEL/Fedora)
+        if (file_exists('/usr/bin/yum')) {
+            return 'yum';
+        }
+
+        if (file_exists('/usr/bin/dnf')) {
+            return 'dnf';
+        }
+
+        return 'unknown';
+    }
+
+    public function installGit(): void
+    {
+        $manager = $this->detectPackageManager();
+        $sudoPassword = AppSetting::getValue('sudo_password');
+
+        if ($sudoPassword === null) {
+            throw new RuntimeException('Sudo password not configured. Please set it in System Settings.');
+        }
+
+        $command = match ($manager) {
+            'apt' => 'apt install -y git',
+            'brew' => 'brew install git',
+            'yum' => 'yum install -y git',
+            'dnf' => 'dnf install -y git',
+            default => throw new RuntimeException('Unsupported package manager: '.$manager.'. Please install Git manually.'),
+        };
+
+        $escapedPassword = escapeshellarg($sudoPassword);
+        $process = Process::fromShellCommandline(
+            "echo {$escapedPassword} | sudo -S {$command}"
+        );
+        $process->setTimeout(300);
+        $process->run();
+
+        if (! $process->isSuccessful()) {
+            throw new RuntimeException('Failed to install Git: '.($process->getErrorOutput() ?: $process->getOutput()));
+        }
+    }
+
+    public function getProfiles(int $userId): array
+    {
+        $profiles = GitProfile::where('user_id', $userId)
+            ->orderBy('is_default', 'desc')
+            ->orderBy('name')
+            ->get();
+
+        return $profiles->map(fn (GitProfile $profile) => [
+            'id' => $profile->id,
+            'name' => $profile->name,
+            'user_name' => $profile->user_name,
+            'user_email' => $profile->user_email,
+            'default_branch' => $profile->default_branch,
+            'ssh_key_path' => $profile->ssh_key_path,
+            'is_default' => $profile->is_default,
+        ])->toArray();
+    }
+
+    public function createProfile(int $userId, array $data): array
+    {
+        $profile = GitProfile::create([
+            'user_id' => $userId,
+            'name' => $data['name'],
+            'user_name' => $data['user_name'],
+            'user_email' => $data['user_email'],
+            'default_branch' => $data['default_branch'] ?? 'main',
+            'ssh_key_path' => $data['ssh_key_path'] ?? null,
+            'is_default' => false,
+        ]);
+
+        return [
+            'id' => $profile->id,
+            'name' => $profile->name,
+            'user_name' => $profile->user_name,
+            'user_email' => $profile->user_email,
+            'default_branch' => $profile->default_branch,
+            'ssh_key_path' => $profile->ssh_key_path,
+            'is_default' => $profile->is_default,
+        ];
+    }
+
+    public function updateProfile(int $id, array $data): void
+    {
+        $profile = GitProfile::findOrFail($id);
+        $profile->update([
+            'name' => $data['name'],
+            'user_name' => $data['user_name'],
+            'user_email' => $data['user_email'],
+            'default_branch' => $data['default_branch'] ?? 'main',
+            'ssh_key_path' => $data['ssh_key_path'] ?? null,
+        ]);
+    }
+
+    public function deleteProfile(int $id): void
+    {
+        $profile = GitProfile::findOrFail($id);
+
+        if ($profile->is_default) {
+            throw new RuntimeException('Cannot delete the active profile');
+        }
+
+        $profile->delete();
+    }
+
+    public function setActiveProfile(int $id): void
+    {
+        $profile = GitProfile::findOrFail($id);
+
+        // Update global Git config
+        $this->setGlobalUserName($profile->user_name);
+        $this->setGlobalUserEmail($profile->user_email);
+        $this->setDefaultBranch($profile->default_branch);
+
+        // Mark all profiles as non-default
+        GitProfile::where('user_id', $profile->user_id)
+            ->update(['is_default' => false]);
+
+        // Set this profile as default
+        $profile->is_default = true;
+        $profile->save();
+    }
+
+    public function getActiveProfile(int $userId): ?array
+    {
+        $profile = GitProfile::where('user_id', $userId)
+            ->where('is_default', true)
+            ->first();
+
+        if ($profile === null) {
+            return null;
+        }
+
+        return [
+            'id' => $profile->id,
+            'name' => $profile->name,
+            'user_name' => $profile->user_name,
+            'user_email' => $profile->user_email,
+            'default_branch' => $profile->default_branch,
+            'ssh_key_path' => $profile->ssh_key_path,
+            'is_default' => $profile->is_default,
+        ];
+    }
+
     private function getSshDir(): string
     {
         $home = getenv('HOME') ?: ($_SERVER['HOME'] ?? '/root');
@@ -406,5 +564,13 @@ final class GitService implements GitServiceInterface
         }
 
         return 'Unknown';
+    }
+
+    private function commandExists(string $command): bool
+    {
+        $process = new Process(['which', $command]);
+        $process->run();
+
+        return $process->isSuccessful();
     }
 }

@@ -45,4 +45,6 @@ interface NodeServiceInterface
     public function uninstallGlobalPackage(string $package, string $manager): void;
 
     public function installYarn(): void;
+
+    public function installNvm(): void;
 }

@@ -1,6 +1,5 @@
 import {
     LayoutDashboard,
-    Network,
     Settings,
     UserCog,
     Wrench,
@@ -14,6 +13,9 @@ import {
     Database,
     GitBranch,
     Cpu,
+    FolderOpen,
+    Image,
+    Network,
 } from 'lucide-react'
 import { usePage } from '@inertiajs/react'
 import {
@@ -25,6 +27,7 @@ import {
 } from '@/components/ui/sidebar'
 import { NavGroup } from '@/components/layout/nav-group'
 import { NavUser } from '@/components/layout/nav-user'
+import TunnelManagerLogo from '@/components/logo'
 
 const ALL_SERVICES = [
     { key: 'cloudflared', title: 'Cloudflare', url: '/dashboard', icon: Network },
@@ -34,6 +37,8 @@ const ALL_SERVICES = [
     { key: 'mysql', title: 'MySQL', url: '/mysql', icon: Database },
     { key: 'git', title: 'Git', url: '/git', icon: GitBranch },
     { key: 'node', title: 'Node', url: '/node', icon: Cpu },
+    { key: 'files', title: 'Files', url: '/files', icon: FolderOpen },
+    { key: 'media', title: 'Media', url: '/media', icon: Image },
 ]
 
 const navOtherGroups = [
@@ -80,7 +85,7 @@ export default function AppSidebar() {
             <SidebarHeader>
                 <div className="flex items-center gap-3 px-2 py-2">
                     <div className="flex size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground shrink-0">
-                        <Network className="size-4" />
+                        <TunnelManagerLogo className="size-5" />
                     </div>
                     <div className="grid flex-1 text-start text-sm leading-tight">
                         <span className="truncate font-semibold">TunnelManager</span>

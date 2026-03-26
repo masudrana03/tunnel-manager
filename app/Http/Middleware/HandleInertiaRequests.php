@@ -69,6 +69,8 @@ final class HandleInertiaRequests extends Middleware
                 'valet' => $this->valetService->isInstalled(),
                 'php' => $this->phpVersionService->getInstalledVersions() !== [],
                 'composer' => $this->phpVersionService->getComposerVersion() !== 'Unknown',
+                'files' => true, // File manager is always available
+                'media' => true, // Media gallery is always available
             ],
             'hasSudoPassword' => AppSetting::getValue('sudo_password') !== null,
         ];

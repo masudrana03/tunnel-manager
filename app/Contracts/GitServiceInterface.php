@@ -115,4 +115,55 @@ interface GitServiceInterface
      * @return array{branch: string, remote: string, ahead: int, behind: int, dirty: bool}
      */
     public function getRepositoryStatus(string $path): array;
+
+    /**
+     * Detect the available system package manager.
+     *
+     * @return string One of: apt, brew, yum, dnf, unknown
+     */
+    public function detectPackageManager(): string;
+
+    /**
+     * Install Git using the system's package manager.
+     */
+    public function installGit(): void;
+
+    /**
+     * Get all Git profiles for a user.
+     *
+     * @return array<int, array{id: int, name: string, user_name: string, user_email: string, default_branch: string, ssh_key_path: string|null, is_default: bool}>
+     */
+    public function getProfiles(int $userId): array;
+
+    /**
+     * Create a new Git profile.
+     *
+     * @param  array{name: string, user_name: string, user_email: string, default_branch: string, ssh_key_path: string|null}  $data
+     * @return array{id: int, name: string, user_name: string, user_email: string, default_branch: string, ssh_key_path: string|null, is_default: bool}
+     */
+    public function createProfile(int $userId, array $data): array;
+
+    /**
+     * Update an existing Git profile.
+     *
+     * @param  array{name: string, user_name: string, user_email: string, default_branch: string, ssh_key_path: string|null}  $data
+     */
+    public function updateProfile(int $id, array $data): void;
+
+    /**
+     * Delete a Git profile.
+     */
+    public function deleteProfile(int $id): void;
+
+    /**
+     * Set a profile as the active profile.
+     */
+    public function setActiveProfile(int $id): void;
+
+    /**
+     * Get the active/default profile for a user.
+     *
+     * @return array{id: int, name: string, user_name: string, user_email: string, default_branch: string, ssh_key_path: string|null, is_default: bool}|null
+     */
+    public function getActiveProfile(int $userId): ?array;
 }

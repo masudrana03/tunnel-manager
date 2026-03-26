@@ -228,6 +228,18 @@ final class NodeService implements NodeServiceInterface
         }
     }
 
+    public function installNvm(): void
+    {
+        $installScript = 'curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.0/install.sh | bash';
+        $process = Process::fromShellCommandline($installScript);
+        $process->setTimeout(300);
+        $process->run();
+
+        if (! $process->isSuccessful()) {
+            throw new RuntimeException('Failed to install NVM: '.($process->getErrorOutput() ?: $process->getOutput()));
+        }
+    }
+
     private function nvmCommand(string $cmd): Process
     {
         $home = getenv('HOME') ?: '/root';
