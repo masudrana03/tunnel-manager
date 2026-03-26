@@ -310,6 +310,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/scan', [MediaController::class, 'scan'])->name('scan');
         Route::get('/search', [MediaController::class, 'search'])->name('search');
         Route::get('/thumbnail', [MediaController::class, 'thumbnail'])->name('thumbnail');
+        Route::get('/serve', [MediaController::class, 'serve'])->name('serve');
         Route::get('/view', [MediaController::class, 'view'])->name('view');
         Route::post('/refresh-cache', [MediaController::class, 'refreshCache'])->name('refresh-cache');
     });

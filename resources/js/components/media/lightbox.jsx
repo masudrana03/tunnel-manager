@@ -1,11 +1,6 @@
 import { useState, useEffect } from 'react'
-import {
-    Dialog,
-    DialogContent,
-} from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { Card, CardContent } from '@/components/ui/card'
 import { X, ChevronLeft, ChevronRight, Download, Image as ImageIcon, Video } from 'lucide-react'
 
 export default function Lightbox({
@@ -22,22 +17,23 @@ export default function Lightbox({
     useEffect(() => {
         setLoading(true)
         if (media.type === 'image') {
-            // Load full-size image
-            fetch(route('media.view', { path: media.path }))
-                .then(res => res.json())
-                .then(data => {
-                    // For now, use thumbnail - in production you'd load the actual image
-                    setImageSrc(route('media.thumbnail', {
-                        path: media.path,
-                        size: 800
-                    }))
-                    setLoading(false)
-                })
+            setImageSrc(route('media.serve', { path: media.path }))
+            setLoading(false)
         } else {
             setImageSrc(null)
             setLoading(false)
         }
     }, [media])
+
+    useEffect(() => {
+        const handleKey = (e) => {
+            if (e.key === 'Escape') onClose()
+            if (e.key === 'ArrowRight') onNext()
+            if (e.key === 'ArrowLeft') onPrevious()
+        }
+        window.addEventListener('keydown', handleKey)
+        return () => window.removeEventListener('keydown', handleKey)
+    }, [onClose, onNext, onPrevious])
 
     const handleDownload = async () => {
         try {
@@ -56,112 +52,94 @@ export default function Lightbox({
         }
     }
 
+    if (!media) return null
+
     return (
-        <Dialog open={!!media} onOpenChange={() => onClose()}>
-            <DialogContent className="max-h-screen max-w-4xl overflow-hidden p-0">
-                <div className="relative">
-                    {/* Header */}
-                    <div className="absolute right-0 top-0 z-10 flex gap-2 p-4">
-                        <Button
-                            variant="secondary"
-                            size="icon"
-                            onClick={handleDownload}
-                        >
-                            <Download className="h-4 w-4" />
-                        </Button>
-                        <Button
-                            variant="secondary"
-                            size="icon"
-                            onClick={onClose}
-                        >
-                            <X className="h-4 w-4" />
-                        </Button>
-                    </div>
-
-                    {/* Navigation */}
-                    {currentIndex > 0 && (
-                        <Button
-                            variant="secondary"
-                            size="icon"
-                            className="absolute left-2 top-1/2 -translate-y-1/2 z-10"
-                            onClick={onPrevious}
-                        >
-                            <ChevronLeft className="h-4 w-4" />
-                        </Button>
-                    )}
-                    {currentIndex < allMedia.length - 1 && (
-                        <Button
-                            variant="secondary"
-                            size="icon"
-                            className="absolute right-2 top-1/2 -translate-y-1/2 z-10"
-                            onClick={onNext}
-                        >
-                            <ChevronRight className="h-4 w-4" />
-                        </Button>
-                    )}
-
-                    {/* Media Content */}
-                    <div className="flex items-center justify-center bg-black p-8">
-                        {loading ? (
-                            <div className="text-white">Loading...</div>
-                        ) : media.type === 'image' ? (
-                            <img
-                                src={imageSrc}
-                                alt={media.filename}
-                                className="max-h-[70vh] max-w-full object-contain"
-                            />
+        <div className="fixed inset-0 z-50 flex flex-col bg-black">
+            {/* Top bar */}
+            <div className="flex shrink-0 items-center justify-between bg-black/80 px-4 py-3 backdrop-blur">
+                <div className="flex items-center gap-2">
+                    <Badge variant="secondary">
+                        {media.type === 'image' ? (
+                            <ImageIcon className="mr-1 h-3 w-3" />
                         ) : (
-                            <div className="flex aspect-video items-center justify-center">
-                                <video
-                                    src={media.path}
-                                    controls
-                                    className="max-h-[70vh] max-w-full"
-                                >
-                                    Your browser does not support video playback.
-                                </video>
-                            </div>
+                            <Video className="mr-1 h-3 w-3" />
                         )}
-                    </div>
-
-                    {/* Footer with metadata */}
-                    <div className="border-t bg-background p-4">
-                        <div className="flex items-start justify-between">
-                            <div className="flex-1">
-                                <div className="mb-2 flex items-center gap-2">
-                                    <Badge variant="secondary">
-                                        {media.type === 'image' ? (
-                                            <ImageIcon className="mr-1 h-3 w-3" />
-                                        ) : (
-                                            <Video className="mr-1 h-3 w-3" />
-                                        )}
-                                        {media.type}
-                                    </Badge>
-                                    <Badge variant="outline">
-                                        {media.extension.toUpperCase()}
-                                    </Badge>
-                                    {media.width && media.height && (
-                                        <Badge variant="outline">
-                                            {media.width} × {media.height}
-                                        </Badge>
-                                    )}
-                                </div>
-                                <h3 className="font-semibold">{media.filename}</h3>
-                                <p className="text-sm text-muted-foreground">
-                                    {media.directory}
-                                </p>
-                                {media.taken_at && (
-                                    <p className="text-sm text-muted-foreground">
-                                        Taken: {new Date(media.taken_at).toLocaleString()}
-                                    </p>
-                                )}
-                                <p className="text-sm text-muted-foreground">
-                                    Size: {(media.size / 1024 / 1024).toFixed(2)} MB
-                                </p>
-                            </div>
-                        </div>
-                    </div>
+                        {media.type}
+                    </Badge>
+                    <Badge variant="outline" className="text-white border-white/30">
+                        {media.extension.toUpperCase()}
+                    </Badge>
+                    {media.width && media.height && (
+                        <Badge variant="outline" className="text-white border-white/30">
+                            {media.width} × {media.height}
+                        </Badge>
+                    )}
+                    <span className="text-sm text-white/70 ml-2">{media.filename}</span>
                 </div>
-            </DialogContent>
-        </Dialog>
+                <div className="flex gap-2">
+                    <Button variant="secondary" size="icon" onClick={handleDownload}>
+                        <Download className="h-4 w-4" />
+                    </Button>
+                    <Button variant="secondary" size="icon" onClick={onClose}>
+                        <X className="h-4 w-4" />
+                    </Button>
+                </div>
+            </div>
+
+            {/* Image area */}
+            <div className="relative flex flex-1 items-center justify-center overflow-hidden">
+                {currentIndex > 0 && (
+                    <Button
+                        variant="secondary"
+                        size="icon"
+                        className="absolute left-4 z-10"
+                        onClick={onPrevious}
+                    >
+                        <ChevronLeft className="h-4 w-4" />
+                    </Button>
+                )}
+
+                {loading ? (
+                    <div className="text-white">Loading...</div>
+                ) : media.type === 'image' ? (
+                    <img
+                        src={imageSrc}
+                        alt={media.filename}
+                        className="h-full w-full object-contain"
+                    />
+                ) : (
+                    <video
+                        src={media.path}
+                        controls
+                        className="h-full w-full object-contain"
+                    >
+                        Your browser does not support video playback.
+                    </video>
+                )}
+
+                {currentIndex < allMedia.length - 1 && (
+                    <Button
+                        variant="secondary"
+                        size="icon"
+                        className="absolute right-4 z-10"
+                        onClick={onNext}
+                    >
+                        <ChevronRight className="h-4 w-4" />
+                    </Button>
+                )}
+            </div>
+
+            {/* Bottom metadata bar */}
+            <div className="shrink-0 bg-black/80 px-4 py-3 backdrop-blur">
+                <p className="text-sm text-white/60">{media.directory}</p>
+                <div className="flex items-center gap-4 text-sm text-white/50">
+                    {media.taken_at && (
+                        <span>{new Date(media.taken_at).toLocaleString()}</span>
+                    )}
+                    <span>Size: {(media.size / 1024 / 1024).toFixed(2)} MB</span>
+                </div>
+            </div>
+        </div>
     )
 }

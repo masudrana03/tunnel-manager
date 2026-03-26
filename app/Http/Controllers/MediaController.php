@@ -7,8 +7,10 @@ namespace App\Http\Controllers;
 use App\Contracts\MediaServiceInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 final class MediaController extends Controller
 {
@@ -50,17 +52,38 @@ final class MediaController extends Controller
         return $this->mediaService->searchMedia($query, $filters);
     }
 
-    public function thumbnail(Request $request): string
+    public function thumbnail(Request $request): HttpResponse
     {
         $request->validate([
             'path' => 'required|string',
             'size' => 'integer|min:50|max:1000',
         ]);
 
-        return $this->mediaService->getThumbnail(
+        $dataUri = $this->mediaService->getThumbnail(
             $request->input('path'),
             (int) $request->input('size', 200)
         );
+
+        // Parse data URI: data:<mime>;base64,<data>
+        [$header, $encoded] = explode(',', $dataUri, 2);
+        $contentType = mb_substr($header, 5, mb_strpos($header, ';') - 5);
+        $binary = base64_decode($encoded, true);
+
+        return response($binary !== false ? $binary : '', 200, [
+            'Content-Type' => $contentType,
+            'Cache-Control' => 'public, max-age=3600',
+        ]);
+    }
+
+    public function serve(Request $request): BinaryFileResponse
+    {
+        $request->validate(['path' => 'required|string']);
+
+        $path = $request->input('path');
+
+        abort_unless(file_exists($path), 404);
+
+        return response()->file($path, ['Cache-Control' => 'public, max-age=3600']);
     }
 
     /**
