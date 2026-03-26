@@ -11,6 +11,7 @@ import {
     Shield,
     Code2,
     PackageOpen,
+    Database,
 } from 'lucide-react'
 import { usePage } from '@inertiajs/react'
 import {
@@ -28,6 +29,7 @@ const ALL_SERVICES = [
     { key: 'valet', title: 'Valet', url: '/valet', icon: LayoutDashboard },
     { key: 'php', title: 'PHP', url: '/apps/php', icon: Code2 },
     { key: 'composer', title: 'Composer', url: '/php', icon: PackageOpen },
+    { key: 'mysql', title: 'MySQL', url: '/mysql', icon: Database },
 ]
 
 const navOtherGroups = [

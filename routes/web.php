@@ -5,6 +5,11 @@ declare(strict_types=1);
 use App\Http\Controllers\AppController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LogController;
+use App\Http\Controllers\MysqlController;
+use App\Http\Controllers\MysqlDatabaseController;
+use App\Http\Controllers\MysqlExportController;
+use App\Http\Controllers\MysqlQueryController;
+use App\Http\Controllers\MysqlUserController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\SetupController;
 use App\Http\Controllers\SystemSettingsController;
@@ -210,6 +215,36 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/remove', [SystemSettingsController::class, 'composerRemove'])->name('remove');
         Route::get('/reinstall', [SystemSettingsController::class, 'composerReinstall'])->name('reinstall');
         Route::get('/packages', [SystemSettingsController::class, 'composerPackages'])->name('packages');
+    });
+
+    // MySQL Manager
+    Route::prefix('mysql')->name('mysql.')->group(function () {
+        Route::get('/', [MysqlController::class, 'index'])->name('index');
+        Route::post('/service/start', [MysqlController::class, 'startService'])->name('service.start');
+        Route::post('/service/stop', [MysqlController::class, 'stopService'])->name('service.stop');
+        Route::post('/service/restart', [MysqlController::class, 'restartService'])->name('service.restart');
+        Route::get('/settings', [MysqlController::class, 'settings'])->name('settings');
+        Route::put('/settings', [MysqlController::class, 'updateSettings'])->name('settings.update');
+        Route::post('/settings/test', [MysqlController::class, 'testConnection'])->name('settings.test');
+
+        Route::get('/databases', [MysqlDatabaseController::class, 'index'])->name('databases.index');
+        Route::post('/databases', [MysqlDatabaseController::class, 'store'])->name('databases.store');
+        Route::delete('/databases/{name}', [MysqlDatabaseController::class, 'destroy'])->name('databases.destroy');
+        Route::get('/databases/{database}/tables', [MysqlDatabaseController::class, 'tables'])->name('databases.tables');
+
+        Route::get('/users', [MysqlUserController::class, 'index'])->name('users.index');
+        Route::post('/users', [MysqlUserController::class, 'store'])->name('users.store');
+        Route::delete('/users/{username}/{host}', [MysqlUserController::class, 'destroy'])->name('users.destroy');
+        Route::get('/users/{username}/{host}/grants', [MysqlUserController::class, 'grants'])->name('users.grants');
+        Route::post('/users/{username}/{host}/grant', [MysqlUserController::class, 'grant'])->name('users.grant');
+        Route::post('/users/{username}/{host}/revoke', [MysqlUserController::class, 'revoke'])->name('users.revoke');
+
+        Route::get('/query', [MysqlQueryController::class, 'index'])->name('query.index');
+        Route::post('/query', [MysqlQueryController::class, 'run'])->name('query.run');
+
+        Route::get('/import-export', [MysqlExportController::class, 'index'])->name('importexport.index');
+        Route::get('/export/{name}', [MysqlExportController::class, 'export'])->name('export');
+        Route::post('/import', [MysqlExportController::class, 'import'])->name('import');
     });
 
     // Setup wizard routes — accessible separately, no blocking middleware

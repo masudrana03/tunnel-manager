@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Contracts\CloudflaredServiceInterface;
+use App\Contracts\MysqlServiceInterface;
 use App\Contracts\PhpVersionServiceInterface;
 use App\Contracts\ValetDatabaseServiceInterface;
 use App\Contracts\ValetEditorServiceInterface;
@@ -15,6 +16,7 @@ use App\Contracts\ValetProxyServiceInterface;
 use App\Contracts\ValetServiceInterface;
 use App\Contracts\ValetSiteServiceInterface;
 use App\Services\CloudflaredService;
+use App\Services\MysqlService;
 use App\Services\PhpVersionService;
 use App\Services\ValetDatabaseService;
 use App\Services\ValetEditorService;
@@ -44,6 +46,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->singleton(ValetDatabaseServiceInterface::class, ValetDatabaseService::class);
         $this->app->singleton(ValetNgrokServiceInterface::class, ValetNgrokService::class);
         $this->app->singleton(ValetProxyCommandServiceInterface::class, ValetProxyCommandService::class);
+        $this->app->singleton(MysqlServiceInterface::class, MysqlService::class);
     }
 
     /**

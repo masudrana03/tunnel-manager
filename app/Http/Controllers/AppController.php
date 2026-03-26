@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Contracts\CloudflaredServiceInterface;
+use App\Contracts\MysqlServiceInterface;
 use App\Contracts\PhpVersionServiceInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
@@ -20,6 +21,7 @@ final class AppController extends Controller
 
     public function __construct(
         private readonly CloudflaredServiceInterface $cloudflaredService,
+        private readonly MysqlServiceInterface $mysqlService,
         private readonly PhpVersionServiceInterface $phpVersionService,
     ) {}
 
@@ -115,9 +117,9 @@ final class AppController extends Controller
                 'color' => 'blue',
                 'category' => 'Database',
                 'description' => 'Create and manage local MySQL databases.',
-                'installed' => false,
-                'url' => null,
-                'installUrl' => '/apps/mysql/install',
+                'installed' => $this->mysqlService->isInstalled(),
+                'url' => '/mysql',
+                'installUrl' => null,
             ],
             [
                 'key' => 'nvm',
