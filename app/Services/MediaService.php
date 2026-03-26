@@ -213,7 +213,7 @@ final class MediaService implements MediaServiceInterface
                 $exif = @exif_read_data($path);
 
                 if ($exif !== false) {
-                    $mediaData['exif'] = $exif;
+                    $mediaData['exif'] = $this->sanitizeExif($exif);
 
                     if (isset($exif['FileDateTime'])) {
                         $timestamp = is_int($exif['FileDateTime']) ? $exif['FileDateTime'] : (int) $exif['FileDateTime'];
@@ -339,6 +339,28 @@ final class MediaService implements MediaServiceInterface
     {
         // For videos, return a play icon overlay on placeholder
         return $this->getVideoThumbnail();
+    }
+
+    /**
+     * @param  array<string, mixed>  $exif
+     * @return array<string, mixed>
+     */
+    private function sanitizeExif(array $exif): array
+    {
+        $result = [];
+
+        foreach ($exif as $key => $value) {
+            if (is_array($value)) {
+                $result[$key] = $this->sanitizeExif($value);
+            } elseif (is_string($value) && mb_check_encoding($value, 'UTF-8')) {
+                $result[$key] = $value;
+            } elseif (! is_string($value)) {
+                $result[$key] = $value;
+            }
+            // Binary / non-UTF-8 strings are dropped
+        }
+
+        return $result;
     }
 
     private function getPlaceholderThumbnail(): string

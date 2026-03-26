@@ -27,6 +27,8 @@ final class MediaCache extends Model
     /** @phpstan-ignore missingType.generics */
     use HasFactory;
 
+    protected $table = 'media_cache';
+
     protected $fillable = [
         'path',
         'filename',

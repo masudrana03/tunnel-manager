@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { router } from '@inertiajs/react'
 import {
     Dialog,
     DialogContent,
@@ -35,6 +34,8 @@ export default function ScanDialog({ open, onOpenChange, onComplete }) {
         setPaths(paths.filter(p => p !== path))
     }
 
+    const getCsrfToken = () => document.querySelector('meta[name="csrf-token"]')?.content ?? ''
+
     const handleScan = async () => {
         if (paths.length === 0) {
             setError('Please add at least one folder to scan')
@@ -45,31 +46,33 @@ export default function ScanDialog({ open, onOpenChange, onComplete }) {
         setError(null)
 
         try {
-            const response = await router.post(route('media.scan'), {
-                paths: paths,
-            }, {
-                onSuccess: (page) => {
-                    const success = page.props.flash?.success
-                    if (success) {
-                        toast.success(success)
-                        onComplete({
-                            count: 0, // Will be updated from flash
-                            images: 0,
-                            videos: 0,
-                        })
-                        onOpenChange(false)
-                        setPaths([])
-                    }
+            const response = await fetch(route('media.scan'), {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': getCsrfToken(),
+                    'X-Requested-With': 'XMLHttpRequest',
                 },
-                onError: (errors) => {
-                    setError(errors.message || 'Failed to scan folders')
-                },
-                onFinish: () => {
-                    setScanning(false)
-                },
+                body: JSON.stringify({ paths }),
             })
-        } catch (error) {
-            setError('Failed to scan folders')
+
+            if (!response.ok) {
+                let message = `Request failed (${response.status})`
+                try {
+                    const body = await response.json()
+                    message = body.message || body.error || message
+                } catch {}
+                throw new Error(message)
+            }
+
+            const data = await response.json()
+            toast.success(data.message)
+            onComplete({ count: data.count, images: data.images, videos: data.videos })
+            onOpenChange(false)
+            setPaths([])
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'Failed to scan folders')
+        } finally {
             setScanning(false)
         }
     }

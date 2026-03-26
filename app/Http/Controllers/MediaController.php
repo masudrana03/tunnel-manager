@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Contracts\MediaServiceInterface;
-use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -21,7 +21,7 @@ final class MediaController extends Controller
         return Inertia::render('media/gallery');
     }
 
-    public function scan(Request $request): RedirectResponse
+    public function scan(Request $request): JsonResponse
     {
         $request->validate([
             'paths' => 'required|array',
@@ -30,7 +30,13 @@ final class MediaController extends Controller
 
         $results = $this->mediaService->indexDirectories($request->input('paths', []));
 
-        return back()->with('success', "Indexed {$results['count']} media files ({$results['images']} images, {$results['videos']} videos)");
+        return response()->json([
+            'success' => true,
+            'message' => "Indexed {$results['count']} media files ({$results['images']} images, {$results['videos']} videos)",
+            'count' => $results['count'],
+            'images' => $results['images'],
+            'videos' => $results['videos'],
+        ]);
     }
 
     /**
@@ -69,7 +75,7 @@ final class MediaController extends Controller
         return $this->mediaService->getMediaMetadata($request->input('path'));
     }
 
-    public function refreshCache(Request $request): RedirectResponse
+    public function refreshCache(Request $request): JsonResponse
     {
         $request->validate([
             'paths' => 'required|array',
@@ -78,6 +84,12 @@ final class MediaController extends Controller
 
         $results = $this->mediaService->indexDirectories($request->input('paths', []));
 
-        return back()->with('success', "Refreshed cache: {$results['count']} media files");
+        return response()->json([
+            'success' => true,
+            'message' => "Refreshed cache: {$results['count']} media files",
+            'count' => $results['count'],
+            'images' => $results['images'],
+            'videos' => $results['videos'],
+        ]);
     }
 }
