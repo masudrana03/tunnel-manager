@@ -1,0 +1,410 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services;
+
+use App\Contracts\GitServiceInterface;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
+use RuntimeException;
+use Symfony\Component\Process\Process;
+
+final class GitService implements GitServiceInterface
+{
+    private const SSH_DIR = '%s/.ssh';
+
+    private const DEFAULT_SSH_KEY_TYPE = 'ed25519';
+
+    public function __construct()
+    {
+        // Ensure SSH directory exists
+        $sshDir = $this->getSshDir();
+        if (! is_dir($sshDir)) {
+            mkdir($sshDir, 0o700, true);
+        }
+    }
+
+    public function isInstalled(): bool
+    {
+        $process = new Process(['which', 'git']);
+        $process->run();
+
+        return $process->isSuccessful();
+    }
+
+    public function getVersion(): string
+    {
+        $process = new Process(['git', '--version']);
+        $process->run();
+
+        if (! $process->isSuccessful()) {
+            return 'Unknown';
+        }
+
+        $output = $process->getOutput();
+        preg_match('/git version ([\d.]+)/', $output, $matches);
+
+        return $matches[1] ?? 'Unknown';
+    }
+
+    public function getBinaryPath(): string
+    {
+        $process = new Process(['which', 'git']);
+        $process->run();
+
+        if (! $process->isSuccessful()) {
+            return '/usr/bin/git';
+        }
+
+        return trim($process->getOutput());
+    }
+
+    public function getGlobalConfig(): array
+    {
+        $process = new Process(['git', 'config', '--global', '--list']);
+        $process->run();
+
+        if (! $process->isSuccessful()) {
+            return [];
+        }
+
+        $config = [];
+        $lines = explode("\n", trim($process->getOutput()));
+
+        foreach ($lines as $line) {
+            if (empty($line)) {
+                continue;
+            }
+
+            [$key, $value] = explode('=', $line, 2);
+            $config[$key] = $value;
+        }
+
+        return $config;
+    }
+
+    public function setGlobalConfig(array $config): void
+    {
+        foreach ($config as $key => $value) {
+            $process = new Process(['git', 'config', '--global', $key, $value]);
+            $process->run();
+
+            if (! $process->isSuccessful()) {
+                throw new RuntimeException("Failed to set git config {$key}: {$process->getErrorOutput()}");
+            }
+        }
+    }
+
+    public function getGlobalUserName(): ?string
+    {
+        $config = $this->getGlobalConfig();
+
+        return $config['user.name'] ?? null;
+    }
+
+    public function getGlobalUserEmail(): ?string
+    {
+        $config = $this->getGlobalConfig();
+
+        return $config['user.email'] ?? null;
+    }
+
+    public function setGlobalUserName(string $name): void
+    {
+        $this->setGlobalConfig(['user.name' => $name]);
+    }
+
+    public function setGlobalUserEmail(string $email): void
+    {
+        $this->setGlobalConfig(['user.email' => $email]);
+    }
+
+    public function getDefaultBranch(): string
+    {
+        $config = $this->getGlobalConfig();
+
+        return $config['init.defaultBranch'] ?? 'main';
+    }
+
+    public function setDefaultBranch(string $branch): void
+    {
+        $this->setGlobalConfig(['init.defaultBranch' => $branch]);
+    }
+
+    public function listSshKeys(): array
+    {
+        $sshDir = $this->getSshDir();
+        $files = scandir($sshDir) ?: [];
+        $keys = [];
+
+        foreach ($files as $file) {
+            if (str_starts_with($file, '.')) {
+                continue;
+            }
+
+            $fullPath = $sshDir.'/'.$file;
+            if (! is_file($fullPath)) {
+                continue;
+            }
+
+            $isPrivateKey = str_ends_with($file, '.pub') === false;
+            $type = $this->detectKeyType($file);
+
+            $keys[] = [
+                'name' => $file,
+                'path' => $fullPath,
+                'type' => $type,
+                'hasPubKey' => file_exists($fullPath.'.pub'),
+            ];
+        }
+
+        return $keys;
+    }
+
+    public function generateSshKey(array $options): array
+    {
+        $email = $options['email'] ?? 'user@example.com';
+        $passphrase = $options['passphrase'] ?? '';
+        $type = $options['type'] ?? self::DEFAULT_SSH_KEY_TYPE;
+        $comment = $options['comment'] ?? 'tunnel-manager';
+
+        $keyPath = $this->getSshDir().'/id_'.$type;
+        $pubKeyPath = $keyPath.'.pub';
+
+        if (file_exists($keyPath)) {
+            throw new RuntimeException("SSH key already exists: {$keyPath}");
+        }
+
+        $command = [
+            'ssh-keygen',
+            '-t', $type,
+            '-C', $comment,
+            '-f', $keyPath,
+        ];
+
+        if ($passphrase !== '') {
+            $command[] = '-N';
+            $command[] = $passphrase;
+        } else {
+            $command[] = '-N';
+            $command[] = '';
+        }
+
+        $process = new Process($command);
+        $process->run();
+
+        if (! $process->isSuccessful()) {
+            throw new RuntimeException("Failed to generate SSH key: {$process->getErrorOutput()}");
+        }
+
+        return [
+            'privateKey' => $keyPath,
+            'publicKey' => $pubKeyPath,
+            'path' => $keyPath,
+        ];
+    }
+
+    public function getPublicKeyContent(string $keyPath): string
+    {
+        $pubKeyPath = str_ends_with($keyPath, '.pub') ? $keyPath : $keyPath.'.pub';
+
+        if (! file_exists($pubKeyPath)) {
+            return '';
+        }
+
+        $content = file_get_contents($pubKeyPath);
+        if ($content === false) {
+            return '';
+        }
+
+        return trim($content);
+    }
+
+    public function testSshConnection(array $options): array
+    {
+        $host = $options['host'] ?? 'github.com';
+        $port = $options['port'] ?? 22;
+        $keyPath = $options['keyPath'] ?? null;
+
+        $command = ['ssh', '-p', (string) $port, '-o', 'ConnectTimeout=5', '-o', 'BatchMode=yes'];
+
+        if ($keyPath !== null) {
+            $command[] = '-i';
+            $command[] = $keyPath;
+        }
+
+        $command[] = $host;
+        $command[] = 'echo';
+
+        $process = new Process($command);
+        $process->run();
+
+        return [
+            'success' => $process->isSuccessful(),
+            'output' => $process->getOutput(),
+            'error' => $process->getErrorOutput(),
+        ];
+    }
+
+    public function scanRepositories(array $paths): array
+    {
+        $repos = [];
+
+        foreach ($paths as $path) {
+            if (! is_dir($path)) {
+                continue;
+            }
+
+            $iterator = new RecursiveIteratorIterator(
+                new RecursiveDirectoryIterator($path, RecursiveDirectoryIterator::SKIP_DOTS),
+                RecursiveIteratorIterator::SELF_FIRST
+            );
+
+            foreach ($iterator as $item) {
+                if (! $item->isDir()) {
+                    continue;
+                }
+
+                $gitDir = $item->getPathName().'/.git';
+                if (! is_dir($gitDir)) {
+                    continue;
+                }
+
+                $repoPath = $item->getPathName();
+                $status = $this->getRepositoryStatus($repoPath);
+
+                $repos[] = [
+                    'name' => basename($repoPath),
+                    'path' => $repoPath,
+                    'branch' => $status['branch'],
+                    'remote' => $status['remote'],
+                    'commit' => $status['commit'] ?? '',
+                    'commitDate' => $status['commitDate'] ?? '',
+                ];
+            }
+        }
+
+        return $repos;
+    }
+
+    public function cloneRepository(array $options): array
+    {
+        $url = $options['url'];
+        $destination = $options['destination'];
+        $branch = $options['branch'] ?? null;
+        $depth = $options['depth'] ?? null;
+
+        if (! is_dir($destination)) {
+            mkdir($destination, 0o755, true);
+        }
+
+        $command = ['git', 'clone'];
+
+        if ($branch !== null) {
+            $command[] = '--branch';
+            $command[] = $branch;
+        }
+
+        if ($depth !== null) {
+            $command[] = '--depth';
+            $command[] = (string) $depth;
+        }
+
+        $command[] = $url;
+        $command[] = $destination;
+
+        $process = new Process($command);
+        $process->run();
+
+        return [
+            'success' => $process->isSuccessful(),
+            'output' => $process->getOutput(),
+            'error' => $process->getErrorOutput(),
+        ];
+    }
+
+    public function getRepositoryStatus(string $path): array
+    {
+        if (! is_dir($path.'/.git')) {
+            return [
+                'branch' => 'N/A',
+                'remote' => 'N/A',
+                'ahead' => 0,
+                'behind' => 0,
+                'dirty' => false,
+            ];
+        }
+
+        // Get current branch
+        $branchProcess = new Process(['git', '-C', $path, 'rev-parse', '--abbrev-ref', 'HEAD']);
+        $branchProcess->run();
+        $branch = trim($branchProcess->getOutput()) ?: 'N/A';
+
+        // Get remote
+        $remoteProcess = new Process(['git', '-C', $path, 'config', '--get', 'remote.origin.url']);
+        $remoteProcess->run();
+        $remote = trim($remoteProcess->getOutput()) ?: 'N/A';
+
+        // Get ahead/behind
+        $aheadBehindProcess = new Process(['git', '-C', $path, 'rev-list', '--left-right', '--count', 'origin/'.$branch.'...HEAD']);
+        $aheadBehindProcess->run();
+        $count = trim($aheadBehindProcess->getOutput());
+        [$behind, $ahead] = explode("\t", $count."\t0");
+
+        // Get dirty status
+        $statusProcess = new Process(['git', '-C', $path, 'status', '--porcelain']);
+        $statusProcess->run();
+        $dirty = trim($statusProcess->getOutput()) !== '';
+
+        // Get last commit
+        $commitProcess = new Process(['git', '-C', $path, 'log', '-1', '--format=%H|%ci']);
+        $commitProcess->run();
+        $commitOutput = trim($commitProcess->getOutput());
+
+        if ($commitOutput !== '') {
+            [$commit, $commitDate] = explode('|', $commitOutput, 2);
+        } else {
+            $commit = 'N/A';
+            $commitDate = 'N/A';
+        }
+
+        return [
+            'branch' => $branch,
+            'remote' => $remote,
+            'ahead' => (int) $ahead,
+            'behind' => (int) $behind,
+            'dirty' => $dirty,
+            'commit' => $commit,
+            'commitDate' => $commitDate,
+        ];
+    }
+
+    private function getSshDir(): string
+    {
+        $home = getenv('HOME') ?: ($_SERVER['HOME'] ?? '/root');
+
+        return sprintf(self::SSH_DIR, $home);
+    }
+
+    private function detectKeyType(string $filename): string
+    {
+        if (str_starts_with($filename, 'id_rsa')) {
+            return 'RSA';
+        }
+
+        if (str_starts_with($filename, 'id_ed25519') || str_starts_with($filename, 'id_ed25519_')) {
+            return 'ED25519';
+        }
+
+        if (str_starts_with($filename, 'id_ecdsa')) {
+            return 'ECDSA';
+        }
+
+        if (str_starts_with($filename, 'id_dsa')) {
+            return 'DSA';
+        }
+
+        return 'Unknown';
+    }
+}

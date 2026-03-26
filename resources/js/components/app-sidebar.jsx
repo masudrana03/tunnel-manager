@@ -12,6 +12,8 @@ import {
     Code2,
     PackageOpen,
     Database,
+    GitBranch,
+    Cpu,
 } from 'lucide-react'
 import { usePage } from '@inertiajs/react'
 import {
@@ -30,6 +32,8 @@ const ALL_SERVICES = [
     { key: 'php', title: 'PHP', url: '/apps/php', icon: Code2 },
     { key: 'composer', title: 'Composer', url: '/php', icon: PackageOpen },
     { key: 'mysql', title: 'MySQL', url: '/mysql', icon: Database },
+    { key: 'git', title: 'Git', url: '/git', icon: GitBranch },
+    { key: 'node', title: 'Node', url: '/node', icon: Cpu },
 ]
 
 const navOtherGroups = [

@@ -6,6 +6,7 @@ namespace App\Http\Middleware;
 
 use App\Contracts\CloudflaredServiceInterface;
 use App\Contracts\MysqlServiceInterface;
+use App\Contracts\NodeServiceInterface;
 use App\Contracts\PhpVersionServiceInterface;
 use App\Contracts\ValetServiceInterface;
 use App\Models\AppSetting;
@@ -26,6 +27,7 @@ final class HandleInertiaRequests extends Middleware
     public function __construct(
         private readonly CloudflaredServiceInterface $cloudflaredService,
         private readonly MysqlServiceInterface $mysqlService,
+        private readonly NodeServiceInterface $nodeService,
         private readonly ValetServiceInterface $valetService,
         private readonly PhpVersionServiceInterface $phpVersionService,
     ) {}
@@ -60,6 +62,7 @@ final class HandleInertiaRequests extends Middleware
             'connectedApps' => [
                 'cloudflared' => $this->cloudflaredService->isInstalled(),
                 'mysql' => $this->mysqlService->isInstalled(),
+                'node' => $this->nodeService->isInstalled(),
                 'valet' => $this->valetService->isInstalled(),
                 'php' => $this->phpVersionService->getInstalledVersions() !== [],
                 'composer' => $this->phpVersionService->getComposerVersion() !== 'Unknown',

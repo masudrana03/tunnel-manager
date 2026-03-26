@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 use App\Http\Controllers\AppController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\GitController;
 use App\Http\Controllers\LogController;
 use App\Http\Controllers\MysqlController;
 use App\Http\Controllers\MysqlDatabaseController;
 use App\Http\Controllers\MysqlExportController;
 use App\Http\Controllers\MysqlQueryController;
 use App\Http\Controllers\MysqlUserController;
+use App\Http\Controllers\NodeController;
+use App\Http\Controllers\NodePackageController;
+use App\Http\Controllers\NodeVersionController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\SetupController;
 use App\Http\Controllers\SystemSettingsController;
@@ -245,6 +249,34 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/import-export', [MysqlExportController::class, 'index'])->name('importexport.index');
         Route::get('/export/{name}', [MysqlExportController::class, 'export'])->name('export');
         Route::post('/import', [MysqlExportController::class, 'import'])->name('import');
+    });
+
+    // Git Manager
+    Route::prefix('git')->name('git.')->group(function () {
+        Route::get('/', [GitController::class, 'index'])->name('index');
+        Route::post('/config', [GitController::class, 'updateConfig'])->name('config.update');
+        Route::post('/ssh-key/generate', [GitController::class, 'generateSshKey'])->name('ssh-key.generate');
+        Route::get('/ssh-key/public', [GitController::class, 'getSshPublicKey'])->name('ssh-key.public');
+        Route::post('/ssh/test', [GitController::class, 'testSshConnection'])->name('ssh.test');
+        Route::post('/scan', [GitController::class, 'scanRepositories'])->name('scan');
+        Route::post('/clone', [GitController::class, 'cloneRepository'])->name('clone');
+        Route::get('/status', [GitController::class, 'repositoryStatus'])->name('status');
+    });
+
+    // Node Manager
+    Route::prefix('node')->name('node.')->group(function () {
+        Route::get('/', [NodeController::class, 'index'])->name('index');
+        Route::get('/settings', [NodeController::class, 'settings'])->name('settings');
+        Route::post('/settings', [NodeController::class, 'updateSettings'])->name('settings.update');
+
+        Route::get('/versions', [NodeVersionController::class, 'index'])->name('versions.index');
+        Route::post('/versions', [NodeVersionController::class, 'install'])->name('versions.install');
+        Route::post('/versions/default', [NodeVersionController::class, 'setDefault'])->name('versions.default');
+        Route::delete('/versions/{version}', [NodeVersionController::class, 'destroy'])->name('versions.destroy');
+
+        Route::get('/packages', [NodePackageController::class, 'index'])->name('packages.index');
+        Route::post('/packages', [NodePackageController::class, 'store'])->name('packages.store');
+        Route::delete('/packages/{package}', [NodePackageController::class, 'destroy'])->name('packages.destroy')->where('package', '.+');
     });
 
     // Setup wizard routes — accessible separately, no blocking middleware

@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Requests\Node;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+final class NodeSettingsRequest extends FormRequest
+{
+    /**
+     * @return array<string, array<int, string>>
+     */
+    public function rules(): array
+    {
+        return [
+            'manager' => ['required', 'string', 'in:npm,yarn'],
+        ];
+    }
+}

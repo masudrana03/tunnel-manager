@@ -30,6 +30,7 @@ final class TunnelControllerTest extends TestCase
         $project = Project::factory()->create();
 
         $this->mock(CloudflaredServiceInterface::class, function ($mock): void {
+            $mock->shouldReceive('isInstalled')->andReturn(true)->zeroOrMoreTimes();
             $mock->shouldReceive('start')->once()->andReturn(12345);
         });
 
@@ -81,6 +82,7 @@ final class TunnelControllerTest extends TestCase
         ]);
 
         $this->mock(CloudflaredServiceInterface::class, function ($mock): void {
+            $mock->shouldReceive('isInstalled')->andReturn(true)->zeroOrMoreTimes();
             $mock->shouldReceive('stop')->once()->with(999);
             $mock->shouldReceive('getLogs')->once()->andReturn('');
         });
@@ -125,6 +127,7 @@ final class TunnelControllerTest extends TestCase
         ]);
 
         $this->mock(CloudflaredServiceInterface::class, function ($mock): void {
+            $mock->shouldReceive('isInstalled')->andReturn(true)->zeroOrMoreTimes();
             $mock->shouldReceive('isRunning')->once()->with(5555)->andReturn(true);
         });
 
@@ -147,6 +150,7 @@ final class TunnelControllerTest extends TestCase
         ]);
 
         $this->mock(CloudflaredServiceInterface::class, function ($mock): void {
+            $mock->shouldReceive('isInstalled')->andReturn(true)->zeroOrMoreTimes();
             $mock->shouldReceive('isRunning')->once()->with(7777)->andReturn(false);
         });
 

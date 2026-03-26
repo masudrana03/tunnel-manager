@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Contracts\CloudflaredServiceInterface;
+use App\Contracts\GitServiceInterface;
+use App\Contracts\MysqlServiceInterface;
+use App\Contracts\NodeServiceInterface;
 use App\Contracts\PhpVersionServiceInterface;
 use App\Models\AppSetting;
 use App\Models\User;
@@ -21,6 +24,18 @@ final class AppControllerTest extends TestCase
         AppSetting::setValue('setup_complete', 'true');
 
         $this->mock(CloudflaredServiceInterface::class, function ($mock): void {
+            $mock->shouldReceive('isInstalled')->andReturn(true);
+        });
+
+        $this->mock(GitServiceInterface::class, function ($mock): void {
+            $mock->shouldReceive('isInstalled')->andReturn(true);
+        });
+
+        $this->mock(MysqlServiceInterface::class, function ($mock): void {
+            $mock->shouldReceive('isInstalled')->andReturn(true);
+        });
+
+        $this->mock(NodeServiceInterface::class, function ($mock): void {
             $mock->shouldReceive('isInstalled')->andReturn(true);
         });
 
@@ -57,12 +72,13 @@ final class AppControllerTest extends TestCase
 
         $response->assertInertia(fn ($page) => $page
             ->component('apps/index')
-            ->has('apps', 5)
+            ->has('apps', 6)
             ->where('apps.0.key', 'cloudflared')
             ->where('apps.1.key', 'php')
             ->where('apps.2.key', 'composer')
             ->where('apps.3.key', 'mysql')
-            ->where('apps.4.key', 'nvm')
+            ->where('apps.4.key', 'git')
+            ->where('apps.5.key', 'node')
         );
     }
 

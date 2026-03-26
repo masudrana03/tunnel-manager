@@ -66,6 +66,14 @@ function NodeIcon({ size = 32 }) {
     )
 }
 
+function GitIcon({ size = 32 }) {
+    return (
+        <svg width={size} height={size} viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M59 29.6L34.4 5a3.4 3.4 0 0 0-4.8 0L24.9 9.7l6.1 6.1a4 4 0 0 1 5.1 5.1l5.9 5.9a4 4 0 1 1-2.4 2.4l-5.5-5.5v14.5a4 4 0 1 1-3.2 0V23.3a4 4 0 0 1-2.2-5.2L22.5 12 5 29.6a3.4 3.4 0 0 0 0 4.8l24.6 24.6a3.4 3.4 0 0 0 4.8 0L59 34.4a3.4 3.4 0 0 0 0-4.8Z" fill="#F05033"/>
+        </svg>
+    )
+}
+
 function ComposerIcon({ size = 32 }) {
     return (
         <svg width={size} height={size} viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -88,7 +96,8 @@ const APP_ICONS = {
     php:         PhpIcon,
     composer:    ComposerIcon,
     mysql:       MySqlIcon,
-    nvm:         NodeIcon,
+    git:         GitIcon,
+    node:        NodeIcon,
 }
 
 const ICON_BG = {
@@ -96,12 +105,13 @@ const ICON_BG = {
     php:         'bg-indigo-50',
     composer:    'bg-amber-50',
     mysql:       'bg-blue-50',
-    nvm:         'bg-green-50',
+    git:         'bg-red-50',
+    node:        'bg-green-50',
 }
 
 // ── Categories ────────────────────────────────────────────────────────────────
 
-const CATEGORIES = ['all', 'Tunnel', 'Runtime', 'Database']
+const CATEGORIES = ['all', 'Tunnel', 'Runtime', 'Database', 'Version Control']
 
 // ── AppCard ───────────────────────────────────────────────────────────────────
 

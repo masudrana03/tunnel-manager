@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Contracts\CloudflaredServiceInterface;
+use App\Contracts\GitServiceInterface;
 use App\Contracts\MysqlServiceInterface;
+use App\Contracts\NodeServiceInterface;
 use App\Contracts\PhpVersionServiceInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
@@ -14,14 +16,16 @@ use Inertia\Response as InertiaResponse;
 
 final class AppController extends Controller
 {
-    private const KNOWN_APPS = ['cloudflared', 'php', 'composer', 'mysql', 'nvm'];
+    private const KNOWN_APPS = ['cloudflared', 'php', 'composer', 'mysql', 'git', 'node'];
 
     /** @var array<int, string> */
     private const PHP_VERSIONS = ['7.4', '8.0', '8.1', '8.2', '8.3', '8.4'];
 
     public function __construct(
         private readonly CloudflaredServiceInterface $cloudflaredService,
+        private readonly GitServiceInterface $gitService,
         private readonly MysqlServiceInterface $mysqlService,
+        private readonly NodeServiceInterface $nodeService,
         private readonly PhpVersionServiceInterface $phpVersionService,
     ) {}
 
@@ -122,15 +126,26 @@ final class AppController extends Controller
                 'installUrl' => null,
             ],
             [
-                'key' => 'nvm',
-                'name' => 'Node Version Manager',
-                'initials' => 'NV',
+                'key' => 'git',
+                'name' => 'Git Manager',
+                'initials' => 'GM',
+                'color' => 'red',
+                'category' => 'Version Control',
+                'description' => 'Manage Git profiles, SSH keys, and repository discovery.',
+                'installed' => $this->gitService->isInstalled(),
+                'url' => '/git',
+                'installUrl' => null,
+            ],
+            [
+                'key' => 'node',
+                'name' => 'Node Manager',
+                'initials' => 'NJ',
                 'color' => 'green',
                 'category' => 'Runtime',
-                'description' => 'Install and switch between Node.js versions.',
-                'installed' => false,
-                'url' => null,
-                'installUrl' => '/apps/nvm/install',
+                'description' => 'Manage Node.js versions, npm and yarn global packages.',
+                'installed' => $this->nodeService->isInstalled(),
+                'url' => '/node',
+                'installUrl' => null,
             ],
         ];
     }
