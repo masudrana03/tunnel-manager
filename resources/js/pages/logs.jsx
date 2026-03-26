@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import AppLayout from '@/layouts/app-layout'
+import CloudflareLayout from '@/layouts/cloudflare-layout'
 import { Button } from '@/components/ui/button'
 import {
     Select,
@@ -53,7 +53,7 @@ export default function Logs({ projects, selectedProjectId }) {
     const selectedProject = projects.find((p) => p.id === projectId)
 
     return (
-        <AppLayout>
+        <CloudflareLayout>
             <div className='flex flex-1 flex-col gap-4 p-6'>
                 <div className='flex flex-wrap items-center justify-between gap-4'>
                     <div>
@@ -110,6 +110,6 @@ export default function Logs({ projects, selectedProjectId }) {
                     <div ref={bottomRef} />
                 </div>
             </div>
-        </AppLayout>
+        </CloudflareLayout>
     )
 }

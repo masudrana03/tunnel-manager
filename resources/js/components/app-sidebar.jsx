@@ -1,7 +1,5 @@
 import {
     LayoutDashboard,
-    FolderGit2,
-    ScrollText,
     Network,
     Settings,
     UserCog,
@@ -9,7 +7,6 @@ import {
     Palette,
     Bell,
     Monitor,
-    Cable,
     AppWindow,
     Shield,
 } from 'lucide-react'
@@ -40,24 +37,9 @@ const sidebarData = {
             title: 'Services',
             items: [
                 {
-                    title: 'Dashboard',
+                    title: 'Cloudflare',
                     url: '/dashboard',
-                    icon: LayoutDashboard,
-                },
-                {
-                    title: 'Projects',
-                    url: '/projects',
-                    icon: FolderGit2,
-                },
-                {
-                    title: 'Tunnel Configs',
-                    url: '/tunnel-configs',
-                    icon: Cable,
-                },
-                {
-                    title: 'Live Logs',
-                    url: '/logs',
-                    icon: ScrollText,
+                    icon: Network,
                 },
                 {
                     title: 'Valet',

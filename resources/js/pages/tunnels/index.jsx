@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { router } from '@inertiajs/react'
 import { toast } from 'sonner'
 import { Play, Square, ArrowLeftRight, Loader2, Cable, Plus } from 'lucide-react'
-import AppLayout from '@/layouts/app-layout'
+import CloudflareLayout from '@/layouts/cloudflare-layout'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -70,7 +70,7 @@ export default function TunnelsIndex({ configs: initialConfigs, projects }) {
     }
 
     return (
-        <AppLayout>
+        <CloudflareLayout>
             <div className='flex flex-1 flex-col gap-6 p-6'>
                 <div className='flex items-start justify-between'>
                     <div>
@@ -175,6 +175,6 @@ export default function TunnelsIndex({ configs: initialConfigs, projects }) {
             />
 
             <SetupWizardModal open={wizardOpen} onOpenChange={setWizardOpen} />
-        </AppLayout>
+        </CloudflareLayout>
     )
 }

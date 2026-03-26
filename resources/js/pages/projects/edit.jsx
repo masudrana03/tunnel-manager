@@ -1,10 +1,10 @@
-import AppLayout from '@/layouts/app-layout'
+import CloudflareLayout from '@/layouts/cloudflare-layout'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ProjectForm } from '@/components/projects/project-form'
 
 export default function ProjectEdit({ project }) {
     return (
-        <AppLayout>
+        <CloudflareLayout>
             <div className='flex flex-1 flex-col gap-4 p-6'>
                 <div>
                     <h2 className='text-2xl font-bold tracking-tight'>Edit Project</h2>
@@ -25,6 +25,6 @@ export default function ProjectEdit({ project }) {
                     </CardContent>
                 </Card>
             </div>
-        </AppLayout>
+        </CloudflareLayout>
     )
 }

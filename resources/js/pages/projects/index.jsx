@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Link } from '@inertiajs/react'
-import AppLayout from '@/layouts/app-layout'
+import CloudflareLayout from '@/layouts/cloudflare-layout'
 import { Button } from '@/components/ui/button'
 import { ProjectsProvider } from '@/components/projects/projects-provider'
 import { ProjectsTable } from '@/components/projects/projects-table'
@@ -27,7 +27,7 @@ export default function ProjectsIndex({ projects }) {
     const { start, stop, loading } = useTunnelActions()
 
     return (
-        <AppLayout>
+        <CloudflareLayout>
             <ProjectsProvider>
                 <div className='flex flex-1 flex-col gap-4 p-6 sm:gap-6'>
                     <div className='flex flex-wrap items-end justify-between gap-2'>
@@ -51,6 +51,6 @@ export default function ProjectsIndex({ projects }) {
                 </div>
                 <ProjectsDialogs />
             </ProjectsProvider>
-        </AppLayout>
+        </CloudflareLayout>
     )
 }

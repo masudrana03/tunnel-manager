@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { FolderGit2, Activity, CircleOff, AlertCircle } from 'lucide-react'
-import AppLayout from '@/layouts/app-layout'
+import CloudflareLayout from '@/layouts/cloudflare-layout'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ProjectsProvider } from '@/components/projects/projects-provider'
 import { ProjectsTable } from '@/components/projects/projects-table'
@@ -41,7 +41,7 @@ export default function Dashboard({ projects, stats }) {
     const { start, stop, loading } = useTunnelActions()
 
     return (
-        <AppLayout>
+        <CloudflareLayout>
             <ProjectsProvider>
                 <div className='flex flex-1 flex-col gap-6 p-6'>
                     <div>
@@ -83,6 +83,6 @@ export default function Dashboard({ projects, stats }) {
                 </div>
                 <ProjectsDialogs />
             </ProjectsProvider>
-        </AppLayout>
+        </CloudflareLayout>
     )
 }
