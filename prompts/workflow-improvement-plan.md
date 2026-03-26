@@ -3,6 +3,30 @@
 **Progress:** 0% (0/8 main tasks complete)
 **Last Updated:** 2026-03-26
 
+---
+
+## Agent Execution Rules
+
+> **Read this section before starting any task.**
+
+1. **Read the full plan first** — Before touching any file, read this entire document to understand all tasks, dependencies, and the current progress state.
+
+2. **Collect all permissions upfront** — At the start of each task, identify every file that will be read, created, or modified. Request all necessary tool permissions in the first turn so the task runs without interruption.
+
+3. **Use background agents** — Each task must be executed by a dedicated local agent (`run_in_background: true`). This allows the user to continue other work while the agent runs. Never block the main thread for long-running tasks.
+
+4. **One agent per task** — Each numbered task gets its own agent. Do not combine tasks into one agent. Agents run in parallel where there are no file conflicts.
+
+5. **Update this file on every subtask completion** — As each subtask finishes, the agent must update the corresponding `- **Status:**` line in this file from `Pending` → `Completed` (or `Failed` with a note). Do not batch updates.
+
+6. **File conflict rule** — Tasks that modify the same file (e.g. `routes/web.php`, `app-sidebar.jsx`) must run sequentially, not in parallel. Check the file list before launching parallel agents.
+
+7. **Run pint + phpstan after every PHP change** — `php8.3 vendor/bin/pint --dirty` then `php8.3 vendor/bin/phpstan analyse --memory-limit=512M`. Fix any errors before marking a subtask complete.
+
+8. **Run tests after every task** — `php8.3 artisan test --compact --filter {TaskName}`. All tests must pass before the task is marked Completed.
+
+---
+
 ## Overview
 Implement 8 critical workflow improvements to TunnelManager:
 1. Fix Node.js version switching
