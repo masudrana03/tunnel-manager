@@ -17,6 +17,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->validateCsrfTokens(except: ['*']);
+        $middleware->web(prepend: [
+            App\Http\Middleware\AuthenticateNativePhp::class,
+        ]);
         $middleware->web(append: [
             App\Http\Middleware\HandleInertiaRequests::class,
         ]);

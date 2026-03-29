@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Contracts\MysqlServiceInterface;
 use App\Models\AppSetting;
 use App\Models\MysqlConnection;
+use App\Support\Platform;
 use Exception;
 use Illuminate\Support\Facades\Crypt;
 use RuntimeException;
@@ -65,7 +66,7 @@ final class MysqlService implements MysqlServiceInterface
     public function startService(): void
     {
         $this->runServiceCommand(
-            PHP_OS_FAMILY === 'Darwin'
+            Platform::isMacos()
                 ? ['brew', 'services', 'start', 'mysql']
                 : ['systemctl', 'start', 'mysql'],
         );
@@ -74,7 +75,7 @@ final class MysqlService implements MysqlServiceInterface
     public function stopService(): void
     {
         $this->runServiceCommand(
-            PHP_OS_FAMILY === 'Darwin'
+            Platform::isMacos()
                 ? ['brew', 'services', 'stop', 'mysql']
                 : ['systemctl', 'stop', 'mysql'],
         );
@@ -83,7 +84,7 @@ final class MysqlService implements MysqlServiceInterface
     public function restartService(): void
     {
         $this->runServiceCommand(
-            PHP_OS_FAMILY === 'Darwin'
+            Platform::isMacos()
                 ? ['brew', 'services', 'restart', 'mysql']
                 : ['systemctl', 'restart', 'mysql'],
         );
@@ -451,7 +452,7 @@ final class MysqlService implements MysqlServiceInterface
 
     private function detectServiceStatus(): string
     {
-        if (PHP_OS_FAMILY === 'Darwin') {
+        if (Platform::isMacos()) {
             $process = new Process(['brew', 'services', 'list']);
             $process->setTimeout(10);
             $process->run();
@@ -564,7 +565,7 @@ final class MysqlService implements MysqlServiceInterface
      */
     private function runServiceCommand(array $command): void
     {
-        if (PHP_OS_FAMILY === 'Darwin') {
+        if (Platform::isMacos()) {
             $process = new Process($command);
             $process->setTimeout(30);
             $process->run();

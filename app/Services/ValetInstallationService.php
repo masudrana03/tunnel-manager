@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Contracts\ValetInstallationServiceInterface;
+use App\Models\AppSetting;
+use App\Support\Platform;
+use Exception;
+use Illuminate\Support\Facades\Crypt;
 use RuntimeException;
 use Symfony\Component\Process\Process;
 
@@ -20,24 +24,10 @@ final class ValetInstallationService implements ValetInstallationServiceInterfac
             throw new RuntimeException('Valet is already installed. Use reinstall to update.');
         }
 
-        $installerPath = $this->downloadInstaller();
-
-        if (! file_exists($installerPath)) {
-            throw new RuntimeException("Installer not found at: {$installerPath}");
-        }
-
-        // Make installer executable
-        chmod($installerPath, 0755);
-
-        // Run installer
-        $process = new Process([PHP_BINARY, $installerPath]);
-        $process->setTimeout(300); // 5 minutes
-        $process->run();
-
-        if (! $process->isSuccessful()) {
-            throw new RuntimeException(
-                'Installation failed: '.$process->getErrorOutput()
-            );
+        if (Platform::isMacos()) {
+            $this->installMacos();
+        } else {
+            $this->installLinux();
         }
     }
 
@@ -94,6 +84,10 @@ final class ValetInstallationService implements ValetInstallationServiceInterfac
 
     public function getInstallerUrl(): string
     {
+        if (Platform::isMacos()) {
+            return 'https://laravel.com/docs/valet#installation';
+        }
+
         return self::VALET_INSTALLER_URL;
     }
 
@@ -193,6 +187,68 @@ final class ValetInstallationService implements ValetInstallationServiceInterfac
         ];
     }
 
+    /**
+     * Install Valet on macOS via Composer.
+     */
+    private function installMacos(): void
+    {
+        // Step 1: composer global require laravel/valet
+        $composer = new Process(['composer', 'global', 'require', 'laravel/valet']);
+        $composer->setTimeout(300);
+        $composer->run();
+
+        if (! $composer->isSuccessful()) {
+            throw new RuntimeException(
+                'Failed to install Valet via Composer: '.$composer->getErrorOutput()
+            );
+        }
+
+        // Step 2: valet install (requires sudo on macOS)
+        $sudoPassword = $this->getSudoPassword();
+
+        if ($sudoPassword !== null) {
+            $install = new Process(['sudo', '-S', 'valet', 'install']);
+            $install->setInput($sudoPassword."\n");
+        } else {
+            $install = new Process(['valet', 'install']);
+        }
+
+        $install->setTimeout(300);
+        $install->run();
+
+        if (! $install->isSuccessful()) {
+            throw new RuntimeException(
+                'Valet install failed: '.$install->getErrorOutput()
+            );
+        }
+    }
+
+    /**
+     * Install Valet Linux+ via the official installer script.
+     */
+    private function installLinux(): void
+    {
+        $installerPath = $this->downloadInstaller();
+
+        if (! file_exists($installerPath)) {
+            throw new RuntimeException("Installer not found at: {$installerPath}");
+        }
+
+        // Make installer executable
+        chmod($installerPath, 0755);
+
+        // Run installer
+        $process = new Process([PHP_BINARY, $installerPath]);
+        $process->setTimeout(300); // 5 minutes
+        $process->run();
+
+        if (! $process->isSuccessful()) {
+            throw new RuntimeException(
+                'Installation failed: '.$process->getErrorOutput()
+            );
+        }
+    }
+
     private function checkPhp(): bool
     {
         return version_compare(PHP_VERSION, '8.1.0', '>=');
@@ -233,14 +289,27 @@ final class ValetInstallationService implements ValetInstallationServiceInterfac
     private function checkPhpFpm(): bool
     {
         foreach (['8.4', '8.3', '8.2', '8.1'] as $version) {
-            $process = new Process(['which', "php-fpm{$version}"]);
-            $process->run();
-            if ($process->isSuccessful()) {
-                return true;
+            if (Platform::isMacos()) {
+                $path = Platform::brewPrefix()."/opt/php@{$version}/sbin/php-fpm";
+
+                if (file_exists($path)) {
+                    return true;
+                }
+            } else {
+                $process = new Process(['which', "php-fpm{$version}"]);
+                $process->run();
+
+                if ($process->isSuccessful()) {
+                    return true;
+                }
             }
         }
 
-        return false;
+        // Also check for generic php-fpm
+        $process = new Process(['which', 'php-fpm']);
+        $process->run();
+
+        return $process->isSuccessful();
     }
 
     private function checkDnsmasq(): bool
@@ -274,5 +343,21 @@ final class ValetInstallationService implements ValetInstallationServiceInterfac
     private function getHomeDirectory(): string
     {
         return (string) (getenv('HOME') ?: getenv('USERPROFILE') ?: '');
+    }
+
+    private function getSudoPassword(): ?string
+    {
+        $encrypted = AppSetting::getValue('sudo_password');
+
+        if ($encrypted === null) {
+            return null;
+        }
+
+        try {
+            /** @var string */
+            return Crypt::decrypt($encrypted);
+        } catch (Exception) {
+            return null;
+        }
     }
 }

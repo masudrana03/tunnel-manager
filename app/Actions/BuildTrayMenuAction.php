@@ -6,8 +6,8 @@ namespace App\Actions;
 
 use App\Enums\TunnelStatus;
 use App\Models\Project;
+use Native\Laravel\Facades\Menu;
 use Native\Laravel\Facades\Tray;
-use Native\Laravel\Menu\Menu;
 
 final class BuildTrayMenuAction
 {
@@ -51,18 +51,21 @@ final class BuildTrayMenuAction
             default => resource_path('images/tray-idle.png'),
         };
 
-        $menu = Menu::make(); // @phpstan-ignore-line — NativePHP has no PHPStan stubs
-        $menu->link(url('/dashboard'), 'Open TunnelManager');
-        $menu->separator();
+        $items = [
+            Menu::link(url('/dashboard'), 'Open TunnelManager'),
+            Menu::separator(),
+        ];
 
         foreach ($menuItems as $item) {
-            $menu->link($item['url'], $item['label']);
+            $items[] = Menu::link($item['url'], $item['label']);
         }
 
-        $menu->separator();
-        $menu->quit();
+        $items[] = Menu::separator();
+        $items[] = Menu::quit();
 
-        Tray::create($icon) // @phpstan-ignore-line — NativePHP has no PHPStan stubs
+        $menu = Menu::make(...$items);
+
+        Tray::create($icon)
             ->label('')
             ->menu($menu);
     }

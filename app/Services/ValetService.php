@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Contracts\ValetServiceInterface;
+use App\Models\AppSetting;
+use App\Support\Platform;
+use Exception;
+use Illuminate\Support\Facades\Crypt;
 use InvalidArgumentException;
 use RuntimeException;
 use Symfony\Component\Process\Process;
@@ -66,35 +70,17 @@ final class ValetService implements ValetServiceInterface
 
     public function startDaemons(): void
     {
-        $process = new Process(['valet', 'start']);
-        $process->setTimeout(60);
-        $process->run();
-
-        if (! $process->isSuccessful()) {
-            throw new RuntimeException('Failed to start Valet daemons: '.$process->getErrorOutput());
-        }
+        $this->runValetCommand('start', 60);
     }
 
     public function stopDaemons(): void
     {
-        $process = new Process(['valet', 'stop']);
-        $process->setTimeout(30);
-        $process->run();
-
-        if (! $process->isSuccessful()) {
-            throw new RuntimeException('Failed to stop Valet daemons: '.$process->getErrorOutput());
-        }
+        $this->runValetCommand('stop', 30);
     }
 
     public function restartDaemons(): void
     {
-        $process = new Process(['valet', 'restart']);
-        $process->setTimeout(60);
-        $process->run();
-
-        if (! $process->isSuccessful()) {
-            throw new RuntimeException('Failed to restart Valet daemons: '.$process->getErrorOutput());
-        }
+        $this->runValetCommand('restart', 60);
     }
 
     public function getServiceStatus(): array
@@ -102,8 +88,8 @@ final class ValetService implements ValetServiceInterface
         return [
             'nginx' => [
                 'service' => 'nginx',
-                'status' => $this->systemctlStatus('nginx'),
-                'enabled' => $this->systemctlEnabled('nginx'),
+                'status' => $this->serviceStatus('nginx'),
+                'enabled' => $this->serviceEnabled('nginx'),
             ],
             'php-fpm' => [
                 'service' => 'php-fpm',
@@ -112,18 +98,20 @@ final class ValetService implements ValetServiceInterface
             ],
             'dnsmasq' => [
                 'service' => 'dnsmasq',
-                'status' => $this->systemctlStatus('dnsmasq'),
-                'enabled' => $this->systemctlEnabled('dnsmasq'),
+                'status' => $this->serviceStatus('dnsmasq'),
+                'enabled' => $this->serviceEnabled('dnsmasq'),
             ],
         ];
     }
 
     public function getLogs(string $service): string
     {
+        $logDir = Platform::isMacos() ? Platform::brewPrefix().'/var/log' : '/var/log';
+
         return match ($service) {
-            'nginx' => $this->readLogFile('/var/log/nginx/error.log'),
+            'nginx' => $this->readLogFile($logDir.'/nginx/error.log'),
             'php-fpm' => $this->getPhpFpmLog(),
-            'dnsmasq' => $this->readLogFile('/var/log/dnsmasq.log'),
+            'dnsmasq' => $this->readLogFile($logDir.'/dnsmasq.log'),
             default => throw new InvalidArgumentException("Unknown service: {$service}"),
         };
     }
@@ -140,32 +128,20 @@ final class ValetService implements ValetServiceInterface
             'raw' => $output,
             'valet_installed' => $this->isInstalled(),
             'valet_config_exists' => $this->valetConfigExists(),
-            'nginx_running' => $this->systemctlIsRunning('nginx'),
+            'nginx_running' => $this->serviceIsRunning('nginx'),
             'php_fpm_running' => $this->phpFpmIsRunning(),
-            'dnsmasq_running' => $this->systemctlIsRunning('dnsmasq'),
+            'dnsmasq_running' => $this->serviceIsRunning('dnsmasq'),
         ];
     }
 
     public function setDomain(string $tld): void
     {
-        $process = new Process(['valet', 'domain', $tld]);
-        $process->setTimeout(30);
-        $process->run();
-
-        if (! $process->isSuccessful()) {
-            throw new RuntimeException('Failed to set domain: '.$process->getErrorOutput());
-        }
+        $this->runValetCommand('domain', 30, [$tld]);
     }
 
     public function setPort(int $port): void
     {
-        $process = new Process(['valet', 'port', (string) $port]);
-        $process->setTimeout(30);
-        $process->run();
-
-        if (! $process->isSuccessful()) {
-            throw new RuntimeException('Failed to set port: '.$process->getErrorOutput());
-        }
+        $this->runValetCommand('port', 30, [(string) $port]);
     }
 
     public function getConfig(): array
@@ -254,13 +230,7 @@ final class ValetService implements ValetServiceInterface
 
     public function update(): void
     {
-        $process = new Process(['valet', 'update']);
-        $process->setTimeout(120);
-        $process->run();
-
-        if (! $process->isSuccessful()) {
-            throw new RuntimeException($process->getErrorOutput() ?: 'Update failed');
-        }
+        $this->runValetCommand('update', 120);
     }
 
     public function isLatest(): bool
@@ -277,6 +247,10 @@ final class ValetService implements ValetServiceInterface
 
     public function getLatestVersion(): ?string
     {
+        $repo = Platform::isMacos()
+            ? 'laravel/valet'
+            : 'nicoverbruggen/valet-linux-plus';
+
         $context = stream_context_create([
             'http' => [
                 'method' => 'GET',
@@ -286,7 +260,7 @@ final class ValetService implements ValetServiceInterface
         ]);
 
         $json = @file_get_contents(
-            'https://api.github.com/repos/nicoverbruggen/valet-linux-plus/releases/latest',
+            "https://api.github.com/repos/{$repo}/releases/latest",
             false,
             $context,
         );
@@ -305,40 +279,120 @@ final class ValetService implements ValetServiceInterface
         return ltrim((string) $data['tag_name'], 'v');
     }
 
-    private function getHomeDirectory(): string
+    /**
+     * Run a valet command, using sudo with stored password on macOS.
+     *
+     * @param  array<int, string>  $extraArgs
+     */
+    private function runValetCommand(string $command, int $timeout, array $extraArgs = []): void
     {
-        return (string) (getenv('HOME') ?: getenv('USERPROFILE') ?: '');
-    }
+        $baseCommand = ['valet', $command, ...$extraArgs];
 
-    private function systemctlStatus(string $service): string
-    {
-        $process = new Process(['systemctl', 'is-active', $service]);
-        $process->setTimeout(5);
-        $process->run();
+        if (Platform::isMacos() && in_array($command, ['start', 'stop', 'restart', 'domain', 'port', 'install'], true)) {
+            $sudoPassword = $this->getSudoPassword();
 
-        if ($process->isSuccessful()) {
-            return trim($process->getOutput());
+            if ($sudoPassword !== null) {
+                $process = new Process(['sudo', '-S', ...$baseCommand]);
+                $process->setInput($sudoPassword."\n");
+            } else {
+                $process = new Process($baseCommand);
+            }
+        } else {
+            $process = new Process($baseCommand);
         }
 
-        return 'inactive';
-    }
-
-    private function systemctlEnabled(string $service): bool
-    {
-        $process = new Process(['systemctl', 'is-enabled', $service]);
-        $process->setTimeout(5);
+        $process->setTimeout($timeout);
         $process->run();
 
-        return $process->isSuccessful();
+        if (! $process->isSuccessful()) {
+            throw new RuntimeException(
+                "Failed to run valet {$command}: ".$process->getErrorOutput()
+            );
+        }
     }
 
-    private function systemctlIsRunning(string $service): bool
+    private function serviceStatus(string $service): string
     {
-        return $this->systemctlStatus($service) === 'active';
+        if (Platform::isMacos()) {
+            return $this->brewServiceStatus($service);
+        }
+
+        return $this->systemctlStatus($service);
+    }
+
+    private function serviceEnabled(string $service): bool
+    {
+        if (Platform::isMacos()) {
+            return $this->brewServiceEnabled($service);
+        }
+
+        return $this->systemctlEnabled($service);
+    }
+
+    private function serviceIsRunning(string $service): bool
+    {
+        $status = $this->serviceStatus($service);
+
+        return $status === 'active' || str_starts_with($status, 'active');
+    }
+
+    /**
+     * Parse service status from `brew services list` output.
+     */
+    private function brewServiceStatus(string $service): string
+    {
+        $process = new Process(['brew', 'services', 'list']);
+        $process->setTimeout(10);
+        $process->run();
+
+        if (! $process->isSuccessful()) {
+            return 'unknown';
+        }
+
+        $output = $process->getOutput();
+
+        if (preg_match('/'.preg_quote($service, '/').'\s+started/i', $output)) {
+            return 'active';
+        }
+
+        if (preg_match('/'.preg_quote($service, '/').'\s+stopped/i', $output)) {
+            return 'inactive';
+        }
+
+        if (preg_match('/'.preg_quote($service, '/').'\s+error/i', $output)) {
+            return 'failed';
+        }
+
+        return 'unknown';
+    }
+
+    /**
+     * Check if a Homebrew service plist exists (equivalent to "enabled").
+     */
+    private function brewServiceEnabled(string $service): bool
+    {
+        $home = $this->getHomeDirectory();
+        $pattern = $home.'/Library/LaunchAgents/homebrew.mxcl.'.$service.'*.plist';
+
+        return glob($pattern) !== [];
     }
 
     private function getActivePhpFpmStatus(): string
     {
+        if (Platform::isMacos()) {
+            foreach ($this->getPhpVersions() as $version) {
+                if (str_starts_with($this->brewServiceStatus("php@{$version}"), 'active')) {
+                    return "active ({$version})";
+                }
+            }
+
+            if (str_starts_with($this->brewServiceStatus('php'), 'active')) {
+                return 'active';
+            }
+
+            return 'inactive';
+        }
+
         foreach ($this->getPhpVersions() as $version) {
             $status = $this->systemctlStatus("php{$version}-fpm");
             if ($status === 'active') {
@@ -351,6 +405,16 @@ final class ValetService implements ValetServiceInterface
 
     private function getActivePhpFpmEnabled(): bool
     {
+        if (Platform::isMacos()) {
+            foreach ($this->getPhpVersions() as $version) {
+                if ($this->brewServiceEnabled("php@{$version}")) {
+                    return true;
+                }
+            }
+
+            return $this->brewServiceEnabled('php');
+        }
+
         foreach ($this->getPhpVersions() as $version) {
             if ($this->systemctlEnabled("php{$version}-fpm")) {
                 return true;
@@ -375,10 +439,20 @@ final class ValetService implements ValetServiceInterface
 
     private function getPhpFpmLog(): string
     {
+        $logDir = Platform::isMacos() ? Platform::brewPrefix().'/var/log' : '/var/log';
+
         foreach ($this->getPhpVersions() as $version) {
-            $logPath = "/var/log/php{$version}-fpm.log";
-            if (file_exists($logPath)) {
-                return $this->readLogFile($logPath);
+            $paths = Platform::isMacos()
+                ? [
+                    $logDir.'/php-fpm.log',
+                    $logDir."/php@{$version}.log",
+                ]
+                : [$logDir."/php{$version}-fpm.log"];
+
+            foreach ($paths as $logPath) {
+                if (file_exists($logPath)) {
+                    return $this->readLogFile($logPath);
+                }
             }
         }
 
@@ -405,5 +479,48 @@ final class ValetService implements ValetServiceInterface
         $home = $this->getHomeDirectory();
 
         return $home !== '' && file_exists($home.'/'.self::VALET_CONFIG_PATH);
+    }
+
+    private function getHomeDirectory(): string
+    {
+        return (string) (getenv('HOME') ?: getenv('USERPROFILE') ?: '');
+    }
+
+    private function getSudoPassword(): ?string
+    {
+        $encrypted = AppSetting::getValue('sudo_password');
+
+        if ($encrypted === null) {
+            return null;
+        }
+
+        try {
+            /** @var string */
+            return Crypt::decrypt($encrypted);
+        } catch (Exception) {
+            return null;
+        }
+    }
+
+    private function systemctlStatus(string $service): string
+    {
+        $process = new Process(['systemctl', 'is-active', $service]);
+        $process->setTimeout(5);
+        $process->run();
+
+        if ($process->isSuccessful()) {
+            return trim($process->getOutput());
+        }
+
+        return 'inactive';
+    }
+
+    private function systemctlEnabled(string $service): bool
+    {
+        $process = new Process(['systemctl', 'is-enabled', $service]);
+        $process->setTimeout(5);
+        $process->run();
+
+        return $process->isSuccessful();
     }
 }

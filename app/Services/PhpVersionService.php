@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Contracts\PhpVersionServiceInterface;
 use App\Models\AppSetting;
+use App\Support\Platform;
 use Exception;
 use Illuminate\Support\Facades\Crypt;
 use RuntimeException;
@@ -55,16 +56,38 @@ final class PhpVersionService implements PhpVersionServiceInterface
             }
         }
 
-        // Fallback: update-alternatives (system-wide, not user-specific)
-        $altProcess = new Process(['update-alternatives', '--query', 'php']);
-        $altProcess->setTimeout(3);
-        $altProcess->run();
+        if (Platform::isMacos()) {
+            // macOS fallback: resolve which php the login shell sees
+            $which = new Process(['bash', '-l', '-c', 'which php 2>/dev/null']);
+            $which->setTimeout(3);
+            $which->run();
+            $path = trim($which->getOutput());
 
-        if ($altProcess->isSuccessful()) {
-            preg_match('/^Value:\s+.*?php(\d+\.\d+)\s*$/m', $altProcess->getOutput(), $matches);
+            if ($path !== '' && file_exists($path)) {
+                $ver = new Process([$path, '--version']);
+                $ver->setTimeout(5);
+                $ver->run();
 
-            if (isset($matches[1])) {
-                return $matches[1];
+                if ($ver->isSuccessful()) {
+                    preg_match('/PHP (\d+\.\d+)/', $ver->getOutput(), $matches);
+
+                    if (isset($matches[1])) {
+                        return $matches[1];
+                    }
+                }
+            }
+        } else {
+            // Linux fallback: update-alternatives (system-wide, not user-specific)
+            $altProcess = new Process(['update-alternatives', '--query', 'php']);
+            $altProcess->setTimeout(3);
+            $altProcess->run();
+
+            if ($altProcess->isSuccessful()) {
+                preg_match('/^Value:\s+.*?php(\d+\.\d+)\s*$/m', $altProcess->getOutput(), $matches);
+
+                if (isset($matches[1])) {
+                    return $matches[1];
+                }
             }
         }
 
@@ -95,14 +118,35 @@ final class PhpVersionService implements PhpVersionServiceInterface
             return $valetVersion;
         }
 
-        // Check which php-fpm service is active (Linux systemd)
-        foreach (array_reverse(self::PROBE_VERSIONS) as $version) {
-            $process = new Process(['systemctl', 'is-active', '--quiet', "php{$version}-fpm"]);
-            $process->setTimeout(3);
-            $process->run();
+        // Check which php-fpm service is active
+        if (Platform::isMacos()) {
+            $brewList = new Process(['brew', 'services', 'list']);
+            $brewList->setTimeout(5);
+            $brewList->run();
 
-            if ($process->isSuccessful()) {
-                return $version;
+            if ($brewList->isSuccessful()) {
+                $output = $brewList->getOutput();
+
+                foreach (array_reverse(self::PROBE_VERSIONS) as $version) {
+                    if (preg_match('/php@'.preg_quote($version, '/').'\s+started/i', $output)) {
+                        return $version;
+                    }
+                }
+
+                if (preg_match('/\bphp\s+started/i', $output)) {
+                    return $this->getCliVersion();
+                }
+            }
+        } else {
+            // Linux systemd
+            foreach (array_reverse(self::PROBE_VERSIONS) as $version) {
+                $process = new Process(['systemctl', 'is-active', '--quiet', "php{$version}-fpm"]);
+                $process->setTimeout(3);
+                $process->run();
+
+                if ($process->isSuccessful()) {
+                    return $version;
+                }
             }
         }
 
@@ -111,7 +155,7 @@ final class PhpVersionService implements PhpVersionServiceInterface
     }
 
     /**
-     * Switch the default system CLI PHP version via update-alternatives.
+     * Switch the default system CLI PHP version.
      */
     public function switchVersion(string $version): void
     {
@@ -125,7 +169,11 @@ final class PhpVersionService implements PhpVersionServiceInterface
             throw new RuntimeException('Invalid PHP version format. Expected format: X.Y (e.g., 8.3)');
         }
 
-        $this->switchViaUpdateAlternatives($version);
+        if (Platform::isMacos()) {
+            $this->switchViaBrewLink($version);
+        } else {
+            $this->switchViaUpdateAlternatives($version);
+        }
     }
 
     /**
@@ -147,7 +195,48 @@ final class PhpVersionService implements PhpVersionServiceInterface
     }
 
     /**
-     * Switch CLI PHP via update-alternatives, also updating the symlink the
+     * Switch CLI PHP via Homebrew link on macOS.
+     */
+    private function switchViaBrewLink(string $version): void
+    {
+        // Unlink current php (ignore errors — nothing may be linked)
+        $unlink = new Process(['brew', 'unlink', 'php']);
+        $unlink->setTimeout(30);
+        $unlink->run();
+
+        // Unlink the target version if already linked as php@X.Y
+        $unlinkVersion = new Process(['brew', 'unlink', "php@{$version}"]);
+        $unlinkVersion->setTimeout(30);
+        $unlinkVersion->run();
+
+        // Link the target version
+        $link = new Process(['brew', 'link', "php@{$version}", '--force']);
+        $link->setTimeout(30);
+        $link->run();
+
+        if (! $link->isSuccessful()) {
+            throw new RuntimeException(
+                'Failed to link PHP '.$version.': '.$link->getErrorOutput()
+            );
+        }
+
+        // Verify in login shell
+        $verify = new Process(['bash', '-l', '-c', 'php --version 2>/dev/null']);
+        $verify->setTimeout(5);
+        $verify->run();
+
+        preg_match('/PHP (\d+\.\d+)/', $verify->getOutput(), $matches);
+        $newVersion = $matches[1] ?? 'unknown';
+
+        if ($newVersion !== $version) {
+            throw new RuntimeException(
+                "PHP switch ran but 'php' still reports {$newVersion} instead of {$version}."
+            );
+        }
+    }
+
+    /**
+     * Switch CLI PHP via update-alternatives on Linux, also updating the symlink the
      * user's login shell resolves 'php' to if it differs from /usr/bin/php.
      */
     private function switchViaUpdateAlternatives(string $version): void
@@ -301,7 +390,7 @@ final class PhpVersionService implements PhpVersionServiceInterface
     private function getInstalledViaValet(): array
     {
         $process = new Process(['valet', 'installed']);
-        $process->setTimeout(5);
+        $process->setTimeout(30);
         $process->run();
 
         if (! $process->isSuccessful()) {
