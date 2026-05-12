@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Valet;
 
-use App\Contracts\ValetDatabaseServiceInterface;
+use App\Contracts\MysqlServiceInterface;
 use App\Models\AppSetting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -22,13 +22,13 @@ final class ValetDatabaseTest extends TestCase
 
     public function test_database_index_renders(): void
     {
-        $mock = $this->createMock(ValetDatabaseServiceInterface::class);
+        $mock = $this->createMock(MysqlServiceInterface::class);
         $mock->method('isDatabaseConfigured')->willReturn(true);
         $mock->method('listDatabases')->willReturn([
             ['name' => 'myapp', 'size' => '1.2 MB', 'tables' => 12],
         ]);
 
-        $this->app->instance(ValetDatabaseServiceInterface::class, $mock);
+        $this->app->instance(MysqlServiceInterface::class, $mock);
 
         $user = User::factory()->create();
 
@@ -39,10 +39,10 @@ final class ValetDatabaseTest extends TestCase
 
     public function test_database_index_shows_unconfigured_state(): void
     {
-        $mock = $this->createMock(ValetDatabaseServiceInterface::class);
+        $mock = $this->createMock(MysqlServiceInterface::class);
         $mock->method('isDatabaseConfigured')->willReturn(false);
 
-        $this->app->instance(ValetDatabaseServiceInterface::class, $mock);
+        $this->app->instance(MysqlServiceInterface::class, $mock);
 
         $user = User::factory()->create();
 
@@ -53,10 +53,10 @@ final class ValetDatabaseTest extends TestCase
 
     public function test_create_database(): void
     {
-        $mock = $this->createMock(ValetDatabaseServiceInterface::class);
+        $mock = $this->createMock(MysqlServiceInterface::class);
         $mock->expects($this->once())->method('createDatabase')->with('testdb');
 
-        $this->app->instance(ValetDatabaseServiceInterface::class, $mock);
+        $this->app->instance(MysqlServiceInterface::class, $mock);
 
         $user = User::factory()->create();
 
@@ -68,10 +68,10 @@ final class ValetDatabaseTest extends TestCase
 
     public function test_create_database_validates_name(): void
     {
-        $mock = $this->createMock(ValetDatabaseServiceInterface::class);
+        $mock = $this->createMock(MysqlServiceInterface::class);
         $mock->expects($this->never())->method('createDatabase');
 
-        $this->app->instance(ValetDatabaseServiceInterface::class, $mock);
+        $this->app->instance(MysqlServiceInterface::class, $mock);
 
         $user = User::factory()->create();
 
@@ -82,10 +82,10 @@ final class ValetDatabaseTest extends TestCase
 
     public function test_drop_database(): void
     {
-        $mock = $this->createMock(ValetDatabaseServiceInterface::class);
+        $mock = $this->createMock(MysqlServiceInterface::class);
         $mock->expects($this->once())->method('dropDatabase')->with('testdb');
 
-        $this->app->instance(ValetDatabaseServiceInterface::class, $mock);
+        $this->app->instance(MysqlServiceInterface::class, $mock);
 
         $user = User::factory()->create();
 
@@ -96,10 +96,10 @@ final class ValetDatabaseTest extends TestCase
 
     public function test_drop_database_requires_name(): void
     {
-        $mock = $this->createMock(ValetDatabaseServiceInterface::class);
+        $mock = $this->createMock(MysqlServiceInterface::class);
         $mock->expects($this->never())->method('dropDatabase');
 
-        $this->app->instance(ValetDatabaseServiceInterface::class, $mock);
+        $this->app->instance(MysqlServiceInterface::class, $mock);
 
         $user = User::factory()->create();
 
@@ -110,10 +110,10 @@ final class ValetDatabaseTest extends TestCase
 
     public function test_reset_database(): void
     {
-        $mock = $this->createMock(ValetDatabaseServiceInterface::class);
+        $mock = $this->createMock(MysqlServiceInterface::class);
         $mock->expects($this->once())->method('resetDatabase')->with('testdb');
 
-        $this->app->instance(ValetDatabaseServiceInterface::class, $mock);
+        $this->app->instance(MysqlServiceInterface::class, $mock);
 
         $user = User::factory()->create();
 

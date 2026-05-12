@@ -4,8 +4,9 @@
 
 TunnelManager is a cross-platform desktop application built with **NativePHP + Laravel 12 + React 18 + Inertia.js v2**. It provides a unified visual interface for local development:
 
+- **Local Development Server** — manage nginx, PHP-FPM, dnsmasq directly
 - **Cloudflare Tunnels** — start/stop tunnels, persistent domains, live logs
-- **Valet Linux+ Manager** — complete GUI replacement for Valet Linux+ CLI (48 features)
+- **Site Management** — complete site management (link, park, SSL, PHP isolation)
 - **MySQL Manager** — standalone MySQL service management (20 milestones)
 - **PHP & Composer Version Manager** — global PHP switching, Composer management
 - **Planned:** Git Manager, Project Hub, System Tray integration
@@ -47,63 +48,64 @@ NativePHP (Electron shell)
     │
     ├── Laravel backend (embedded, SQLite)
     │       ├── Services/
-    │       │   ├── CloudflaredService      — cloudflared CLI wrapper (planned)
-    │       │   ├── ValetService            — core Valet operations
-    │       │   ├── ValetSiteService        — sites, proxies, SSL, PHP isolation
-    │       │   ├── ValetInstallationService — install/uninstall Valet
-    │       │   ├── ValetDatabaseService    — Valet's MySQL DB management
-    │       │   ├── ValetNgrokService       — ngrok sharing
-    │       │   ├── ValetProxyCommandService — terminal proxy (Composer/PHP/Artisan)
-    │       │   ├── ValetEditorService      — editor integration
-    │       │   ├── ValetLogService         — log streaming
-    │       │   ├── ValetDiagnosticsService — health checks
-    │       │   ├── PhpVersionService       — global PHP version switching
-    │       │   ├── ComposerService         — Composer version management
-    │       │   └── MysqlService            — standalone MySQL manager
+    │       │   ├── Native/
+    │       │   │   ├── ServerService          — nginx, PHP-FPM, dnsmasq orchestration
+    │       │   │   ├── SiteLinkService        — site linking and management
+    │       │   │   ├── SiteParkService        — path parking and discovery
+    │       │   │   ├── CertificateService     — SSL/TLS certificate generation
+    │       │   │   ├── SiteIsolationService   — per-site PHP version management
+    │       │   │   ├── NginxConfigManager    — nginx configuration management
+    │       │   │   ├── DnsMasqService        — dnsmasq DNS configuration
+    │       │   │   ├── PhpFpmService         — PHP-FPM service management
+    │       │   │   ├── ProxyService          — nginx proxy management
+    │       │   │   ├── CommandService        — Composer, PHP, Artisan execution
+    │       │   │   ├── NgrokService          — ngrok tunnel management
+    │       │   │   ├── SetupService          — initial installation and setup
+    │       │   │   ├── FileSystemHelper      — file operations wrapper
+    │       │   │   ├── CloudflaredService    — cloudflared CLI wrapper
+    │       │   │   ├── MysqlService          — MySQL database management
+    │       │   │   ├── PhpVersionService     — global PHP version switching
+    │       │   │   └── ComposerService       — Composer version management
     │       ├── Controllers/
-    │       │   ├── ValetController           — dashboard, status, driver info
-    │       │   ├── ValetSiteController       — site CRUD, SSL, isolation
-    │       │   ├── ValetProxyController      — proxy management
-    │       │   ├── ValetDatabaseController   — Valet DB operations
-    │       │   ├── ValetNgrokController      — share functionality
-    │       │   ├── ValetLogController        — log streaming
-    │       │   ├── ValetDiagnosticsController — diagnostics
-    │       │   ├── ValetInstallationController — install/uninstall
-    │       │   ├── ValetEditorController      — editor integration
-    │       │   ├── ValetProxyCommandController — terminal commands
-    │       │   ├── ValetConfigController      — domain/port config
+    │       │   ├── DashboardController        — main dashboard, service status
+    │       │   ├── ServerController          — nginx, PHP-FPM, dnsmasq control
+    │       │   ├── SiteController            — site management (link, park, SSL, PHP)
+    │       │   ├── ProxyController           — proxy management
     │       │   ├── MysqlController           — MySQL overview, settings
     │       │   ├── MysqlDatabaseController   — database CRUD
     │       │   ├── MysqlUserController       — user management
     │       │   ├── MysqlQueryController      — SQL query runner
-    │       │   └── MysqlExportController     — import/export
-    │       └── Models/    — Project, TunnelSession, GitProfile, etc.
+    │       │   ├── TunnelController          — tunnel management
+    │       │   ├── SetupController           — installation and configuration
+    │       │   ├── LogController             — log streaming
+    │       │   ├── DiagnosticsController     — health checks
+    │       │   ├── ShareController           — ngrok sharing
+    │       │   ├── TerminalController       — command execution
+    │       │   ├── EditorController          — editor integration
+    │       │   ├── ConfigController          — domain/port configuration
+    │       │   └── ProjectController         — project CRUD
+    │       └── Models/    — Project, Site, TunnelSession, MysqlConnection, etc.
     │
     └── React + Inertia UI
             ├── Dashboard.jsx       — main app dashboard
-            ├── Projects/           — project CRUD (planned)
-            ├── Valet/              — Valet manager pages (11 pages)
-            │   ├── dashboard.jsx
-            │   ├── sites.jsx
-            │   ├── proxies.jsx
-            │   ├── databases.jsx
-            │   ├── logs.jsx
-            │   ├── diagnostics.jsx
-            │   ├── install.jsx
-            │   ├── config.jsx
-            │   ├── share.jsx
-            │   └── terminal.jsx
+            ├── Sites/              — site management pages (7 pages)
+            │   ├── index.jsx       — site management
+            │   ├── proxies.jsx     — proxy management
+            │   ├── logs.jsx        — log viewer
+            │   ├── config.jsx      — domain/port configuration
+            │   ├── share.jsx       — ngrok sharing
+            │   └── terminal.jsx    — command execution
             ├── MySQL/              — MySQL manager pages (7 pages)
-            │   ├── overview.jsx
-            │   ├── databases.jsx
-            │   ├── tables.jsx
-            │   ├── users.jsx
-            │   ├── query.jsx
-            │   ├── import-export.jsx
-            │   └── settings.jsx
-            └── Settings/
-                ├── php-composer.jsx — PHP & Composer version switching
-                └── cloudflare.jsx   — Cloudflare tunnels (planned)
+            │   ├── overview.jsx    — MySQL overview
+            │   ├── databases.jsx   — database management
+            │   ├── tables.jsx      — table browser
+            │   ├── users.jsx       — user management
+            │   ├── query.jsx       — SQL query runner
+            │   └── import-export.jsx — import/export
+            ├── Settings/
+            │   ├── php-composer.jsx — PHP & Composer version switching
+            │   └── cloudflare.jsx   — Cloudflare tunnels
+            └── Projects/           — project CRUD (planned)
 ```
 
 ---
@@ -144,25 +146,31 @@ Key methods:
 
 ## Implemented Services
 
-### Valet Linux+ Manager (Complete — 48/48 features)
+### Local Development Server Management (Complete)
 
-All Valet Linux+ CLI commands have visual equivalents. Implemented services:
+Tunnel Manager manages nginx, PHP-FPM, dnsmasq directly without any external dependencies:
 
 | Service | Purpose |
 |---------|---------|
-| `ValetService` | Core operations: install status, version, service control, diagnostics |
-| `ValetSiteService` | Sites: link, unlink, park, forget, SSL, PHP isolation, proxies |
-| `ValetInstallationService` | Install/uninstall/reinstall Valet Linux+ |
-| `ValetDatabaseService` | Valet's MySQL integration: list, create, drop, export, import, reset |
-| `ValetNgrokService` | Ngrok tunnel sharing with URL polling |
-| `ValetProxyCommandService` | Terminal proxy for Composer, PHP, Artisan commands |
-| `ValetEditorService` | Open projects in VS Code, PHPStorm, Sublime, Atom |
-| `ValetLogService` | Log streaming (Nginx, PHP-FPM, DnsMasq) via SSE |
-| `ValetDiagnosticsService` | Health checks with pass/fail/warn status |
+| `ServerService` | Core operations: start/stop/restart all services, service status, diagnostics |
+| `SiteLinkService` | Sites: link, unlink, SSL, PHP isolation, editor integration |
+| `SiteParkService` | Path parking and site discovery |
+| `CertificateService` | SSL/TLS certificate generation and management |
+| `SiteIsolationService` | Per-site PHP version management |
+| `NginxConfigManager` | nginx configuration management |
+| `DnsMasqService` | dnsmasq DNS configuration |
+| `PhpFpmService` | PHP-FPM service management |
+| `ProxyService` | nginx proxy management |
+| `SetupService` | Initial installation and environment setup |
+| `LogService` | Log streaming (Nginx, PHP-FPM, DnsMasq) via SSE |
+| `DiagnosticsService` | Health checks with pass/fail/warn status |
+| `CommandService` | Terminal execution for Composer, PHP, Artisan |
+| `EditorService` | Open projects in VS Code, PHPStorm, Sublime, Atom |
+| `NgrokService` | Ngrok tunnel sharing with URL polling |
 
 ### MySQL Manager (Complete — 20/20 milestones)
 
-Standalone MySQL service management, independent from Valet:
+Standalone MySQL service management:
 
 | Service | Purpose |
 |---------|---------|
@@ -172,21 +180,21 @@ Standalone MySQL service management, independent from Valet:
 
 | Service | Purpose |
 |---------|---------|
-| `PhpVersionService` | Global PHP version switching via Valet |
-| `ComposerService` | Composer version management via Valet |
+| `PhpVersionService` | Global PHP version switching via systemctl |
+| `ComposerService` | Composer version management |
 
 ---
 
-## Valet Services Pattern
+## Services Pattern
 
-All Valet services follow the same pattern:
-1. **Interface contract** in `app/Contracts/Valet{Feature}ServiceInterface.php`
-2. **Implementation** in `app/Services/Valet{Feature}Service.php`
-3. **Controller** in `app/Http/Controllers/Valet{Feature}Controller.php`
-4. **Routes** under `Route::prefix('valet')` in `routes/web.php`
-5. **React page** in `resources/js/pages/valet/{feature}.jsx`
+All native services follow the same pattern:
+1. **Interface contract** in `app/Contracts/{Feature}ServiceInterface.php`
+2. **Implementation** in `app/Services/Native/{Feature}Service.php`
+3. **Controller** in `app/Http/Controllers/{Feature}Controller.php`
+4. **Routes** under `Route::prefix('supra')` in `routes/web.php`
+5. **React page** in `resources/js/pages/supra/{feature}.jsx`
 
-Example: `ValetSiteService` implements `ValetSiteServiceInterface` with methods for `link()`, `unlink()`, `park()`, `secure()`, etc.
+Example: `SiteLinkService` implements `SiteServiceInterface` with methods for `link()`, `unlink()`, `park()`, `secure()`, etc.
 
 ---
 
@@ -194,7 +202,7 @@ Example: `ValetSiteService` implements `ValetSiteServiceInterface` with methods 
 
 MySQL Manager follows the service layer pattern:
 1. **Interface contract** in `app/Contracts/MysqlServiceInterface.php`
-2. **Implementation** in `app/Services/MysqlService.php`
+2. **Implementation** in `app/Services/Native/MysqlService.php`
 3. **Controllers** for each feature area (database, user, query, export)
 4. **Routes** under `Route::prefix('mysql')` in `routes/web.php`
 5. **React pages** in `resources/js/pages/mysql/{feature}.jsx`
@@ -303,7 +311,7 @@ php8.3 vendor/bin/pint --dirty     # Format changed PHP files
 php8.3 /usr/local/bin/composer stan  # PHPStan static analysis (level 8)
 yarn dev                             # Frontend dev server (if needed separately)
 yarn build                           # Build frontend assets
-php8.3 artisan route:list --path=valet   # List all Valet routes
+php8.3 artisan route:list --path=supra   # List all Supra routes
 php8.3 artisan route:list --path=mysql   # List all MySQL routes
 ```
 
@@ -314,62 +322,73 @@ php8.3 artisan route:list --path=mysql   # List all MySQL routes
 | Layout | Purpose | Used By |
 |--------|---------|---------|
 | `app-layout.jsx` | Main application layout | Dashboard, Settings |
-| `valet-layout.jsx` | Valet section navigation | All Valet pages |
+| `supra-layout.jsx` | Supra section navigation | All Supra pages |
 | `cloudflare-layout.jsx` | Cloudflare section navigation | Cloudflare pages (planned) |
 
 ---
 
 ## Implemented Features Summary
 
-### Valet Linux+ Manager — 48/48 Features (100%)
+### Local Development Server Management — Complete
 
-**Phase 0** — Installation Management (3 features)
-- Install, uninstall, reinstall Valet Linux+
+**Service Management** (4 features)
+- Start, stop, restart all services (nginx, PHP-FPM, dnsmasq)
+- Real-time service status monitoring
+- Service health diagnostics
+- Log streaming for all services
 
-**Phase 1** — Foundation (4 features)
-- Start, stop, restart, status, domain display
+**Site Management** (10 features)
+- Link sites to specific directories
+- Park paths for auto-discovery
+- Unlink sites and forget paths
+- Browse discovered sites from parked paths
+- Secure sites with SSL/TLS
+- Unsecure sites
+- Per-site PHP version isolation
+- Remove PHP isolation
+- Open sites in browser
+- Copy site URLs to clipboard
 
-**Phase 2** — Site Management (5 features)
-- Park, link, unlink, paths, forget
+**SSL/TLS Management** (3 features)
+- Create SSL certificates for sites
+- Remove SSL certificates
+- Certificate authority management
 
-**Phase 3** — SSL/TLS (2 features)
-- Secure, unsecure (per site and proxy)
+**PHP Version Management** (3 features)
+- Switch global PHP version
+- Isolate sites to specific PHP versions
+- View PHP version per site
 
-**Phase 4** — PHP Versioning (3 features)
-- Global PHP switch, per-site isolation, unisolate
+**Proxy Management** (3 features)
+- Create nginx proxies to external services
+- Remove proxy configurations
+- Secure proxies with SSL
 
-**Phase 5** — Service Proxying (2 features)
-- Proxy, unproxy
+**Configuration Management** (3 features)
+- Configure custom domain TLD
+- Configure custom HTTP port
+- Manage configuration settings
 
-**Phase 6** — Logging (1 feature)
-- View and stream logs (Nginx, PHP-FPM, DnsMasq)
+**Developer Tools** (8 features)
+- Execute Composer commands
+- Execute PHP commands
+- Execute Artisan commands
+- Command history
+- Open projects in VS Code
+- Open projects in PHPStorm
+- Open projects in Sublime Text
+- Open projects in Atom
 
-**Phase 7** — Diagnostics (1 feature)
-- Health checks and troubleshooting
+**Sharing & Tunneling** (4 features)
+- Share sites via ngrok
+- Fetch ngrok share URLs
+- Start/stop ngrok tunnels
+- Manage Cloudflare tunnels
 
-**Phase 8** — Database Management (7 features)
-- DB:Configure, DB:Create, DB:Drop, DB:Export, DB:Import, DB:List, DB:Reset
-
-**Phase 9** — Browser Integration (1 feature)
-- Open site in default browser
-
-**Phase 10** — Ngrok Sharing (2 features)
-- Share site, fetch share URL
-
-**Phase 11** — Driver Detection (2 features)
-- Current driver, PHP binary path
-
-**Phase 12** — Command Proxies (2 features + Artisan bonus)
-- Composer proxy, PHP proxy, Artisan proxy
-
-**Phase 13** — Editor Integration (4 features)
-- VS Code, PHPStorm, Sublime, Atom
-
-**Phase 14** — Utilities (2 features)
-- Update Valet, check for updates
-
-**Phase 15** — Configuration (2 features)
-- Set custom port, change default TLD
+**Log Management** (3 features)
+- View nginx logs
+- View PHP-FPM logs
+- View dnsmasq logs
 
 ### MySQL Manager — 20/20 Milestones (100%)
 

@@ -85,7 +85,7 @@ Route::middleware(['auth'])->group(function () {
     });
 
     // Valet
-    Route::prefix('valet')->name('valet.')->group(function () {
+    Route::prefix('supra')->name('supra.')->group(function () {
         // Installation
         Route::prefix('install')->name('install.')->group(function () {
             Route::get('/', [ValetInstallationController::class, 'index'])->name('index');

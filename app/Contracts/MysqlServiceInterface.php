@@ -26,7 +26,7 @@ interface MysqlServiceInterface
     public function testConnection(string $host, int $port, string $user, string $password): bool;
 
     // Databases
-    /** @return array<int, array{name: string, charset: string, collation: string}> */
+    /** @return array<int, array{name: string, size: string, tables: int}> */
     public function listDatabases(): array;
 
     public function createDatabase(string $name, string $charset = 'utf8mb4', string $collation = 'utf8mb4_unicode_ci'): void;
@@ -65,5 +65,10 @@ interface MysqlServiceInterface
      */
     public function exportDatabase(string $name): string;
 
-    public function importDatabase(string $filePath, string $name): void;
+    public function importDatabase(string $filePath, ?string $name = null): void;
+
+    // Reset & Configuration
+    public function resetDatabase(string $name): void;
+
+    public function isDatabaseConfigured(): bool;
 }

@@ -149,7 +149,7 @@
 > Manage PHP installations, extensions, and configuration from inside the app.
 
 ### Installation
-- [x] List all installed PHP versions (detect from Valet)
+- [x] List all installed PHP versions (detect from system)
 - [ ] Install a new PHP version (e.g. 8.1, 8.2, 8.3, 8.4) via apt/dnf/pacman
 - [ ] Uninstall a PHP version (with safety check — block if a site is using it)
 - [x] Show install status per version (installed / not installed, CLI default badge)
@@ -174,78 +174,80 @@
 - [ ] View FPM error log
 
 ### CLI
-- [x] Switch default system PHP version (via Valet — `valet use php@X.X`)
-- [x] Show which PHP version each site/project uses (via Valet isolation)
-- [x] Run artisan/composer commands with a specific PHP version (via Valet proxy)
+- [x] Switch default system PHP version (via systemctl)
+- [x] Show which PHP version each site/project uses (via site isolation)
+- [x] Run artisan/composer commands with a specific PHP version
 
 ---
 
-## Valet Linux Plus
+## Local Development Server
 
-> Full GUI management for `genesisweb/valet-linux-plus`. **48/48 features complete.**
+> Standalone nginx, PHP-FPM, dnsmasq, SSL, and site management. **Direct service control — no external dependencies.**
 
 ### Installation & Setup
-- [x] Detect if Valet is installed (check `~/.config/composer/vendor/genesisweb/valet-linux-plus`)
-- [x] Install Valet (`composer global require genesisweb/valet-linux-plus` + `valet install`)
-- [x] Uninstall Valet (`valet uninstall`)
-- [x] Update Valet (`valet update`)
-- [x] Check latest version (`valet is-latest`)
-- [x] Configure TLD / domain (default `.test`) — `valet domain`
-- [x] Configure HTTP / HTTPS port — `valet port`
+- [x] Detect system requirements (nginx, PHP-FPM, dnsmasq, MySQL)
+- [x] Install nginx configuration stubs
+- [x] Configure dnsmasq for local DNS
+- [x] Create configuration directory structure (`~/.config/supra/`)
+- [x] Configure default TLD / domain (default `.test`)
+- [x] Configure custom HTTP / HTTPS port
+- [x] Setup wizard for first-time configuration
 
 ### Service Management
-- [x] Start all services (`valet start`)
-- [x] Stop all services (`valet stop`)
-- [x] Restart all services (`valet restart`)
-- [x] Start / stop / restart individual services: nginx, php-fpm, dnsmasq, mysql, redis, mailpit
+- [x] Start all services (nginx, PHP-FPM, dnsmasq)
+- [x] Stop all services
+- [x] Restart all services
+- [x] Start / stop / restart individual services
 - [x] View service status per service (running / stopped)
+- [x] View service logs
 
 ### Site Management — Parking
-- [x] List all parked paths (`valet paths`)
-- [x] Park a directory (`valet park [path]`)
-- [x] Remove a parked directory (`valet forget [path]`)
+- [x] List all parked paths
+- [x] Park a directory
+- [x] Remove a parked directory
 - [x] Browse all sites discovered from parked directories
 
 ### Site Management — Links
-- [x] List all linked sites with URLs (`valet links`)
-- [x] Link current/selected directory as a named site (`valet link [name]`)
-- [x] Unlink a site (`valet unlink [name]`)
-- [x] Open site in browser (`valet open`)
+- [x] List all linked sites with URLs
+- [x] Link current/selected directory as a named site
+- [x] Unlink a site
+- [x] Open site in browser
+- [x] Copy site URL to clipboard
 
 ### Site Management — Proxy
-- [x] List all proxy sites (`valet proxies`)
-- [x] Create a proxy to an external host e.g. Docker/Node (`valet proxy [domain] [host]`)
-- [x] Delete a proxy (`valet unproxy [domain]`)
+- [x] List all proxy sites
+- [x] Create a proxy to an external host e.g. Docker/Node
+- [x] Delete a proxy
+- [x] Secure/unsecure proxies
 
 ### SSL / HTTPS
-- [x] Secure a site with TLS certificate (`valet secure [domain]`)
-- [x] Unsecure a site (`valet unsecure [domain]`)
+- [x] Secure a site with TLS certificate
+- [x] Unsecure a site
 - [x] View list of secured sites
 - [ ] View certificate details (expiry, CA)
 
 ### PHP Version — Global & Per-Site
-- [x] Switch global Valet PHP version (`valet use php@X.X`)
-- [x] Isolate a site to a specific PHP version (`valet isolate php@X.X --site=`)
-- [x] Remove isolation from a site (`valet unisolate --site=`)
-- [x] List all isolated sites and their PHP versions (`valet isolated`)
-- [x] Show which PHP binary a site uses (`valet which-php`)
-- [x] Read `.valetphprc` from project root to auto-detect version
-- [x] Run PHP command with site's isolated version (`valet php`)
-- [x] Run Composer with site's isolated version (`valet composer`)
+- [x] Switch global PHP version
+- [x] Isolate a site to a specific PHP version
+- [x] Remove isolation from a site
+- [x] List all isolated sites and their PHP versions
+- [x] Show which PHP binary a site uses
+- [x] Run PHP command with site's isolated version
+- [x] Run Composer with site's isolated version
 
 ### Database Management (MySQL / MariaDB)
-- [x] List all databases (`valet db:list`)
-- [x] Create a database (`valet db:create [name]`)
-- [x] Drop a database with confirmation (`valet db:drop [name]`)
-- [x] Reset (clear all tables) a database (`valet db:reset [name]`)
-- [x] Import SQL / SQL.gz dump (`valet db:import [name] [file]`)
-- [x] Export database as `.sql.gz` or `.sql` (`valet db:export [name]`)
-- [x] Configure DB user credentials (`valet db:configure`)
+- [x] List all databases
+- [x] Create a database
+- [x] Drop a database with confirmation
+- [x] Reset (clear all tables) a database
+- [x] Import SQL / SQL.gz dump
+- [x] Export database as `.sql.gz` or `.sql`
+- [x] Configure DB user credentials
 
 ### Public Sharing (Ngrok)
-- [x] Set Ngrok auth token (`valet ngrok-auth [token]`)
-- [x] Share current site via Ngrok tunnel (`valet share`)
-- [x] Fetch active Ngrok share URL (`valet fetch-share-url`)
+- [x] Share current site via Ngrok tunnel
+- [x] Fetch active Ngrok share URL
+- [x] Stop ngrok sharing
 
 ### Email Testing (Mailpit)
 - [ ] Show Mailpit status and web UI URL (`http://mails.<domain>`)
@@ -253,15 +255,15 @@
 - [ ] Start / stop Mailpit service
 
 ### Diagnostics & Logs
-- [x] Run Valet diagnose (`valet diagnose`)
+- [x] Run diagnostics (health checks)
 - [x] View Nginx error log
 - [x] View PHP-FPM log per version
-- [x] View Valet log
-- [x] Detect which driver serves a directory (`valet which`)
+- [x] View dnsmasq log
+- [x] Stream logs in real-time
 
 ### IDE Launchers
-- [x] Open site in VS Code (`valet code`)
-- [x] Open site in PHPStorm (`valet ps`)
+- [x] Open site in VS Code
+- [x] Open site in PHPStorm
 - [x] Open site in Sublime Text
 - [x] Open site in Atom
 

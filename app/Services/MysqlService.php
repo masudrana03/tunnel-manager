@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Crypt;
 use RuntimeException;
 use Symfony\Component\Process\Process;
 
-final class MysqlService implements MysqlServiceInterface
+class MysqlService implements MysqlServiceInterface
 {
     public function isInstalled(): bool
     {
@@ -103,7 +103,7 @@ final class MysqlService implements MysqlServiceInterface
     }
 
     /**
-     * @return array<int, array{name: string, charset: string, collation: string}>
+     * @return array<int, array{name: string, size: string, tables: int}>
      */
     public function listDatabases(): array
     {
@@ -113,7 +113,7 @@ final class MysqlService implements MysqlServiceInterface
             '--batch',
             '--skip-column-names',
             '-e',
-            'SELECT schema_name, default_character_set_name, default_collation_name FROM information_schema.schemata ORDER BY schema_name',
+            'SELECT s.schema_name, ROUND(SUM(t.data_length + t.index_length) / 1024 / 1024, 2) as size, COUNT(t.table_name) as tables FROM information_schema.schemata s LEFT JOIN information_schema.tables t ON s.schema_name = t.table_schema WHERE s.schema_name NOT IN ("information_schema", "mysql", "performance_schema", "sys") GROUP BY s.schema_name ORDER BY s.schema_name',
         ]);
 
         $process = new Process($args);
@@ -132,8 +132,8 @@ final class MysqlService implements MysqlServiceInterface
             if (count($parts) >= 1 && $parts[0] !== '') {
                 $databases[] = [
                     'name' => $parts[0],
-                    'charset' => $parts[1] ?? '',
-                    'collation' => $parts[2] ?? '',
+                    'size' => isset($parts[1]) && $parts[1] !== 'NULL' ? $parts[1].' MB' : '0.00 MB',
+                    'tables' => isset($parts[2]) && $parts[2] !== 'NULL' ? (int) $parts[2] : 0,
                 ];
             }
         }
@@ -424,12 +424,12 @@ final class MysqlService implements MysqlServiceInterface
         return $tmpFile;
     }
 
-    public function importDatabase(string $filePath, string $name): void
+    public function importDatabase(string $filePath, ?string $name = null): void
     {
         $conn = $this->requireConnection();
         $escapedPassword = escapeshellarg($conn->password);
         $escapedFile = escapeshellarg($filePath);
-        $escapedName = escapeshellarg($name);
+        $escapedName = escapeshellarg($name ?? '');
 
         $cmd = sprintf(
             'mysql -u%s -p%s -h%s -P%d %s < %s',
@@ -447,6 +447,40 @@ final class MysqlService implements MysqlServiceInterface
 
         if (! $process->isSuccessful()) {
             throw new RuntimeException('Failed to import database: '.($process->getErrorOutput() ?: 'Unknown error'));
+        }
+    }
+
+    /**
+     * Reset (drop + recreate) a database.
+     */
+    public function resetDatabase(string $name): void
+    {
+        $conn = $this->requireConnection();
+
+        $this->dropDatabase($name);
+        $this->createDatabase($name);
+    }
+
+    /**
+     * Check if a database connection is configured and working.
+     */
+    public function isDatabaseConfigured(): bool
+    {
+        $conn = MysqlConnection::getDefault();
+
+        if ($conn === null) {
+            return false;
+        }
+
+        try {
+            return $this->testConnection(
+                $conn->host,
+                $conn->port,
+                $conn->username,
+                $conn->password,
+            );
+        } catch (RuntimeException) {
+            return false;
         }
     }
 

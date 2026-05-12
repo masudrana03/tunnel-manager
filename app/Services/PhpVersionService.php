@@ -24,13 +24,6 @@ final class PhpVersionService implements PhpVersionServiceInterface
      */
     public function getInstalledVersions(): array
     {
-        // Prefer Valet's list when available (macOS Valet environment)
-        $valetVersions = $this->getInstalledViaValet();
-
-        if ($valetVersions !== []) {
-            return $valetVersions;
-        }
-
         return $this->getInstalledViaBinaryProbe();
     }
 
@@ -107,46 +100,18 @@ final class PhpVersionService implements PhpVersionServiceInterface
 
     /**
      * Get the current web/FPM PHP version.
-     * Tries Valet first, then active php-fpm, then falls back to CLI.
+     * Checks active php-fpm service (Linux systemd), then falls back to CLI.
      */
     public function getWebVersion(): string
     {
-        // Valet environment
-        $valetVersion = $this->getWebVersionViaValet();
+        // Check which php-fpm service is active (Linux systemd)
+        foreach (array_reverse(self::PROBE_VERSIONS) as $version) {
+            $process = new Process(['systemctl', 'is-active', '--quiet', "php{$version}-fpm"]);
+            $process->setTimeout(3);
+            $process->run();
 
-        if ($valetVersion !== null) {
-            return $valetVersion;
-        }
-
-        // Check which php-fpm service is active
-        if (Platform::isMacos()) {
-            $brewList = new Process(['brew', 'services', 'list']);
-            $brewList->setTimeout(5);
-            $brewList->run();
-
-            if ($brewList->isSuccessful()) {
-                $output = $brewList->getOutput();
-
-                foreach (array_reverse(self::PROBE_VERSIONS) as $version) {
-                    if (preg_match('/php@'.preg_quote($version, '/').'\s+started/i', $output)) {
-                        return $version;
-                    }
-                }
-
-                if (preg_match('/\bphp\s+started/i', $output)) {
-                    return $this->getCliVersion();
-                }
-            }
-        } else {
-            // Linux systemd
-            foreach (array_reverse(self::PROBE_VERSIONS) as $version) {
-                $process = new Process(['systemctl', 'is-active', '--quiet', "php{$version}-fpm"]);
-                $process->setTimeout(3);
-                $process->run();
-
-                if ($process->isSuccessful()) {
-                    return $version;
-                }
+            if ($process->isSuccessful()) {
+                return $version;
             }
         }
 
@@ -367,7 +332,7 @@ final class PhpVersionService implements PhpVersionServiceInterface
 
     /**
      * Candidate binary paths to probe for a given version.
-     * Covers Linux (apt), macOS (Homebrew/Valet), and PATH lookup.
+     * Covers Linux (apt), macOS (Homebrew), and PATH lookup.
      *
      * @return array<int, string>
      */
@@ -380,28 +345,6 @@ final class PhpVersionService implements PhpVersionServiceInterface
             "/opt/homebrew/opt/php@{$version}/bin/php",            // macOS Apple Silicon Homebrew
             "/usr/local/opt/php@{$version}/bin/php",               // macOS Intel Homebrew
         ];
-    }
-
-    /**
-     * Try to get installed versions via `valet installed`.
-     *
-     * @return array<int, string>
-     */
-    private function getInstalledViaValet(): array
-    {
-        $process = new Process(['valet', 'installed']);
-        $process->setTimeout(30);
-        $process->run();
-
-        if (! $process->isSuccessful()) {
-            return [];
-        }
-
-        preg_match_all('/php@(\d+\.\d+)/', $process->getOutput(), $matches);
-
-        return count($matches[1]) > 0
-            ? array_values(array_unique($matches[1]))
-            : [];
     }
 
     /**
@@ -427,39 +370,5 @@ final class PhpVersionService implements PhpVersionServiceInterface
         }
 
         return $installed;
-    }
-
-    /**
-     * Try to get the active web PHP version via Valet.
-     */
-    private function getWebVersionViaValet(): ?string
-    {
-        $process = new Process(['valet', 'which', 'php']);
-        $process->setTimeout(5);
-        $process->run();
-
-        if (! $process->isSuccessful()) {
-            return null;
-        }
-
-        $binaryPath = trim($process->getOutput());
-
-        preg_match('/php@(\d+\.\d+)$/', $binaryPath, $matches);
-
-        if (isset($matches[1])) {
-            return $matches[1];
-        }
-
-        $versionProcess = new Process([$binaryPath, '--version']);
-        $versionProcess->setTimeout(5);
-        $versionProcess->run();
-
-        if ($versionProcess->isSuccessful()) {
-            preg_match('/PHP (\d+\.\d+)/', $versionProcess->getOutput(), $versionMatches);
-
-            return $versionMatches[1] ?? null;
-        }
-
-        return null;
     }
 }

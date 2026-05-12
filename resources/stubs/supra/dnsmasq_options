@@ -1,0 +1,35 @@
+# Additional dnsmasq options for Supra
+
+# Strict order for DNS resolution
+strict-order
+
+# Never forward plain names
+domain-needed
+
+# Never forward addresses in the non-routed address spaces
+bogus-priv
+
+# Expand hostnames
+expand-hosts
+
+# Domain for local hosts
+domain=SUPRA_DOMAIN
+
+# Resolv file
+resolv-file=/etc/resolv.conf
+
+# No poll
+no-poll
+
+# DNSSEC validation
+dnssec
+
+# Trust anchors
+trust-anchor=.,20326,8,2,E06D44B80B8F1D39A95C0B0D7C65D08458E880409BBC683457104237C7F8EC8D
+
+# EDNS0
+edns-packet-max=1232
+
+# Rate limiting
+rate-limit=1000
+rate-limit-interval=60
