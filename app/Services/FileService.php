@@ -8,7 +8,7 @@ use App\Contracts\FileServiceInterface;
 use RuntimeException;
 use Symfony\Component\Process\Process;
 
-final class FileService implements FileServiceInterface
+class FileService implements FileServiceInterface
 {
     /**
      * @return array<int, array{name: string, path: string, type: string, size: int, modified: string}>

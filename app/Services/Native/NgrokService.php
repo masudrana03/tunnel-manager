@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace App\Services\Native;
 
-use RuntimeException;
 use Symfony\Component\Process\Process;
 
-final class NgrokService
+class NgrokService
 {
     private const string NGROK_API_URL = 'http://localhost:4040/api/tunnels';
 

@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Crypt;
 use RuntimeException;
 use Symfony\Component\Process\Process;
 
-final class PhpVersionService implements PhpVersionServiceInterface
+class PhpVersionService implements PhpVersionServiceInterface
 {
     /** @var array<int, string> */
     private const PROBE_VERSIONS = ['7.4', '8.0', '8.1', '8.2', '8.3', '8.4'];

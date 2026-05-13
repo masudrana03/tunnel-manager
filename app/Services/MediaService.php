@@ -13,7 +13,7 @@ use InvalidArgumentException;
 use RuntimeException;
 use Symfony\Component\Process\Process;
 
-final class MediaService implements MediaServiceInterface
+class MediaService implements MediaServiceInterface
 {
     private const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'svg'];
 

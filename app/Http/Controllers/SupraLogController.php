@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Contracts\ValetServiceInterface;
+use App\Contracts\SupraServiceInterface;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use InvalidArgumentException;
@@ -13,7 +13,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 final class SupraLogController extends Controller
 {
     public function __construct(
-        private readonly ValetServiceInterface $valet,
+        private readonly SupraServiceInterface $supra,
     ) {}
 
     /**
@@ -35,7 +35,7 @@ final class SupraLogController extends Controller
         ]);
 
         $lines = $validated['lines'] ?? 1000;
-        $logs = $this->valet->getLogs($validated['service']);
+        $logs = $this->supra->getLogs($validated['service']);
 
         // Return last N lines
         $logLines = explode("\n", $logs);

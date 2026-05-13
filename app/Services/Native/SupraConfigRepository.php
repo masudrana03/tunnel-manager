@@ -351,7 +351,7 @@ class SupraConfigRepository
         rmdir($dir);
     }
 
-    protected function homeDir(): string
+    private function homeDir(): string
     {
         return (string) (getenv('HOME') ?: getenv('USERPROFILE') ?: '/root');
     }

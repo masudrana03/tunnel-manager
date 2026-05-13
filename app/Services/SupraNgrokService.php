@@ -7,7 +7,7 @@ namespace App\Services;
 use App\Contracts\SupraNgrokServiceInterface;
 use App\Services\Native\NgrokService;
 
-final class SupraNgrokService implements SupraNgrokServiceInterface
+class SupraNgrokService implements SupraNgrokServiceInterface
 {
     public function __construct(
         private readonly NgrokService $ngrok,

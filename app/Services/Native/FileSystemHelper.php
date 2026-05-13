@@ -139,7 +139,7 @@ class FileSystemHelper
      *
      * @return array<int, string>
      */
-    public function listFiles(string $path, string $extension = null, bool $hidden = false): array
+    public function listFiles(string $path, ?string $extension = null, bool $hidden = false): array
     {
         $items = $this->listDir($path, $hidden);
 

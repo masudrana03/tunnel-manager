@@ -9,6 +9,7 @@ use App\Services\Native\NginxConfigManager;
 use App\Services\Native\SupraConfigRepository;
 use App\Services\Native\SystemService;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 final class NginxConfigManagerTest extends TestCase
 {
@@ -24,45 +25,6 @@ final class NginxConfigManagerTest extends TestCase
         if (is_dir($this->tmpHome)) {
             $this->removeDir($this->tmpHome);
         }
-    }
-
-    private function createManager(): NginxConfigManager
-    {
-        $config = new class($this->tmpHome) extends SupraConfigRepository
-        {
-            public function __construct(private readonly string $testHome)
-            {
-            }
-
-            protected function homeDir(): string
-            {
-                return $this->testHome;
-            }
-        };
-
-        $config->install();
-
-        return new NginxConfigManager(
-            new FileSystemHelper,
-            new SystemService,
-            $config,
-        );
-    }
-
-    private function removeDir(string $dir): void
-    {
-        $items = scandir($dir);
-        if ($items === false) {
-            return;
-        }
-        foreach ($items as $item) {
-            if ($item === '.' || $item === '..') {
-                continue;
-            }
-            $path = $dir.'/'.$item;
-            is_dir($path) ? $this->removeDir($path) : unlink($path);
-        }
-        rmdir($dir);
     }
 
     // --- isInstalled ---
@@ -142,7 +104,7 @@ final class NginxConfigManagerTest extends TestCase
         $manager = $this->createManager();
         $manager->createSite('dup');
 
-        $this->expectException(\RuntimeException::class);
+        $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('already exists');
 
         $manager->createSite('dup');
@@ -199,7 +161,7 @@ final class NginxConfigManagerTest extends TestCase
     public function test_update_site_config_throws_for_missing(): void
     {
         $manager = $this->createManager();
-        $this->expectException(\RuntimeException::class);
+        $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('does not exist');
 
         $manager->updateSiteConfig('missing', 'content');
@@ -298,5 +260,42 @@ final class NginxConfigManagerTest extends TestCase
         $this->assertStringContainsString('include', $directive);
         $this->assertStringContainsString('sites', $directive);
         $this->assertStringContainsString('*.conf', $directive);
+    }
+
+    private function createManager(): NginxConfigManager
+    {
+        $config = new class($this->tmpHome) extends SupraConfigRepository
+        {
+            public function __construct(private readonly string $testHome) {}
+
+            protected function homeDir(): string
+            {
+                return $this->testHome;
+            }
+        };
+
+        $config->install();
+
+        return new NginxConfigManager(
+            new FileSystemHelper,
+            new SystemService,
+            $config,
+        );
+    }
+
+    private function removeDir(string $dir): void
+    {
+        $items = scandir($dir);
+        if ($items === false) {
+            return;
+        }
+        foreach ($items as $item) {
+            if ($item === '.' || $item === '..') {
+                continue;
+            }
+            $path = $dir.'/'.$item;
+            is_dir($path) ? $this->removeDir($path) : unlink($path);
+        }
+        rmdir($dir);
     }
 }

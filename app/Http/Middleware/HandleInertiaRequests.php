@@ -9,7 +9,7 @@ use App\Contracts\GitServiceInterface;
 use App\Contracts\MysqlServiceInterface;
 use App\Contracts\NodeServiceInterface;
 use App\Contracts\PhpVersionServiceInterface;
-use App\Contracts\ValetServiceInterface;
+use App\Contracts\SupraServiceInterface;
 use App\Models\AppSetting;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -30,7 +30,7 @@ final class HandleInertiaRequests extends Middleware
         private readonly GitServiceInterface $gitService,
         private readonly MysqlServiceInterface $mysqlService,
         private readonly NodeServiceInterface $nodeService,
-        private readonly ValetServiceInterface $valetService,
+        private readonly SupraServiceInterface $supraService,
         private readonly PhpVersionServiceInterface $phpVersionService,
     ) {}
 
@@ -66,7 +66,7 @@ final class HandleInertiaRequests extends Middleware
                 'git' => $this->gitService->isInstalled(),
                 'mysql' => $this->mysqlService->isInstalled(),
                 'node' => $this->nodeService->isInstalled(),
-                'valet' => $this->valetService->isInstalled(),
+                'valet' => $this->supraService->isInstalled(),
                 'php' => $this->phpVersionService->getInstalledVersions() !== [],
                 'composer' => $this->phpVersionService->getComposerVersion() !== 'Unknown',
                 'files' => true, // File manager is always available

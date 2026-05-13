@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Contracts\ValetProxyCommandServiceInterface;
+use App\Contracts\SupraProxyCommandServiceInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -13,7 +13,7 @@ use Inertia\Response;
 final class SupraProxyCommandController extends Controller
 {
     public function __construct(
-        private readonly ValetProxyCommandServiceInterface $commandService,
+        private readonly SupraProxyCommandServiceInterface $commandService,
     ) {}
 
     /**

@@ -7,7 +7,7 @@ namespace App\Services;
 use RuntimeException;
 use Symfony\Component\Process\Process;
 
-final class ComposerService
+class ComposerService
 {
     private readonly string $composerBinary;
 

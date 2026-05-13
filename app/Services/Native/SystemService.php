@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Services\Native;
 
-use RuntimeException;
-
 class SystemService
 {
     /**
@@ -141,7 +139,7 @@ class SystemService
      */
     public function listRunning(): array
     {
-        $output = $this->runOutput("systemctl list-units --type=service --state=running --no-legend --no-pager 2>/dev/null");
+        $output = $this->runOutput('systemctl list-units --type=service --state=running --no-legend --no-pager 2>/dev/null');
 
         $services = [];
         foreach (explode("\n", trim($output)) as $line) {

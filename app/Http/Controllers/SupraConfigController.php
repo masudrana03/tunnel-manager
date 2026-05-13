@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Contracts\ValetServiceInterface;
+use App\Contracts\SupraServiceInterface;
 use App\Http\Requests\UpdateDomainRequest;
 use App\Http\Requests\UpdatePortRequest;
 use Exception;
@@ -15,20 +15,20 @@ use Inertia\Response;
 final class SupraConfigController extends Controller
 {
     public function __construct(
-        private readonly ValetServiceInterface $valet,
+        private readonly SupraServiceInterface $supra,
     ) {}
 
     public function index(): Response
     {
         return Inertia::render('supra/config', [
-            'config' => $this->valet->getConfig(),
+            'config' => $this->supra->getConfig(),
         ]);
     }
 
     public function updateDomain(UpdateDomainRequest $request): RedirectResponse
     {
         try {
-            $this->valet->setDomain($request->validated('domain'));
+            $this->supra->setDomain($request->validated('domain'));
 
             return redirect()
                 ->back()
@@ -43,7 +43,7 @@ final class SupraConfigController extends Controller
     public function updatePort(UpdatePortRequest $request): RedirectResponse
     {
         try {
-            $this->valet->setPort($request->validated('port'));
+            $this->supra->setPort($request->validated('port'));
 
             return redirect()
                 ->back()

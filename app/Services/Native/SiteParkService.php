@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services\Native;
 
+use RuntimeException;
+
 class SiteParkService
 {
     public function __construct(
@@ -18,7 +20,7 @@ class SiteParkService
     public function park(string $path): void
     {
         if (! $this->fs->isDir($path)) {
-            throw new \RuntimeException("Directory does not exist: {$path}");
+            throw new RuntimeException("Directory does not exist: {$path}");
         }
 
         $realPath = $this->fs->realPath($path);

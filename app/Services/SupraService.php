@@ -8,7 +8,7 @@ use App\Contracts\SupraServiceInterface;
 use App\Services\Native\ServerService;
 use App\Services\Native\SupraConfigRepository;
 
-final class SupraService implements SupraServiceInterface
+class SupraService implements SupraServiceInterface
 {
     public function __construct(
         private readonly ServerService $server,
@@ -125,9 +125,7 @@ final class SupraService implements SupraServiceInterface
         ];
     }
 
-    public function update(): void
-    {
-    }
+    public function update(): void {}
 
     public function isLatest(): bool
     {

@@ -136,7 +136,7 @@ class SiteIsolationService
         $domain = '.'.$this->config->getDomain();
 
         if (str_ends_with($site, $domain)) {
-            return substr($site, 0, -strlen($domain));
+            return mb_substr($site, 0, -mb_strlen($domain));
         }
 
         return $site;

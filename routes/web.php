@@ -20,20 +20,20 @@ use App\Http\Controllers\NodePackageController;
 use App\Http\Controllers\NodeVersionController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\SetupController;
+use App\Http\Controllers\SupraConfigController;
+use App\Http\Controllers\SupraController;
+use App\Http\Controllers\SupraDatabaseController;
+use App\Http\Controllers\SupraDiagnosticsController;
+use App\Http\Controllers\SupraEditorController;
+use App\Http\Controllers\SupraInstallationController;
+use App\Http\Controllers\SupraLogController;
+use App\Http\Controllers\SupraNgrokController;
+use App\Http\Controllers\SupraProxyCommandController;
+use App\Http\Controllers\SupraProxyController;
+use App\Http\Controllers\SupraSiteController;
 use App\Http\Controllers\SystemSettingsController;
 use App\Http\Controllers\TunnelConfigController;
 use App\Http\Controllers\TunnelController;
-use App\Http\Controllers\ValetConfigController;
-use App\Http\Controllers\ValetController;
-use App\Http\Controllers\ValetDatabaseController;
-use App\Http\Controllers\ValetDiagnosticsController;
-use App\Http\Controllers\ValetEditorController;
-use App\Http\Controllers\ValetInstallationController;
-use App\Http\Controllers\ValetLogController;
-use App\Http\Controllers\ValetNgrokController;
-use App\Http\Controllers\ValetProxyCommandController;
-use App\Http\Controllers\ValetProxyController;
-use App\Http\Controllers\ValetSiteController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -84,97 +84,97 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/{app}/install', [AppController::class, 'install'])->name('install');
     });
 
-    // Valet
+    // Supra
     Route::prefix('supra')->name('supra.')->group(function () {
         // Installation
         Route::prefix('install')->name('install.')->group(function () {
-            Route::get('/', [ValetInstallationController::class, 'index'])->name('index');
-            Route::post('/install', [ValetInstallationController::class, 'install'])->name('do');
-            Route::post('/uninstall', [ValetInstallationController::class, 'uninstall'])->name('uninstall');
-            Route::post('/reinstall', [ValetInstallationController::class, 'reinstall'])->name('reinstall');
-            Route::get('/requirements', [ValetInstallationController::class, 'checkRequirements'])->name('requirements');
+            Route::get('/', [SupraInstallationController::class, 'index'])->name('index');
+            Route::post('/install', [SupraInstallationController::class, 'install'])->name('do');
+            Route::post('/uninstall', [SupraInstallationController::class, 'uninstall'])->name('uninstall');
+            Route::post('/reinstall', [SupraInstallationController::class, 'reinstall'])->name('reinstall');
+            Route::get('/requirements', [SupraInstallationController::class, 'checkRequirements'])->name('requirements');
         });
 
-        Route::get('/', [ValetController::class, 'dashboard'])->name('dashboard');
-        Route::get('/status', [ValetController::class, 'status'])->name('status');
-        Route::post('/start', [ValetController::class, 'start'])->name('start');
-        Route::post('/stop', [ValetController::class, 'stop'])->name('stop');
-        Route::post('/restart', [ValetController::class, 'restart'])->name('restart');
-        Route::get('/driver-info', [ValetController::class, 'driverInfo'])->name('driver-info');
-        Route::post('/update', [ValetController::class, 'update'])->name('update');
-        Route::get('/check-update', [ValetController::class, 'checkUpdate'])->name('check-update');
+        Route::get('/', [SupraController::class, 'dashboard'])->name('dashboard');
+        Route::get('/status', [SupraController::class, 'status'])->name('status');
+        Route::post('/start', [SupraController::class, 'start'])->name('start');
+        Route::post('/stop', [SupraController::class, 'stop'])->name('stop');
+        Route::post('/restart', [SupraController::class, 'restart'])->name('restart');
+        Route::get('/driver-info', [SupraController::class, 'driverInfo'])->name('driver-info');
+        Route::post('/update', [SupraController::class, 'update'])->name('update');
+        Route::get('/check-update', [SupraController::class, 'checkUpdate'])->name('check-update');
 
         // Site management
-        Route::get('/sites', [ValetSiteController::class, 'index'])->name('sites.index');
-        Route::get('/sites/data', [ValetSiteController::class, 'data'])->name('sites.data');
-        Route::get('/sites/path-sites', [ValetSiteController::class, 'pathSites'])->name('sites.path-sites');
-        Route::post('/sites/copy-url', [ValetSiteController::class, 'copyUrl'])->name('sites.copy-url');
-        Route::post('/sites/open-folder', [ValetSiteController::class, 'openFolder'])->name('sites.open-folder');
-        Route::post('/sites/open-browser', [ValetSiteController::class, 'openInBrowser'])->name('sites.open-browser');
-        Route::post('/sites/link', [ValetSiteController::class, 'link'])->name('sites.link');
-        Route::post('/sites/unlink', [ValetSiteController::class, 'unlink'])->name('sites.unlink');
-        Route::post('/sites/park', [ValetSiteController::class, 'park'])->name('sites.park');
-        Route::post('/sites/forget', [ValetSiteController::class, 'forget'])->name('sites.forget');
-        Route::post('/sites/secure', [ValetSiteController::class, 'secure'])->name('sites.secure');
-        Route::post('/sites/unsecure', [ValetSiteController::class, 'unsecure'])->name('sites.unsecure');
-        Route::post('/sites/isolate', [ValetSiteController::class, 'isolate'])->name('sites.isolate');
-        Route::post('/sites/unisolate', [ValetSiteController::class, 'unisolate'])->name('sites.unisolate');
+        Route::get('/sites', [SupraSiteController::class, 'index'])->name('sites.index');
+        Route::get('/sites/data', [SupraSiteController::class, 'data'])->name('sites.data');
+        Route::get('/sites/path-sites', [SupraSiteController::class, 'pathSites'])->name('sites.path-sites');
+        Route::post('/sites/copy-url', [SupraSiteController::class, 'copyUrl'])->name('sites.copy-url');
+        Route::post('/sites/open-folder', [SupraSiteController::class, 'openFolder'])->name('sites.open-folder');
+        Route::post('/sites/open-browser', [SupraSiteController::class, 'openInBrowser'])->name('sites.open-browser');
+        Route::post('/sites/link', [SupraSiteController::class, 'link'])->name('sites.link');
+        Route::post('/sites/unlink', [SupraSiteController::class, 'unlink'])->name('sites.unlink');
+        Route::post('/sites/park', [SupraSiteController::class, 'park'])->name('sites.park');
+        Route::post('/sites/forget', [SupraSiteController::class, 'forget'])->name('sites.forget');
+        Route::post('/sites/secure', [SupraSiteController::class, 'secure'])->name('sites.secure');
+        Route::post('/sites/unsecure', [SupraSiteController::class, 'unsecure'])->name('sites.unsecure');
+        Route::post('/sites/isolate', [SupraSiteController::class, 'isolate'])->name('sites.isolate');
+        Route::post('/sites/unisolate', [SupraSiteController::class, 'unisolate'])->name('sites.unisolate');
 
         // Proxies
-        Route::get('/proxies', [ValetProxyController::class, 'index'])->name('proxies.index');
-        Route::get('/proxies/data', [ValetProxyController::class, 'data'])->name('proxies.data');
-        Route::post('/proxies/proxy', [ValetProxyController::class, 'proxy'])->name('proxies.proxy');
-        Route::post('/proxies/unproxy', [ValetProxyController::class, 'unproxy'])->name('proxies.unproxy');
-        Route::post('/proxies/secure', [ValetProxyController::class, 'secure'])->name('proxies.secure');
-        Route::post('/proxies/unsecure', [ValetProxyController::class, 'unsecure'])->name('proxies.unsecure');
+        Route::get('/proxies', [SupraProxyController::class, 'index'])->name('proxies.index');
+        Route::get('/proxies/data', [SupraProxyController::class, 'data'])->name('proxies.data');
+        Route::post('/proxies/proxy', [SupraProxyController::class, 'proxy'])->name('proxies.proxy');
+        Route::post('/proxies/unproxy', [SupraProxyController::class, 'unproxy'])->name('proxies.unproxy');
+        Route::post('/proxies/secure', [SupraProxyController::class, 'secure'])->name('proxies.secure');
+        Route::post('/proxies/unsecure', [SupraProxyController::class, 'unsecure'])->name('proxies.unsecure');
 
         // Logs
-        Route::get('/logs', [ValetLogController::class, 'index'])->name('logs.index');
-        Route::get('/logs/get', [ValetLogController::class, 'getLogs'])->name('logs.get');
-        Route::get('/logs/stream', [ValetLogController::class, 'streamLogs'])->name('logs.stream');
+        Route::get('/logs', [SupraLogController::class, 'index'])->name('logs.index');
+        Route::get('/logs/get', [SupraLogController::class, 'getLogs'])->name('logs.get');
+        Route::get('/logs/stream', [SupraLogController::class, 'streamLogs'])->name('logs.stream');
 
         // Diagnostics
-        Route::get('/diagnostics', [ValetDiagnosticsController::class, 'index'])->name('diagnostics.index');
-        Route::get('/diagnostics/run', [ValetDiagnosticsController::class, 'run'])->name('diagnostics.run');
+        Route::get('/diagnostics', [SupraDiagnosticsController::class, 'index'])->name('diagnostics.index');
+        Route::get('/diagnostics/run', [SupraDiagnosticsController::class, 'run'])->name('diagnostics.run');
 
         // Editor integration
         Route::prefix('editor')->name('editor.')->group(function () {
-            Route::get('/', [ValetEditorController::class, 'editors'])->name('index');
-            Route::post('/open', [ValetEditorController::class, 'open'])->name('open');
-            Route::post('/default', [ValetEditorController::class, 'setDefault'])->name('set-default');
+            Route::get('/', [SupraEditorController::class, 'editors'])->name('index');
+            Route::post('/open', [SupraEditorController::class, 'open'])->name('open');
+            Route::post('/default', [SupraEditorController::class, 'setDefault'])->name('set-default');
         });
 
         // Configuration
         Route::prefix('config')->name('config.')->group(function () {
-            Route::get('/', [ValetConfigController::class, 'index'])->name('index');
-            Route::post('/domain', [ValetConfigController::class, 'updateDomain'])->name('domain');
-            Route::post('/port', [ValetConfigController::class, 'updatePort'])->name('port');
+            Route::get('/', [SupraConfigController::class, 'index'])->name('index');
+            Route::post('/domain', [SupraConfigController::class, 'updateDomain'])->name('domain');
+            Route::post('/port', [SupraConfigController::class, 'updatePort'])->name('port');
         });
 
         // Phase 10: Ngrok Sharing
         Route::prefix('share')->name('share.')->group(function () {
-            Route::get('/', [ValetNgrokController::class, 'index'])->name('index');
-            Route::post('/', [ValetNgrokController::class, 'share'])->name('start');
-            Route::get('/status', [ValetNgrokController::class, 'status'])->name('status');
-            Route::post('/stop', [ValetNgrokController::class, 'stop'])->name('stop');
+            Route::get('/', [SupraNgrokController::class, 'index'])->name('index');
+            Route::post('/', [SupraNgrokController::class, 'share'])->name('start');
+            Route::get('/status', [SupraNgrokController::class, 'status'])->name('status');
+            Route::post('/stop', [SupraNgrokController::class, 'stop'])->name('stop');
         });
 
         // Phase 12: Command Proxies
         Route::prefix('terminal')->name('terminal.')->group(function () {
-            Route::get('/', [ValetProxyCommandController::class, 'index'])->name('index');
-            Route::post('/composer', [ValetProxyCommandController::class, 'composer'])->name('composer');
-            Route::post('/php', [ValetProxyCommandController::class, 'php'])->name('php');
-            Route::post('/artisan', [ValetProxyCommandController::class, 'artisan'])->name('artisan');
+            Route::get('/', [SupraProxyCommandController::class, 'index'])->name('index');
+            Route::post('/composer', [SupraProxyCommandController::class, 'composer'])->name('composer');
+            Route::post('/php', [SupraProxyCommandController::class, 'php'])->name('php');
+            Route::post('/artisan', [SupraProxyCommandController::class, 'artisan'])->name('artisan');
         });
 
         // Phase 8: Database Management
         Route::prefix('database')->name('database.')->group(function () {
-            Route::get('/', [ValetDatabaseController::class, 'index'])->name('index');
-            Route::post('/create', [ValetDatabaseController::class, 'create'])->name('create');
-            Route::post('/drop', [ValetDatabaseController::class, 'drop'])->name('drop');
-            Route::get('/export/{name}', [ValetDatabaseController::class, 'export'])->name('export');
-            Route::post('/import', [ValetDatabaseController::class, 'import'])->name('import');
-            Route::post('/reset', [ValetDatabaseController::class, 'reset'])->name('reset');
+            Route::get('/', [SupraDatabaseController::class, 'index'])->name('index');
+            Route::post('/create', [SupraDatabaseController::class, 'create'])->name('create');
+            Route::post('/drop', [SupraDatabaseController::class, 'drop'])->name('drop');
+            Route::get('/export/{name}', [SupraDatabaseController::class, 'export'])->name('export');
+            Route::post('/import', [SupraDatabaseController::class, 'import'])->name('import');
+            Route::post('/reset', [SupraDatabaseController::class, 'reset'])->name('reset');
         });
     });
 

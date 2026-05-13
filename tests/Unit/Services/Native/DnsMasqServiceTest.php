@@ -10,6 +10,7 @@ use App\Services\Native\SupraConfigRepository;
 use App\Services\Native\SystemService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 final class DnsMasqServiceTest extends TestCase
 {
@@ -75,7 +76,7 @@ final class DnsMasqServiceTest extends TestCase
         // updateDomain calls install() which calls writeSystemFile with sudo
         // In test env this will fail — that's expected.
         // We test the method structure by expecting the RuntimeException
-        $this->expectException(\RuntimeException::class);
+        $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Failed to write dnsmasq config');
 
         $this->service->updateDomain('new');

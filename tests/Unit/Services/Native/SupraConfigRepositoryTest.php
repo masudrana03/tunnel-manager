@@ -25,37 +25,6 @@ final class SupraConfigRepositoryTest extends TestCase
         }
     }
 
-    private function createRepo(): SupraConfigRepository
-    {
-        return new class($this->tmpHome) extends SupraConfigRepository
-        {
-            public function __construct(private readonly string $testHome)
-            {
-            }
-
-            protected function homeDir(): string
-            {
-                return $this->testHome;
-            }
-        };
-    }
-
-    private function removeDir(string $dir): void
-    {
-        $items = scandir($dir);
-        if ($items === false) {
-            return;
-        }
-        foreach ($items as $item) {
-            if ($item === '.' || $item === '..') {
-                continue;
-            }
-            $path = $dir.'/'.$item;
-            is_dir($path) ? $this->removeDir($path) : unlink($path);
-        }
-        rmdir($dir);
-    }
-
     public function test_config_does_not_exist_initially(): void
     {
         $repo = $this->createRepo();
@@ -237,5 +206,34 @@ final class SupraConfigRepositoryTest extends TestCase
             $this->tmpHome.'/.config/supra/config.json',
             $repo->configPath()
         );
+    }
+
+    private function createRepo(): SupraConfigRepository
+    {
+        return new class($this->tmpHome) extends SupraConfigRepository
+        {
+            public function __construct(private readonly string $testHome) {}
+
+            protected function homeDir(): string
+            {
+                return $this->testHome;
+            }
+        };
+    }
+
+    private function removeDir(string $dir): void
+    {
+        $items = scandir($dir);
+        if ($items === false) {
+            return;
+        }
+        foreach ($items as $item) {
+            if ($item === '.' || $item === '..') {
+                continue;
+            }
+            $path = $dir.'/'.$item;
+            is_dir($path) ? $this->removeDir($path) : unlink($path);
+        }
+        rmdir($dir);
     }
 }

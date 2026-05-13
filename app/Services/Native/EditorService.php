@@ -7,7 +7,7 @@ namespace App\Services\Native;
 use RuntimeException;
 use Symfony\Component\Process\Process;
 
-final class EditorService
+class EditorService
 {
     private const EDITORS = [
         'code' => ['name' => 'VS Code', 'command' => 'code'],

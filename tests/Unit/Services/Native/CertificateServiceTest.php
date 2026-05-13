@@ -41,6 +41,7 @@ final class CertificateServiceTest extends TestCase
             if (str_ends_with($site, '.test')) {
                 return $site;
             }
+
             return $site.'.test';
         });
     }

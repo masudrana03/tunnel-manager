@@ -7,7 +7,7 @@ namespace App\Services;
 use App\Contracts\SupraEditorServiceInterface;
 use App\Services\Native\EditorService;
 
-final class SupraEditorService implements SupraEditorServiceInterface
+class SupraEditorService implements SupraEditorServiceInterface
 {
     public function __construct(
         private readonly EditorService $editor,

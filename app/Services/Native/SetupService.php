@@ -7,7 +7,7 @@ namespace App\Services\Native;
 use RuntimeException;
 use Symfony\Component\Process\Process;
 
-final class SetupService
+class SetupService
 {
     public function __construct(
         private readonly SupraConfigRepository $config,
@@ -82,6 +82,8 @@ final class SetupService
         $success = true;
 
         try {
+            // Removes our config files and restarts dnsmasq without them.
+            // dnsmasq itself is NOT stopped — it remains running for DNS.
             $results['dnsmasq'] = $this->dnsMasq->uninstall();
             if (! $results['dnsmasq']['uninstalled']) {
                 $success = false;

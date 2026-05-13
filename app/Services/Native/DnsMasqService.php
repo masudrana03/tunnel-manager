@@ -134,7 +134,11 @@ class DnsMasqService
         return "# Supra Tunnel Manager - Local DNS\n"
             ."address=/.{$domain}/127.0.0.1\n"
             ."listen-address=127.0.0.1\n"
-            ."port=53\n";
+            ."port=53\n"
+            ."\n"
+            ."# Fallback DNS - forward non-local queries\n"
+            ."server=8.8.8.8\n"
+            ."server=8.8.4.4\n";
     }
 
     /**

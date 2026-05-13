@@ -11,7 +11,7 @@ use App\Services\Native\SiteParkService;
 use App\Services\Native\SupraConfigRepository;
 use RuntimeException;
 
-final class SupraSiteService implements SupraSiteServiceInterface
+class SupraSiteService implements SupraSiteServiceInterface
 {
     public function __construct(
         private readonly SiteLinkService $link,

@@ -6,8 +6,9 @@ namespace App\Services;
 
 use App\Contracts\SupraInstallationServiceInterface;
 use App\Services\Native\SetupService;
+use RuntimeException;
 
-final class SupraInstallationService implements SupraInstallationServiceInterface
+class SupraInstallationService implements SupraInstallationServiceInterface
 {
     public function __construct(
         private readonly SetupService $setup,
@@ -19,7 +20,7 @@ final class SupraInstallationService implements SupraInstallationServiceInterfac
 
         if (! $result['success']) {
             $error = $result['error'] ?? 'Unknown error';
-            throw new \RuntimeException("Installation failed: {$error}");
+            throw new RuntimeException("Installation failed: {$error}");
         }
     }
 
@@ -29,7 +30,7 @@ final class SupraInstallationService implements SupraInstallationServiceInterfac
 
         if (! $result['success']) {
             $error = $result['error'] ?? 'Unknown error';
-            throw new \RuntimeException("Uninstallation failed: {$error}");
+            throw new RuntimeException("Uninstallation failed: {$error}");
         }
     }
 

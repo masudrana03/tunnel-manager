@@ -9,7 +9,7 @@ use App\Models\AppSetting;
 use RuntimeException;
 use Symfony\Component\Process\Process;
 
-final class NodeService implements NodeServiceInterface
+class NodeService implements NodeServiceInterface
 {
     public function isInstalled(): bool
     {

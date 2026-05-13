@@ -10,6 +10,7 @@ use App\Services\Native\SupraConfigRepository;
 use App\Services\Native\SystemService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 final class PhpFpmServiceTest extends TestCase
 {
@@ -97,7 +98,7 @@ final class PhpFpmServiceTest extends TestCase
     {
         $this->system->method('unitExists')->with('php7.4-fpm')->willReturn(false);
 
-        $this->expectException(\RuntimeException::class);
+        $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('not installed');
 
         $this->service->install('7.4');
@@ -110,7 +111,7 @@ final class PhpFpmServiceTest extends TestCase
             ['php8.4-fpm', false],
         ]);
 
-        $this->expectException(\RuntimeException::class);
+        $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('not installed');
 
         $this->service->switchVersion('8.4');
@@ -123,7 +124,7 @@ final class PhpFpmServiceTest extends TestCase
         $this->system->method('isActive')->willReturn(true);
 
         // writePoolConfig uses sudo exec — will fail in test env
-        $this->expectException(\RuntimeException::class);
+        $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Failed to write FPM pool config');
 
         $this->service->switchVersion('8.3');

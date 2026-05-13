@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Contracts\ValetSiteServiceInterface;
+use App\Contracts\SupraSiteServiceInterface;
 use App\Http\Requests\LinkSiteRequest;
 use Exception;
 use Illuminate\Http\RedirectResponse;
@@ -15,7 +15,7 @@ use Inertia\Response;
 final class SupraSiteController extends Controller
 {
     public function __construct(
-        private readonly ValetSiteServiceInterface $siteService,
+        private readonly SupraSiteServiceInterface $siteService,
     ) {}
 
     /**

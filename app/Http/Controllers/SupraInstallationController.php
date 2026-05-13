@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Contracts\ValetInstallationServiceInterface;
+use App\Contracts\SupraInstallationServiceInterface;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -14,7 +14,7 @@ use Inertia\Response;
 final class SupraInstallationController extends Controller
 {
     public function __construct(
-        private readonly ValetInstallationServiceInterface $installer,
+        private readonly SupraInstallationServiceInterface $installer,
     ) {}
 
     /**

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Contracts\ValetServiceInterface;
+use App\Contracts\SupraServiceInterface;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -16,7 +16,7 @@ use RuntimeException;
 final class SupraController extends Controller
 {
     public function __construct(
-        private readonly ValetServiceInterface $valet,
+        private readonly SupraServiceInterface $supra,
     ) {}
 
     /**
@@ -24,12 +24,12 @@ final class SupraController extends Controller
      */
     public function dashboard(): Response
     {
-        $serviceStatus = $this->valet->getServiceStatus();
+        $serviceStatus = $this->supra->getServiceStatus();
 
         return Inertia::render('supra/dashboard', [
-            'isInstalled' => $this->valet->isInstalled(),
-            'version' => $this->valet->getVersion(),
-            'domain' => $this->valet->domain(),
+            'isInstalled' => $this->supra->isInstalled(),
+            'version' => $this->supra->getVersion(),
+            'domain' => $this->supra->domain(),
             'services' => array_values($serviceStatus),
         ]);
     }
@@ -39,12 +39,12 @@ final class SupraController extends Controller
      */
     public function status(): JsonResponse
     {
-        $serviceStatus = $this->valet->getServiceStatus();
+        $serviceStatus = $this->supra->getServiceStatus();
 
         return response()->json([
-            'isInstalled' => $this->valet->isInstalled(),
-            'version' => $this->valet->getVersion(),
-            'domain' => $this->valet->domain(),
+            'isInstalled' => $this->supra->isInstalled(),
+            'version' => $this->supra->getVersion(),
+            'domain' => $this->supra->domain(),
             'services' => array_values($serviceStatus),
         ]);
     }
@@ -55,7 +55,7 @@ final class SupraController extends Controller
     public function start(Request $request): RedirectResponse
     {
         try {
-            $this->valet->startDaemons();
+            $this->supra->startDaemons();
 
             return redirect()->back()->with('success', 'Valet services started successfully.');
         } catch (Exception $e) {
@@ -69,7 +69,7 @@ final class SupraController extends Controller
     public function stop(Request $request): RedirectResponse
     {
         try {
-            $this->valet->stopDaemons();
+            $this->supra->stopDaemons();
 
             return redirect()->back()->with('success', 'Valet services stopped successfully.');
         } catch (Exception $e) {
@@ -83,7 +83,7 @@ final class SupraController extends Controller
     public function restart(Request $request): RedirectResponse
     {
         try {
-            $this->valet->restartDaemons();
+            $this->supra->restartDaemons();
 
             return redirect()->back()->with('success', 'Valet services restarted successfully.');
         } catch (Exception $e) {
@@ -97,7 +97,7 @@ final class SupraController extends Controller
     public function driverInfo(): JsonResponse
     {
         try {
-            $info = $this->valet->getDriverInfo();
+            $info = $this->supra->getDriverInfo();
 
             return response()->json($info);
         } catch (RuntimeException $e) {
@@ -111,7 +111,7 @@ final class SupraController extends Controller
     public function update(): JsonResponse
     {
         try {
-            $this->valet->update();
+            $this->supra->update();
 
             return response()->json(['message' => 'Valet updated successfully']);
         } catch (RuntimeException $e) {
@@ -125,9 +125,9 @@ final class SupraController extends Controller
     public function checkUpdate(): JsonResponse
     {
         try {
-            $current = $this->valet->getVersion();
-            $latest = $this->valet->getLatestVersion();
-            $isLatest = $this->valet->isLatest();
+            $current = $this->supra->getVersion();
+            $latest = $this->supra->getLatestVersion();
+            $isLatest = $this->supra->isLatest();
 
             return response()->json([
                 'current' => $current,

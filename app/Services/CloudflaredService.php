@@ -12,7 +12,7 @@ use App\Models\TunnelConfig;
 use RuntimeException;
 use Symfony\Component\Process\Process;
 
-final class CloudflaredService implements CloudflaredServiceInterface
+class CloudflaredService implements CloudflaredServiceInterface
 {
     /**
      * Check if cloudflared is installed on the system.

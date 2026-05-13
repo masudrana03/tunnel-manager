@@ -10,6 +10,7 @@ use App\Services\Native\SiteLinkService;
 use App\Services\Native\SupraConfigRepository;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 final class SiteLinkServiceTest extends TestCase
 {
@@ -96,7 +97,7 @@ final class SiteLinkServiceTest extends TestCase
         $this->fs->method('isLink')->with($linkPath)->willReturn(true);
         $this->fs->method('readLink')->with($linkPath)->willReturn('/home/test/projects/oldapp');
 
-        $this->expectException(\RuntimeException::class);
+        $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('already linked');
 
         $this->service->link($path, $name);

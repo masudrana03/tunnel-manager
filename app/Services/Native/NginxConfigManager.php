@@ -127,8 +127,8 @@ class NginxConfigManager
     /**
      * Create a site configuration file.
      *
-     * @param string               $siteName Site name (e.g., "myapp")
-     * @param array<string, mixed> $params   Template parameters
+     * @param  string  $siteName  Site name (e.g., "myapp")
+     * @param  array<string, mixed>  $params  Template parameters
      */
     public function createSite(string $siteName, array $params = []): string
     {
@@ -248,7 +248,7 @@ class NginxConfigManager
         }
 
         $command = sprintf(
-            'sudo openssl req -x509 -nodes -days 365 -newkey rsa:2048 ' .
+            'sudo openssl req -x509 -nodes -days 365 -newkey rsa:2048 '.
             '-keyout %s -out %s -subj "/CN=%s" 2>&1',
             escapeshellarg($keyPath),
             escapeshellarg($certPath),
@@ -351,7 +351,7 @@ class NginxConfigManager
     /**
      * Build a basic nginx site config from parameters.
      *
-     * @param array<string, mixed> $params
+     * @param  array<string, mixed>  $params
      */
     private function buildSiteConfig(string $siteName, array $params): string
     {

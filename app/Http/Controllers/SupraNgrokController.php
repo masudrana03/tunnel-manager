@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Contracts\ValetNgrokServiceInterface;
+use App\Contracts\SupraNgrokServiceInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -14,7 +14,7 @@ use RuntimeException;
 final class SupraNgrokController
 {
     public function __construct(
-        private readonly ValetNgrokServiceInterface $ngrokService,
+        private readonly SupraNgrokServiceInterface $ngrokService,
     ) {}
 
     /**

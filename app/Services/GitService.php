@@ -12,7 +12,7 @@ use RecursiveIteratorIterator;
 use RuntimeException;
 use Symfony\Component\Process\Process;
 
-final class GitService implements GitServiceInterface
+class GitService implements GitServiceInterface
 {
     private const SSH_DIR = '%s/.ssh';
 

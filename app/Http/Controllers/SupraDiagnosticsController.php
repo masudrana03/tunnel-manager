@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Contracts\ValetServiceInterface;
+use App\Contracts\SupraServiceInterface;
 use Inertia\Inertia;
 use Inertia\Response;
 
 final class SupraDiagnosticsController extends Controller
 {
     public function __construct(
-        private readonly ValetServiceInterface $valet,
+        private readonly SupraServiceInterface $supra,
     ) {}
 
     /**
@@ -19,12 +19,12 @@ final class SupraDiagnosticsController extends Controller
      */
     public function index(): Response
     {
-        $diagnostics = $this->valet->runDiagnostics();
+        $diagnostics = $this->supra->runDiagnostics();
 
         return Inertia::render('supra/diagnostics', [
             'diagnostics' => $diagnostics,
-            'isInstalled' => $this->valet->isInstalled(),
-            'version' => $this->valet->getVersion(),
+            'isInstalled' => $this->supra->isInstalled(),
+            'version' => $this->supra->getVersion(),
         ]);
     }
 
@@ -33,12 +33,12 @@ final class SupraDiagnosticsController extends Controller
      */
     public function run(): \Illuminate\Http\JsonResponse
     {
-        $diagnostics = $this->valet->runDiagnostics();
+        $diagnostics = $this->supra->runDiagnostics();
 
         return response()->json([
             'diagnostics' => $diagnostics,
-            'isInstalled' => $this->valet->isInstalled(),
-            'version' => $this->valet->getVersion(),
+            'isInstalled' => $this->supra->isInstalled(),
+            'version' => $this->supra->getVersion(),
         ]);
     }
 }

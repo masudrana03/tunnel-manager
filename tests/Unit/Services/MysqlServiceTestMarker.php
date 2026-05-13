@@ -6,6 +6,7 @@ namespace Tests\Unit\Services;
 
 /**
  * MysqlService unit tests are in Feature suite because they depend on Eloquent.
+ *
  * @see \Tests\Feature\Services\MysqlServiceTest
  */
 final class MysqlServiceTestMarker extends \PHPUnit\Framework\TestCase

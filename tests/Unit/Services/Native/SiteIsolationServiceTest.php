@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Services\Native;
 
+use App\Services\Native\FileSystemHelper;
 use App\Services\Native\NginxConfigManager;
 use App\Services\Native\SiteIsolationService;
 use App\Services\Native\SupraConfigRepository;
 use App\Services\Native\SystemService;
-use App\Services\Native\FileSystemHelper;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 final class SiteIsolationServiceTest extends TestCase
 {
@@ -73,7 +74,7 @@ final class SiteIsolationServiceTest extends TestCase
 
         $this->system->method('unitExists')->with('php7.4-fpm')->willReturn(false);
 
-        $this->expectException(\RuntimeException::class);
+        $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('not installed');
 
         $this->service->isolate('myapp.test', '7.4');

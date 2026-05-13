@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Contracts\ValetProxyServiceInterface;
+use App\Contracts\SupraProxyServiceInterface;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -15,7 +15,7 @@ use Inertia\Response;
 final class SupraProxyController extends Controller
 {
     public function __construct(
-        private readonly ValetProxyServiceInterface $proxyService,
+        private readonly SupraProxyServiceInterface $proxyService,
     ) {}
 
     /**

@@ -7,7 +7,7 @@ namespace App\Services;
 use App\Contracts\SupraProxyCommandServiceInterface;
 use App\Services\Native\CommandService;
 
-final class SupraProxyCommandService implements SupraProxyCommandServiceInterface
+class SupraProxyCommandService implements SupraProxyCommandServiceInterface
 {
     public function __construct(
         private readonly CommandService $command,

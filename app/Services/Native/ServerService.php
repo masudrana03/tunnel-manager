@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Services\Native;
 
-use RuntimeException;
-
 class ServerService
 {
     private const SERVICES = ['nginx', 'php-fpm', 'dnsmasq'];
@@ -49,7 +47,9 @@ class ServerService
         $phpVersion = $this->config->getPhpVersion() ?? '8.3';
         $phpFpmService = "php{$phpVersion}-fpm";
 
-        $services = ['nginx', $phpFpmService, 'dnsmasq'];
+        // dnsmasq is intentionally excluded — it must keep running so system
+        // DNS (127.0.0.1) continues to resolve after TM stops.
+        $services = ['nginx', $phpFpmService];
 
         foreach ($services as $service) {
             $results[$service] = $this->system->stop($service);
@@ -58,6 +58,7 @@ class ServerService
         return [
             'stopped' => ! in_array(false, $results, true),
             'services' => $results,
+            'note' => 'dnsmasq kept running for DNS resolution',
         ];
     }
 
@@ -310,7 +311,7 @@ class ServerService
                 "{$logPath}/nginx-error.log",
             ],
             default => [
-                "/var/log/php-fpm/error.log",
+                '/var/log/php-fpm/error.log',
                 "/var/log/php{$this->config->getPhpVersion()}-fpm.log",
             ],
             'dnsmasq' => [
