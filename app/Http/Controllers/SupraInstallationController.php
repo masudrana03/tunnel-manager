@@ -7,7 +7,6 @@ namespace App\Http\Controllers;
 use App\Contracts\SupraInstallationServiceInterface;
 use Exception;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -30,16 +29,16 @@ final class SupraInstallationController extends Controller
     }
 
     /**
-     * Install Valet Linux+.
+     * Install Supra.
      */
-    public function install(Request $request): JsonResponse
+    public function install(): JsonResponse
     {
         try {
             $this->installer->install();
 
             return response()->json([
                 'success' => true,
-                'message' => 'Valet Linux+ installed successfully.',
+                'message' => 'Supra installed successfully.',
             ]);
         } catch (Exception $e) {
             return response()->json([
@@ -50,16 +49,16 @@ final class SupraInstallationController extends Controller
     }
 
     /**
-     * Uninstall Valet Linux+.
+     * Uninstall Supra.
      */
-    public function uninstall(Request $request): JsonResponse
+    public function uninstall(): JsonResponse
     {
         try {
             $this->installer->uninstall();
 
             return response()->json([
                 'success' => true,
-                'message' => 'Valet Linux+ uninstalled successfully.',
+                'message' => 'Supra uninstalled successfully.',
             ]);
         } catch (Exception $e) {
             return response()->json([
@@ -70,16 +69,16 @@ final class SupraInstallationController extends Controller
     }
 
     /**
-     * Reinstall Valet Linux+.
+     * Reinstall Supra.
      */
-    public function reinstall(Request $request): JsonResponse
+    public function reinstall(): JsonResponse
     {
         try {
             $this->installer->reinstall();
 
             return response()->json([
                 'success' => true,
-                'message' => 'Valet Linux+ reinstalled successfully.',
+                'message' => 'Supra reinstalled successfully.',
             ]);
         } catch (Exception $e) {
             return response()->json([

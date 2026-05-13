@@ -9,6 +9,7 @@ use App\Enums\TunnelStatus;
 use App\Models\Project;
 use App\Models\TunnelSession;
 use Illuminate\Support\Carbon;
+use Throwable;
 
 final class AutoStartAction
 {
@@ -28,14 +29,18 @@ final class AutoStartAction
             ->get();
 
         foreach ($projects as $project) {
-            $pid = $this->cloudflared->start($project);
+            try {
+                $pid = $this->cloudflared->start($project);
 
-            TunnelSession::query()->create([
-                'project_id' => $project->id,
-                'pid' => $pid,
-                'status' => TunnelStatus::Running->value,
-                'started_at' => Carbon::now(),
-            ]);
+                TunnelSession::query()->create([
+                    'project_id' => $project->id,
+                    'pid' => $pid,
+                    'status' => TunnelStatus::Running->value,
+                    'started_at' => Carbon::now(),
+                ]);
+            } catch (Throwable) {
+                // Continue with next project if one fails to start
+            }
         }
     }
 }

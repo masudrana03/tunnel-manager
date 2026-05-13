@@ -8,6 +8,7 @@ use App\Actions\SwitchProjectAction;
 use App\Contracts\CloudflaredServiceInterface;
 use App\Models\Project;
 use App\Models\TunnelConfig;
+use Exception;
 use Illuminate\Http\JsonResponse;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -39,7 +40,11 @@ final class TunnelConfigController extends Controller
             return response()->json(['status' => 'already_running'], 409);
         }
 
-        $pid = $this->cloudflared->startTunnel($config);
+        try {
+            $pid = $this->cloudflared->startTunnel($config);
+        } catch (Exception $e) {
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 500);
+        }
 
         $config->update([
             'is_active' => true,

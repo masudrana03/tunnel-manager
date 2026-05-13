@@ -54,6 +54,8 @@ final class NodeVersionController extends Controller
 
     public function destroy(string $version): JsonResponse
     {
+        abort_unless(preg_match('/^[0-9.]+$/', $version), 422, 'Invalid version');
+
         try {
             $this->node->uninstallVersion($version);
 

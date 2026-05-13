@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services\Native;
 
+use App\Services\SupraLoggerService;
+
 class ServerService
 {
     private const SERVICES = ['nginx', 'php-fpm', 'dnsmasq'];
@@ -15,6 +17,7 @@ class ServerService
         private readonly NginxConfigManager $nginx,
         private readonly DnsMasqService $dns,
         private readonly PhpFpmService $phpFpm,
+        private readonly SupraLoggerService $logger,
     ) {}
 
     /**
@@ -32,10 +35,16 @@ class ServerService
             $results[$service] = $this->system->start($service);
         }
 
-        return [
+        $result = [
             'started' => ! in_array(false, $results, true),
             'services' => $results,
         ];
+
+        if ($result['started']) {
+            $this->logger->serviceStarted('supra-services');
+        }
+
+        return $result;
     }
 
     /**
@@ -55,11 +64,17 @@ class ServerService
             $results[$service] = $this->system->stop($service);
         }
 
-        return [
+        $result = [
             'stopped' => ! in_array(false, $results, true),
             'services' => $results,
             'note' => 'dnsmasq kept running for DNS resolution',
         ];
+
+        if ($result['stopped']) {
+            $this->logger->serviceStopped('supra-services');
+        }
+
+        return $result;
     }
 
     /**
@@ -77,10 +92,16 @@ class ServerService
             $results[$service] = $this->system->restart($service);
         }
 
-        return [
+        $result = [
             'restarted' => ! in_array(false, $results, true),
             'services' => $results,
         ];
+
+        if ($result['restarted']) {
+            $this->logger->serviceStarted('supra-services');
+        }
+
+        return $result;
     }
 
     /**
@@ -165,12 +186,12 @@ class ServerService
         $healthy = true;
 
         // 1. Check config exists
-        $configExists = $this->fs->exists($this->config->configFilePath());
+        $configExists = $this->fs->exists($this->config->configPath());
         $checks['config'] = [
             'status' => $configExists ? 'pass' : 'fail',
             'message' => $configExists
-                ? 'Config file exists at '.$this->config->configFilePath()
-                : 'Config file missing at '.$this->config->configFilePath(),
+                ? 'Config file exists at '.$this->config->configPath()
+                : 'Config file missing at '.$this->config->configPath(),
         ];
         if (! $configExists) {
             $healthy = false;
@@ -243,6 +264,10 @@ class ServerService
                 ? "PHP version set to {$phpVersion}"
                 : 'PHP version not configured (defaulting to 8.3)',
         ];
+
+        foreach ($checks as $checkName => $info) {
+            $this->logger->diagnosticRun($checkName, $info['status'], $info['message']);
+        }
 
         return [
             'healthy' => $healthy,

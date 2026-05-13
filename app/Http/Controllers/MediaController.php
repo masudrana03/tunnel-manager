@@ -66,7 +66,8 @@ final class MediaController extends Controller
 
         // Parse data URI: data:<mime>;base64,<data>
         [$header, $encoded] = explode(',', $dataUri, 2);
-        $contentType = mb_substr($header, 5, mb_strpos($header, ';') - 5);
+        $semiPos = mb_strpos($header, ';');
+        $contentType = $semiPos !== false ? mb_substr($header, 5, $semiPos - 5) : 'application/octet-stream';
         $binary = base64_decode($encoded, true);
 
         return response($binary !== false ? $binary : '', 200, [
@@ -80,10 +81,12 @@ final class MediaController extends Controller
         $request->validate(['path' => 'required|string']);
 
         $path = $request->input('path');
+        $realPath = realpath($path);
+        $mediaBase = realpath(storage_path('app/media'));
 
-        abort_unless(file_exists($path), 404);
+        abort_unless($realPath !== false && $mediaBase !== false && str_starts_with($realPath, $mediaBase), 403, 'Path not allowed');
 
-        return response()->file($path, ['Cache-Control' => 'public, max-age=3600']);
+        return response()->file($realPath, ['Cache-Control' => 'public, max-age=3600']);
     }
 
     /**

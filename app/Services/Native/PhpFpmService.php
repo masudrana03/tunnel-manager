@@ -247,7 +247,7 @@ class PhpFpmService
     private function ensureSocketLink(string $version): void
     {
         $socketPath = $this->socketPath($version);
-        $linkPath = $this->config->getPath().'/'.$this->socketFileName($version);
+        $linkPath = $this->config->configDir().'/'.$this->socketFileName($version);
 
         // Only create link if socket exists
         if (file_exists($socketPath)) {

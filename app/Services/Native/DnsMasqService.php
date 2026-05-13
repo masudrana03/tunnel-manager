@@ -109,6 +109,10 @@ class DnsMasqService
 
         $content = file_get_contents(self::DNSMASQ_CONF);
 
+        if ($content === false) {
+            return null;
+        }
+
         if (preg_match('/address=\/\.\*?\.([^\/]+)\/127\.0\.0\.1/', $content, $matches)) {
             return $matches[1];
         }
@@ -149,13 +153,18 @@ class DnsMasqService
         $tmpFile = sys_get_temp_dir().'/supra-dnsmasq-'.uniqid();
         file_put_contents($tmpFile, $content);
 
-        exec("sudo cp {$tmpFile} {$path} 2>&1", $output, $exitCode);
-        unlink($tmpFile);
+        try {
+            exec("sudo cp {$tmpFile} {$path} 2>&1", $output, $exitCode);
 
-        if ($exitCode !== 0) {
-            throw new RuntimeException(
-                "Failed to write dnsmasq config to {$path}: ".implode("\n", $output)
-            );
+            if ($exitCode !== 0) {
+                throw new RuntimeException(
+                    "Failed to write dnsmasq config to {$path}: ".implode("\n", $output)
+                );
+            }
+        } finally {
+            if (file_exists($tmpFile)) {
+                unlink($tmpFile);
+            }
         }
     }
 

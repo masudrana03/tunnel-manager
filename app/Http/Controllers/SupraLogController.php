@@ -73,6 +73,15 @@ final class SupraLogController extends Controller
             }
 
             $fileSize = filesize($logPath);
+
+            if ($fileSize === false) {
+                echo "data: Unable to read log file size\n\n";
+                ob_flush();
+                flush();
+
+                return;
+            }
+
             $file = fopen($logPath, 'r');
 
             if ($file === false) {
@@ -93,7 +102,7 @@ final class SupraLogController extends Controller
                 clearstatcache(true, $logPath);
                 $currentSize = filesize($logPath);
 
-                if ($currentSize > $lastSize) {
+                if ($currentSize !== false && $currentSize > $lastSize) {
                     fseek($file, (int) $lastSize);
 
                     while ($line = fgets($file)) {

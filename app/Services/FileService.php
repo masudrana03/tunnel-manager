@@ -22,6 +22,10 @@ class FileService implements FileServiceInterface
         $items = [];
         $files = scandir($path);
 
+        if ($files === false) {
+            return [];
+        }
+
         foreach ($files as $file) {
             if ($file === '.' || $file === '..') {
                 continue;
@@ -92,6 +96,11 @@ class FileService implements FileServiceInterface
         }
 
         $files = scandir($path);
+
+        if ($files === false) {
+            return [];
+        }
+
         $groups = [];
 
         foreach ($files as $file) {
@@ -141,6 +150,11 @@ class FileService implements FileServiceInterface
         }
 
         $files = scandir($path);
+
+        if ($files === false) {
+            return [];
+        }
+
         $groups = [];
 
         foreach ($files as $file) {
@@ -195,6 +209,11 @@ class FileService implements FileServiceInterface
         }
 
         $files = scandir($path);
+
+        if ($files === false) {
+            return [];
+        }
+
         $groups = [];
 
         foreach ($files as $file) {
@@ -251,6 +270,11 @@ class FileService implements FileServiceInterface
         }
 
         $files = scandir($path);
+
+        if ($files === false) {
+            return ['total_files' => 0, 'total_size' => 0, 'file_types' => []];
+        }
+
         $totalFiles = 0;
         $totalSize = 0;
         $fileTypes = [];
@@ -267,7 +291,8 @@ class FileService implements FileServiceInterface
             }
 
             $totalFiles++;
-            $totalSize += filesize($fullPath);
+            $size = filesize($fullPath);
+            $totalSize += $size !== false ? $size : 0;
 
             $type = $this->getFileType($file);
             $fileTypes[$type] = ($fileTypes[$type] ?? 0) + 1;

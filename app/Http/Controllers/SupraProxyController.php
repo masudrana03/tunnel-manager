@@ -63,7 +63,7 @@ final class SupraProxyController extends Controller
     public function unproxy(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'name' => ['required', 'string'],
+            'name' => ['required', 'string', 'min:2', 'max:255', 'regex:/^[a-z0-9-]+$/'],
         ]);
 
         try {
@@ -81,7 +81,7 @@ final class SupraProxyController extends Controller
     public function secure(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'name' => ['required', 'string'],
+            'name' => ['required', 'string', 'min:2', 'max:255', 'regex:/^[a-z0-9-]+$/'],
         ]);
 
         try {
@@ -99,7 +99,7 @@ final class SupraProxyController extends Controller
     public function unsecure(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'name' => ['required', 'string'],
+            'name' => ['required', 'string', 'min:2', 'max:255', 'regex:/^[a-z0-9-]+$/'],
         ]);
 
         try {

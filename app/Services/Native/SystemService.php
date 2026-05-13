@@ -11,7 +11,7 @@ class SystemService
      */
     public function start(string $service): bool
     {
-        return $this->run("systemctl start {$service}");
+        return $this->run('systemctl start '.escapeshellarg($service));
     }
 
     /**
@@ -19,7 +19,7 @@ class SystemService
      */
     public function stop(string $service): bool
     {
-        return $this->run("systemctl stop {$service}");
+        return $this->run('systemctl stop '.escapeshellarg($service));
     }
 
     /**
@@ -27,7 +27,7 @@ class SystemService
      */
     public function restart(string $service): bool
     {
-        return $this->run("systemctl restart {$service}");
+        return $this->run('systemctl restart '.escapeshellarg($service));
     }
 
     /**
@@ -35,7 +35,7 @@ class SystemService
      */
     public function reload(string $service): bool
     {
-        return $this->run("systemctl reload {$service}");
+        return $this->run('systemctl reload '.escapeshellarg($service));
     }
 
     /**
@@ -43,7 +43,7 @@ class SystemService
      */
     public function enable(string $service): bool
     {
-        return $this->run("systemctl enable {$service}");
+        return $this->run('systemctl enable '.escapeshellarg($service));
     }
 
     /**
@@ -51,7 +51,7 @@ class SystemService
      */
     public function disable(string $service): bool
     {
-        return $this->run("systemctl disable {$service}");
+        return $this->run('systemctl disable '.escapeshellarg($service));
     }
 
     /**
@@ -59,7 +59,7 @@ class SystemService
      */
     public function isActive(string $service): bool
     {
-        $output = $this->runOutput("systemctl is-active {$service}");
+        $output = $this->runOutput('systemctl is-active '.escapeshellarg($service));
 
         return trim($output) === 'active';
     }
@@ -69,7 +69,7 @@ class SystemService
      */
     public function isEnabled(string $service): bool
     {
-        $output = $this->runOutput("systemctl is-enabled {$service}");
+        $output = $this->runOutput('systemctl is-enabled '.escapeshellarg($service));
 
         return trim($output) === 'enabled';
     }
@@ -83,7 +83,7 @@ class SystemService
     {
         $active = $this->isActive($service);
         $enabled = $this->isEnabled($service);
-        $statusText = $this->runOutput("systemctl status {$service} --no-pager -l 2>/dev/null");
+        $statusText = $this->runOutput('systemctl status '.escapeshellarg($service).' --no-pager -l 2>/dev/null');
 
         return [
             'active' => $active,
@@ -97,7 +97,7 @@ class SystemService
      */
     public function getPid(string $service): ?int
     {
-        $output = $this->runOutput("systemctl show {$service} --property=MainPID --value 2>/dev/null");
+        $output = $this->runOutput('systemctl show '.escapeshellarg($service).' --property=MainPID --value 2>/dev/null');
         $pid = (int) trim($output);
 
         return $pid > 0 ? $pid : null;
@@ -108,7 +108,7 @@ class SystemService
      */
     public function getMemoryUsage(string $service): ?int
     {
-        $output = $this->runOutput("systemctl show {$service} --property=MemoryCurrent --value 2>/dev/null");
+        $output = $this->runOutput('systemctl show '.escapeshellarg($service).' --property=MemoryCurrent --value 2>/dev/null');
         $memory = (int) trim($output);
 
         return $memory > 0 ? $memory : null;
@@ -157,9 +157,9 @@ class SystemService
      */
     public function unitExists(string $service): bool
     {
-        $output = $this->runOutput("systemctl list-unit-files {$service} --no-pager 2>/dev/null");
+        exec('sudo systemctl list-unit-files '.escapeshellarg($service).' --no-pager 2>/dev/null', $output, $exitCode);
 
-        return ! empty(trim($output)) && ! str_contains($output, 'no files');
+        return $exitCode === 0;
     }
 
     /**
@@ -167,7 +167,7 @@ class SystemService
      */
     public function getExecutable(string $service): ?string
     {
-        $output = $this->runOutput("systemctl show {$service} --property=ExecStart --value 2>/dev/null");
+        $output = $this->runOutput('systemctl show '.escapeshellarg($service).' --property=ExecStart --value 2>/dev/null');
         $output = trim($output);
 
         if (empty($output)) {

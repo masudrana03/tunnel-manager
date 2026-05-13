@@ -98,7 +98,7 @@ final class AppController extends Controller
                 'initials' => 'PHP',
                 'color' => 'indigo',
                 'category' => 'Runtime',
-                'description' => 'Manage multiple PHP versions via Valet.',
+                'description' => 'Manage multiple PHP versions.',
                 'installed' => $this->phpVersionService->getInstalledVersions() !== [],
                 'url' => '/apps/php',
                 'installUrl' => null,

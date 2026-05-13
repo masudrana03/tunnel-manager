@@ -21,7 +21,7 @@ class NginxConfigManager
      */
     public function isInstalled(): bool
     {
-        $output = '';
+        $output = [];
         exec('which nginx 2>/dev/null', $output);
 
         return ! empty($output);
@@ -32,7 +32,7 @@ class NginxConfigManager
      */
     public function version(): ?string
     {
-        $output = '';
+        $output = [];
         exec('nginx -v 2>&1', $output);
         $line = implode("\n", $output);
 
@@ -48,7 +48,7 @@ class NginxConfigManager
      */
     public function binaryPath(): ?string
     {
-        $output = '';
+        $output = [];
         exec('which nginx 2>/dev/null', $output);
 
         return $output[0] ?? null;
@@ -63,7 +63,7 @@ class NginxConfigManager
      */
     public function testConfig(): array
     {
-        $output = '';
+        $output = [];
         exec('sudo nginx -t 2>&1', $output, $exitCode);
 
         return [
@@ -326,6 +326,11 @@ class NginxConfigManager
 
         // Write via sudo
         $tmpFile = tempnam(sys_get_temp_dir(), 'nginx_');
+
+        if ($tmpFile === false) {
+            throw new RuntimeException('Failed to create temporary file for nginx config patch');
+        }
+
         file_put_contents($tmpFile, $content);
 
         exec("sudo cp {$tmpFile} {$nginxConf} 2>&1", $output, $exitCode);
@@ -365,38 +370,45 @@ class NginxConfigManager
 
         $config = '';
 
+        $logPath = $this->config->logPath();
+
         // HTTP block
         $config .= "server {\n";
         $config .= "    listen {$port};\n";
-        $config .= "    server_name {$domain};\n";
-        $config .= "    root {$root};\n";
-        $config .= '    index '.implode(' ', $index).";\n\n";
+        $config .= "    server_name {$domain};\n\n";
 
-        // Logging
-        $logPath = $this->config->logPath();
-        $config .= "    access_log {$logPath}/{$siteName}-access.log;\n";
-        $config .= "    error_log {$logPath}/{$siteName}-error.log;\n\n";
+        if ($https) {
+            // Redirect HTTP → HTTPS
+            $config .= "    return 301 https://\$host\$request_uri;\n";
+        } else {
+            $config .= "    root {$root};\n";
+            $config .= '    index '.implode(' ', $index).";\n\n";
 
-        // Location blocks
-        $config .= "    location / {\n";
-        $config .= "        try_files \$uri \$uri/ /index.php?\$query_string;\n";
-        $config .= "    }\n\n";
+            // Logging
+            $config .= "    access_log {$logPath}/{$siteName}-access.log;\n";
+            $config .= "    error_log {$logPath}/{$siteName}-error.log;\n\n";
 
-        // PHP
-        $config .= "    location ~ \\.php\$ {\n";
-        $config .= "        fastcgi_pass unix:/run/php/php{$phpVersion}-fpm.sock;\n";
-        $config .= "        fastcgi_param SCRIPT_FILENAME \$document_root\$fastcgi_script_name;\n";
-        $config .= "        include fastcgi_params;\n";
-        $config .= "    }\n\n";
+            // Location blocks
+            $config .= "    location / {\n";
+            $config .= "        try_files \$uri \$uri/ /index.php?\$query_string;\n";
+            $config .= "    }\n\n";
 
-        // Static files
-        $config .= "    location ~ /\\.ht {\n";
-        $config .= "        deny all;\n";
-        $config .= "    }\n";
+            // PHP
+            $config .= "    location ~ \\.php\$ {\n";
+            $config .= "        fastcgi_pass unix:/run/php/php{$phpVersion}-fpm.sock;\n";
+            $config .= "        fastcgi_param SCRIPT_FILENAME \$document_root\$fastcgi_script_name;\n";
+            $config .= "        include fastcgi_params;\n";
+            $config .= "    }\n\n";
+
+            // Static files
+            $config .= "    location ~ /\\.ht {\n";
+            $config .= "        deny all;\n";
+            $config .= "    }\n";
+        }
 
         $config .= "}\n";
 
-        // HTTPS block
+        // HTTPS block — serves actual content
         if ($https) {
             $certPath = $this->certificatesPath()."/{$domain}.crt";
             $keyPath = $this->certificatesPath()."/{$domain}.key";
@@ -406,8 +418,29 @@ class NginxConfigManager
             $config .= "    server_name {$domain};\n\n";
             $config .= "    ssl_certificate {$certPath};\n";
             $config .= "    ssl_certificate_key {$keyPath};\n\n";
-            $config .= "    # Redirect to HTTP for local dev\n";
-            $config .= "    return 301 http://\$host\$request_uri;\n";
+            $config .= "    root {$root};\n";
+            $config .= '    index '.implode(' ', $index).";\n\n";
+
+            // Logging
+            $config .= "    access_log {$logPath}/{$siteName}-access.log;\n";
+            $config .= "    error_log {$logPath}/{$siteName}-error.log;\n\n";
+
+            // Location blocks
+            $config .= "    location / {\n";
+            $config .= "        try_files \$uri \$uri/ /index.php?\$query_string;\n";
+            $config .= "    }\n\n";
+
+            // PHP
+            $config .= "    location ~ \\.php\$ {\n";
+            $config .= "        fastcgi_pass unix:/run/php/php{$phpVersion}-fpm.sock;\n";
+            $config .= "        fastcgi_param SCRIPT_FILENAME \$document_root\$fastcgi_script_name;\n";
+            $config .= "        include fastcgi_params;\n";
+            $config .= "    }\n\n";
+
+            // Static files
+            $config .= "    location ~ /\\.ht {\n";
+            $config .= "        deny all;\n";
+            $config .= "    }\n";
             $config .= "}\n";
         }
 

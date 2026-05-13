@@ -54,6 +54,9 @@ final class MysqlUserController extends Controller
 
     public function destroy(string $username, string $host): JsonResponse
     {
+        abort_unless(preg_match('/^[a-zA-Z0-9_.%-]+$/', $username), 422, 'Invalid username');
+        abort_unless(preg_match('/^[a-zA-Z0-9_.%-]+$/', $host), 422, 'Invalid host');
+
         try {
             $this->mysql->dropUser($username, $host);
 
@@ -65,6 +68,9 @@ final class MysqlUserController extends Controller
 
     public function grants(string $username, string $host): JsonResponse
     {
+        abort_unless(preg_match('/^[a-zA-Z0-9_.%-]+$/', $username), 422, 'Invalid username');
+        abort_unless(preg_match('/^[a-zA-Z0-9_.%-]+$/', $host), 422, 'Invalid host');
+
         try {
             $grants = $this->mysql->showGrants($username, $host);
 
@@ -76,6 +82,9 @@ final class MysqlUserController extends Controller
 
     public function grant(MysqlGrantRequest $request, string $username, string $host): JsonResponse
     {
+        abort_unless(preg_match('/^[a-zA-Z0-9_.%-]+$/', $username), 422, 'Invalid username');
+        abort_unless(preg_match('/^[a-zA-Z0-9_.%-]+$/', $host), 422, 'Invalid host');
+
         $data = $request->validated();
         $privileges = implode(', ', $data['privileges']);
         $table = $data['table'] ?? '*';
@@ -91,6 +100,9 @@ final class MysqlUserController extends Controller
 
     public function revoke(MysqlGrantRequest $request, string $username, string $host): JsonResponse
     {
+        abort_unless(preg_match('/^[a-zA-Z0-9_.%-]+$/', $username), 422, 'Invalid username');
+        abort_unless(preg_match('/^[a-zA-Z0-9_.%-]+$/', $host), 422, 'Invalid host');
+
         $data = $request->validated();
         $privileges = implode(', ', $data['privileges']);
         $table = $data['table'] ?? '*';

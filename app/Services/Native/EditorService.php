@@ -30,7 +30,7 @@ class EditorService
 
         $process = new Process([$command, $path]);
         $process->setTimeout(10);
-        $process->run();
+        $process->start();
 
         if (! $process->isSuccessful()) {
             throw new RuntimeException(

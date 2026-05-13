@@ -6,7 +6,7 @@ namespace App\Services;
 
 use App\Contracts\SupraProxyServiceInterface;
 use App\Services\Native\ProxyService;
-use RuntimeException;
+use BadMethodCallException;
 
 class SupraProxyService implements SupraProxyServiceInterface
 {
@@ -42,11 +42,11 @@ class SupraProxyService implements SupraProxyServiceInterface
 
     public function secureProxy(string $name): void
     {
-        throw new RuntimeException('Certificate management not implemented');
+        throw new BadMethodCallException('Certificate management not implemented');
     }
 
     public function unsecureProxy(string $name): void
     {
-        throw new RuntimeException('Certificate management not implemented');
+        throw new BadMethodCallException('Certificate management not implemented');
     }
 }

@@ -58,7 +58,9 @@ final class NodePackageController extends Controller
 
     public function destroy(string $package, Request $request): JsonResponse
     {
-        $manager = $request->query('manager', 'npm');
+        abort_unless(preg_match('/^[@a-zA-Z0-9\/_.\-]+$/', $package), 422, 'Invalid package name');
+
+        $manager = (string) $request->query('manager', 'npm');
 
         if (! in_array($manager, ['npm', 'yarn'], strict: true)) {
             $manager = 'npm';

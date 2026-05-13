@@ -9,6 +9,7 @@ use App\Contracts\CloudflaredServiceInterface;
 use App\Enums\TunnelStatus;
 use App\Models\Project;
 use App\Models\TunnelSession;
+use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Carbon;
 
@@ -26,7 +27,11 @@ final class TunnelController extends Controller
             return response()->json(['status' => 'already_running'], 409);
         }
 
-        $pid = $this->cloudflared->start($project);
+        try {
+            $pid = $this->cloudflared->start($project);
+        } catch (Exception $e) {
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 500);
+        }
 
         TunnelSession::query()->create([
             'project_id' => $project->id,

@@ -7,6 +7,8 @@ namespace App\Http\Middleware;
 use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
 final class AuthenticateNativePhp
@@ -30,7 +32,7 @@ final class AuthenticateNativePhp
             $user = User::query()->create([
                 'name' => 'Admin',
                 'email' => 'admin@tunnelmanager.local',
-                'password' => bcrypt(str()->random(32)),
+                'password' => Hash::make(Str::random(32)),
             ]);
         }
 
@@ -47,7 +49,10 @@ final class AuthenticateNativePhp
             return true;
         }
 
+        $secret = $request->header('X-Nativephp-Secret');
+
         return $request->ip() === '127.0.0.1'
-            && $request->header('X-Nativephp-Secret') !== null;
+            && $secret !== null
+            && $secret !== '';
     }
 }

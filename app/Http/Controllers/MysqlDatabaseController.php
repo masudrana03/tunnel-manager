@@ -49,6 +49,8 @@ final class MysqlDatabaseController extends Controller
 
     public function destroy(string $name): JsonResponse
     {
+        abort_unless(preg_match('/^[a-zA-Z0-9_-]+$/', $name), 422, 'Invalid database name');
+
         try {
             $this->mysql->dropDatabase($name);
 
@@ -60,6 +62,8 @@ final class MysqlDatabaseController extends Controller
 
     public function tables(string $database): Response
     {
+        abort_unless(preg_match('/^[a-zA-Z0-9_-]+$/', $database), 422, 'Invalid database name');
+
         try {
             $tables = $this->mysql->listTables($database);
         } catch (Exception) {

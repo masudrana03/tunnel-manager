@@ -79,7 +79,12 @@ class GitService implements GitServiceInterface
                 continue;
             }
 
-            [$key, $value] = explode('=', $line, 2);
+            $parts = explode('=', $line, 2);
+            if (count($parts) < 2) {
+                continue;
+            }
+
+            [$key, $value] = $parts;
             $config[$key] = $value;
         }
 
@@ -150,7 +155,6 @@ class GitService implements GitServiceInterface
                 continue;
             }
 
-            $isPrivateKey = str_ends_with($file, '.pub') === false;
             $type = $this->detectKeyType($file);
 
             $keys[] = [
@@ -437,7 +441,7 @@ class GitService implements GitServiceInterface
 
     public function getProfiles(int $userId): array
     {
-        $profiles = GitProfile::where('user_id', $userId)
+        $profiles = GitProfile::query()->where('user_id', $userId)
             ->orderBy('is_default', 'desc')
             ->orderBy('name')
             ->get();
@@ -509,7 +513,7 @@ class GitService implements GitServiceInterface
         $this->setDefaultBranch($profile->default_branch);
 
         // Mark all profiles as non-default
-        GitProfile::where('user_id', $profile->user_id)
+        GitProfile::query()->where('user_id', $profile->user_id)
             ->update(['is_default' => false]);
 
         // Set this profile as default
@@ -519,7 +523,7 @@ class GitService implements GitServiceInterface
 
     public function getActiveProfile(int $userId): ?array
     {
-        $profile = GitProfile::where('user_id', $userId)
+        $profile = GitProfile::query()->where('user_id', $userId)
             ->where('is_default', true)
             ->first();
 

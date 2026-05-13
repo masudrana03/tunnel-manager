@@ -23,9 +23,7 @@ class ProcessResult
 
 class CommandService
 {
-    public function __construct(
-        private readonly Process $process,
-    ) {}
+    public function __construct() {}
 
     public function composer(string $args, string $cwd): ProcessResult
     {

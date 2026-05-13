@@ -9,7 +9,7 @@ use App\Services\Native\SiteIsolationService;
 use App\Services\Native\SiteLinkService;
 use App\Services\Native\SiteParkService;
 use App\Services\Native\SupraConfigRepository;
-use RuntimeException;
+use BadMethodCallException;
 
 class SupraSiteService implements SupraSiteServiceInterface
 {
@@ -89,7 +89,7 @@ class SupraSiteService implements SupraSiteServiceInterface
 
     public function copyUrl(string $url): void
     {
-        $process = new \Symfony\Component\Process\Process(['echo', $url, '|', 'xclip', '-selection', 'clipboard']);
+        $process = \Symfony\Component\Process\Process::fromShellCommandline('echo '.escapeshellarg($url).' | xclip -selection clipboard');
         $process->run();
     }
 
@@ -107,12 +107,12 @@ class SupraSiteService implements SupraSiteServiceInterface
 
     public function secure(string $site): void
     {
-        throw new RuntimeException('Certificate management not implemented');
+        throw new BadMethodCallException('Certificate management not implemented');
     }
 
     public function unsecure(string $site): void
     {
-        throw new RuntimeException('Certificate management not implemented');
+        throw new BadMethodCallException('Certificate management not implemented');
     }
 
     public function getIsolatedVersion(string $site): ?string

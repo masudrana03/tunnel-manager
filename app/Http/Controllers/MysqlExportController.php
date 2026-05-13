@@ -33,6 +33,8 @@ final class MysqlExportController extends Controller
 
     public function export(string $name): BinaryFileResponse|JsonResponse
     {
+        abort_unless(preg_match('/^[a-zA-Z0-9_-]+$/', $name), 422, 'Invalid database name');
+
         try {
             $path = $this->mysql->exportDatabase($name);
 

@@ -96,7 +96,7 @@ class CertificateService
         // Copy to system CA store and update
         $systemPath = '/usr/local/share/ca-certificates/tunnel-manager-local.crt';
 
-        exec("sudo cp {$caCertPath} {$systemPath} 2>&1", $output, $exitCode);
+        exec('sudo cp '.escapeshellarg($caCertPath).' '.escapeshellarg($systemPath).' 2>&1', $output, $exitCode);
 
         if ($exitCode !== 0) {
             return false;
@@ -118,8 +118,13 @@ class CertificateService
             return true;
         }
 
-        exec("sudo rm -f {$systemPath} 2>&1", $output, $exitCode);
-        exec('sudo update-ca-certificates --fresh 2>&1');
+        exec('sudo rm -f '.escapeshellarg($systemPath).' 2>&1', $output, $exitCode);
+
+        if ($exitCode !== 0) {
+            return false;
+        }
+
+        exec('sudo update-ca-certificates --fresh 2>&1', $output, $exitCode);
 
         return $exitCode === 0;
     }
@@ -277,8 +282,8 @@ class CertificateService
             return null;
         }
 
-        $output = '';
-        exec("sudo openssl x509 -in {$certFile} -noout -subject -issuer -dates 2>&1", $output);
+        $output = [];
+        exec('sudo openssl x509 -in '.escapeshellarg($certFile).' -noout -subject -issuer -dates 2>&1', $output);
         $text = implode("\n", $output);
 
         preg_match('/subject=(.+)/i', $text, $subject);

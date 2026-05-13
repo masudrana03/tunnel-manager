@@ -66,7 +66,7 @@ final class HandleInertiaRequests extends Middleware
                 'git' => $this->gitService->isInstalled(),
                 'mysql' => $this->mysqlService->isInstalled(),
                 'node' => $this->nodeService->isInstalled(),
-                'valet' => $this->supraService->isInstalled(),
+                'supra' => $this->supraService->isInstalled(),
                 'php' => $this->phpVersionService->getInstalledVersions() !== [],
                 'composer' => $this->phpVersionService->getComposerVersion() !== 'Unknown',
                 'files' => true, // File manager is always available

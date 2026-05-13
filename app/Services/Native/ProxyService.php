@@ -48,6 +48,10 @@ class ProxyService
         $proxiesDir = $this->config->nginxPath('proxies');
         $this->fs->ensureDir($proxiesDir);
 
+        if (filter_var($url, FILTER_VALIDATE_URL) === false) {
+            throw new RuntimeException("Invalid proxy URL: {$url}");
+        }
+
         $configPath = $proxiesDir."/{$name}.conf";
 
         if ($this->fs->exists($configPath)) {

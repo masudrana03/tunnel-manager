@@ -179,7 +179,8 @@ class MysqlService implements MysqlServiceInterface
     public function listTables(string $database): array
     {
         $conn = $this->requireConnection();
-        $sql = "SELECT table_name, engine, table_rows, CONCAT(ROUND((data_length + index_length) / 1024 / 1024, 2), ' MB') as size, table_comment FROM information_schema.tables WHERE table_schema = '{$database}' ORDER BY table_name";
+        $safeDb = preg_replace('/[^a-zA-Z0-9_\-]/', '', $database);
+        $sql = "SELECT table_name, engine, table_rows, CONCAT(ROUND((data_length + index_length) / 1024 / 1024, 2), ' MB') as size, table_comment FROM information_schema.tables WHERE table_schema = '".addslashes($safeDb)."' ORDER BY table_name";
 
         $args = $this->buildMysqlArgs($conn->host, $conn->port, $conn->username, $conn->password);
         $args = array_merge($args, ['--batch', '--skip-column-names', '-e', $sql]);
@@ -248,8 +249,10 @@ class MysqlService implements MysqlServiceInterface
     public function createUser(string $username, string $host, string $password): void
     {
         $conn = $this->requireConnection();
-        $escapedPassword = str_replace("'", "\\'", $password);
-        $sql = "CREATE USER '{$username}'@'{$host}' IDENTIFIED BY '{$escapedPassword}'; FLUSH PRIVILEGES";
+        $safeUser = preg_replace('/[^a-zA-Z0-9_\-]/', '', $username);
+        $safeHost = preg_replace('/[^a-zA-Z0-9_.\-%]/', '', $host);
+        $escapedPassword = addslashes($password);
+        $sql = "CREATE USER '{$safeUser}'@'{$safeHost}' IDENTIFIED BY '{$escapedPassword}'; FLUSH PRIVILEGES";
 
         $args = $this->buildMysqlArgs($conn->host, $conn->port, $conn->username, $conn->password);
         $args = array_merge($args, ['-e', $sql]);
@@ -287,7 +290,9 @@ class MysqlService implements MysqlServiceInterface
     {
         $conn = $this->requireConnection();
         $args = $this->buildMysqlArgs($conn->host, $conn->port, $conn->username, $conn->password);
-        $args = array_merge($args, ['--batch', '--skip-column-names', '-e', "SHOW GRANTS FOR '{$username}'@'{$host}'"]);
+        $safeUser = preg_replace('/[^a-zA-Z0-9_\-]/', '', $username);
+        $safeHost = preg_replace('/[^a-zA-Z0-9_.\-%]/', '', $host);
+        $args = array_merge($args, ['--batch', '--skip-column-names', '-e', "SHOW GRANTS FOR '{$safeUser}'@'{$safeHost}'"]);
 
         $process = new Process($args);
         $process->setTimeout(30);
@@ -303,7 +308,19 @@ class MysqlService implements MysqlServiceInterface
     public function grantPrivileges(string $privileges, string $database, string $table, string $username, string $host): void
     {
         $conn = $this->requireConnection();
-        $sql = "GRANT {$privileges} ON `{$database}`.`{$table}` TO '{$username}'@'{$host}'; FLUSH PRIVILEGES";
+        $allowed = ['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'CREATE', 'DROP', 'INDEX', 'ALTER', 'REFERENCES', 'CREATE VIEW', 'SHOW VIEW', 'TRIGGER', 'EXECUTE', 'ALTER ROUTINE', 'CREATE ROUTINE', 'ALL PRIVILEGES'];
+        $privList = array_map('trim', explode(',', mb_strtoupper($privileges)));
+        foreach ($privList as $p) {
+            if (! in_array($p, $allowed)) {
+                throw new RuntimeException("Invalid privilege: {$p}");
+            }
+        }
+        $safeDb = preg_replace('/[^a-zA-Z0-9_\-]/', '', $database);
+        $safeTable = preg_replace('/[^a-zA-Z0-9_*]/', '', $table);
+        $safeUser = preg_replace('/[^a-zA-Z0-9_\-]/', '', $username);
+        $safeHost = preg_replace('/[^a-zA-Z0-9_.\-%]/', '', $host);
+        $safePrivs = implode(', ', $privList);
+        $sql = "GRANT {$safePrivs} ON `{$safeDb}`.`{$safeTable}` TO '{$safeUser}'@'{$safeHost}'; FLUSH PRIVILEGES";
 
         $args = $this->buildMysqlArgs($conn->host, $conn->port, $conn->username, $conn->password);
         $args = array_merge($args, ['-e', $sql]);

@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
-final class FileController
+final class FileController extends Controller
 {
     public function __construct(
         private readonly FileServiceInterface $fileService,
@@ -164,5 +164,13 @@ final class FileController
         } catch (Exception $e) {
             return redirect()->back()->with('error', $e->getMessage());
         }
+    }
+
+    private function validatePath(string $path): string
+    {
+        $real = realpath($path);
+        abort_unless($real !== false, 403, 'Invalid path');
+
+        return $real;
     }
 }

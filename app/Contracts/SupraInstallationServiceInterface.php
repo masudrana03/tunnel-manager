@@ -7,22 +7,22 @@ namespace App\Contracts;
 interface SupraInstallationServiceInterface
 {
     /**
-     * Download and install Valet Linux+ from official source.
+     * Download and install Supra from official source.
      */
     public function install(): void;
 
     /**
-     * Completely remove Valet Linux+ from the system.
+     * Completely remove Supra from the system.
      */
     public function uninstall(): void;
 
     /**
-     * Uninstall and reinstall Valet Linux+.
+     * Uninstall and reinstall Supra.
      */
     public function reinstall(): void;
 
     /**
-     * Check if Valet is currently installed.
+     * Check if Supra is currently installed.
      */
     public function isInstalled(): bool;
 

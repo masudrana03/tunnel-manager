@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Native;
 
+use App\Services\SupraLoggerService;
 use RuntimeException;
 
 class SiteLinkService
@@ -12,6 +13,7 @@ class SiteLinkService
         private readonly SupraConfigRepository $config,
         private readonly FileSystemHelper $fs,
         private readonly NginxConfigManager $nginx,
+        private readonly SupraLoggerService $logger,
     ) {}
 
     /**
@@ -52,6 +54,8 @@ class SiteLinkService
             ]);
         }
 
+        $this->logger->siteLinked($name, $realPath);
+
         return $linkPath;
     }
 
@@ -71,6 +75,8 @@ class SiteLinkService
 
         // Remove nginx config
         $this->nginx->removeSite($name);
+
+        $this->logger->siteUnlinked($name);
 
         return true;
     }

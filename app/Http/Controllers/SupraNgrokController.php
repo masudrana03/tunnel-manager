@@ -11,7 +11,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 use RuntimeException;
 
-final class SupraNgrokController
+final class SupraNgrokController extends Controller
 {
     public function __construct(
         private readonly SupraNgrokServiceInterface $ngrokService,

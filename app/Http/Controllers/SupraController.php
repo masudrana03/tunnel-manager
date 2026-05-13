@@ -20,7 +20,7 @@ final class SupraController extends Controller
     ) {}
 
     /**
-     * Valet dashboard with service status.
+     * Supra dashboard with service status.
      */
     public function dashboard(): Response
     {
@@ -50,42 +50,42 @@ final class SupraController extends Controller
     }
 
     /**
-     * Start all Valet daemons.
+     * Start all Supra daemons.
      */
     public function start(Request $request): RedirectResponse
     {
         try {
             $this->supra->startDaemons();
 
-            return redirect()->back()->with('success', 'Valet services started successfully.');
+            return redirect()->back()->with('success', 'Supra services started successfully.');
         } catch (Exception $e) {
             return redirect()->back()->withErrors(['start' => $e->getMessage()]);
         }
     }
 
     /**
-     * Stop all Valet daemons.
+     * Stop all Supra daemons.
      */
     public function stop(Request $request): RedirectResponse
     {
         try {
             $this->supra->stopDaemons();
 
-            return redirect()->back()->with('success', 'Valet services stopped successfully.');
+            return redirect()->back()->with('success', 'Supra services stopped successfully.');
         } catch (Exception $e) {
             return redirect()->back()->withErrors(['stop' => $e->getMessage()]);
         }
     }
 
     /**
-     * Restart all Valet daemons.
+     * Restart all Supra daemons.
      */
     public function restart(Request $request): RedirectResponse
     {
         try {
             $this->supra->restartDaemons();
 
-            return redirect()->back()->with('success', 'Valet services restarted successfully.');
+            return redirect()->back()->with('success', 'Supra services restarted successfully.');
         } catch (Exception $e) {
             return redirect()->back()->withErrors(['restart' => $e->getMessage()]);
         }
@@ -106,21 +106,21 @@ final class SupraController extends Controller
     }
 
     /**
-     * Run valet update.
+     * Run supra update.
      */
     public function update(): JsonResponse
     {
         try {
             $this->supra->update();
 
-            return response()->json(['message' => 'Valet updated successfully']);
+            return response()->json(['message' => 'Supra updated successfully']);
         } catch (RuntimeException $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 
     /**
-     * Check whether a newer version of Valet is available.
+     * Check whether a newer version of Supra is available.
      */
     public function checkUpdate(): JsonResponse
     {

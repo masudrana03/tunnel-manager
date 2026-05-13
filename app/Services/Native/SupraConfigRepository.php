@@ -73,7 +73,13 @@ class SupraConfigRepository
     {
         $this->ensureConfigDir();
 
-        $json = json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES).PHP_EOL;
+        $encoded = json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+
+        if ($encoded === false) {
+            throw new RuntimeException('Failed to encode Supra config as JSON');
+        }
+
+        $json = $encoded.PHP_EOL;
 
         $written = file_put_contents($this->configPath(), $json);
         if ($written === false) {

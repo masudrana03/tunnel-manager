@@ -13,7 +13,7 @@ use Inertia\Response;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
-final class SupraDatabaseController
+final class SupraDatabaseController extends Controller
 {
     public function __construct(
         private readonly MysqlServiceInterface $databaseService,

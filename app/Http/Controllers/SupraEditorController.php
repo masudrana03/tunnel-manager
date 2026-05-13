@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Contracts\ValetEditorServiceInterface;
+use App\Contracts\SupraEditorServiceInterface;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 final class SupraEditorController extends Controller
 {
     public function __construct(
-        private readonly ValetEditorServiceInterface $editor,
+        private readonly SupraEditorServiceInterface $editor,
     ) {}
 
     public function open(Request $request): JsonResponse

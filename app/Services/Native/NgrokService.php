@@ -45,9 +45,14 @@ class NgrokService
 
         $this->savePid($pid);
 
-        sleep(2);
-
-        $url = $this->fetchUrl();
+        $url = null;
+        for ($i = 0; $i < 5; $i++) {
+            usleep(500000); // 500ms
+            $url = $this->fetchUrl();
+            if ($url !== null) {
+                break;
+            }
+        }
 
         return [
             'success' => true,

@@ -18,9 +18,9 @@ final class GitProfileController extends Controller
     /**
      * Display the profiles management page.
      */
-    public function index(Request $request): Response
+    public function index(): Response
     {
-        $user = $request->user();
+        $user = auth()->user();
         if ($user === null) {
             abort(401);
         }
@@ -44,7 +44,7 @@ final class GitProfileController extends Controller
             'ssh_key_path' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $user = $request->user();
+        $user = auth()->user();
         if ($user === null) {
             abort(401);
         }
